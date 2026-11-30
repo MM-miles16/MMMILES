@@ -1,0 +1,1929 @@
+/* Become a host (/host-registration), in the landing page's design (tokens in styles/tokens.css,
+   shared section/heading/button styles in components/landing/ui.module.css). Desktop sizes follow
+   the landing scale (… - var(--mm-text-trim)); phones use the shared phone type scale. */
+
+.page {
+  background: var(--mm-bg);
+  font-family: var(--mm-font);
+  color: var(--mm-ink);
+}
+
+/* ───────── 1. Hero: the car photo, one message, one button ─────────
+   The photo fills a rounded panel (a portrait one on phones); a soft light fade over the sky keeps
+   the centred copy crisp. */
+.hero {
+  padding: clamp(12px, 2vw, 24px) 0 clamp(8px, 1.5vw, 16px);
+}
+
+.heroPanel {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: clamp(480px, 46vw, 680px);
+  overflow: hidden;
+  border-radius: var(--mm-radius-xl);
+  background: #e9ecf1;
+  isolation: isolate;
+}
+
+.heroImg {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+.heroImgTall {
+  display: none;
+}
+
+.heroPanel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.42) 34%, rgba(255, 255, 255, 0) 58%);
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 1080px;
+  padding: clamp(36px, 4.6vw, 64px) 24px 0;
+  text-align: center;
+}
+
+.heroKicker {
+  margin: 0 0 18px;
+  padding: 8px 16px;
+  border-radius: var(--mm-radius-pill);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: calc(clamp(2.15rem, 4.2vw, 3.35rem) - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.heroSub {
+  margin: 14px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(clamp(1rem, 1.35vw, 1.15rem) - var(--mm-text-trim));
+  line-height: 1.65;
+}
+
+.heroSub strong {
+  color: var(--mm-lavender-deep);
+  font-weight: 600;
+}
+
+.heroBtn {
+  margin-top: 26px;
+}
+
+/* phones only: the one button, fixed at the bottom of the screen */
+.mobileBar {
+  display: none;
+}
+
+/* the call to action's buttons */
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* ───────── 2. Numbers: three counters in a row ───────── */
+.stats {
+  padding: clamp(28px, 4vw, 48px) 0 clamp(8px, 2vw, 20px);
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statsRow li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  text-align: center;
+}
+
+.statsRow li + li {
+  border-left: 1px solid var(--mm-border);
+}
+
+.statNum {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(clamp(26px, 2.5vw, 36px) - var(--mm-text-trim)); /* half the old 52–72px (user, 2026-11-25) */
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.statNum > span:last-child {
+  color: var(--mm-lavender-deep);
+}
+
+.statLabel {
+  margin: 0;
+  color: var(--mm-ink-2);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+/* ───────── 3. Why hosts choose MM Miles: five cards ─────────
+   Same bento as before (payouts wide and dark, two tiles, then pause and cities wide). Inside, each
+   card shows a small slice of the host app that proves its point: a payout with its 7-day track and
+   the 20% commission, a renter's checks, a chat with the host team, a car paused for a long weekend,
+   and one list with a car in each city. White mini panels, purple line icons, green for "done".
+   Phones keep the two small cards as compact tiles (icon, title, text). */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 270px;
+  padding: clamp(22px, 2.4vw, 30px);
+  overflow: hidden;
+  border-radius: var(--mm-radius-lg);
+  background: var(--mm-mist);
+}
+
+/* phones only: the small cards' icon tile */
+.card .phoneOnly {
+  display: none;
+}
+
+.cardTile {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: var(--mm-shadow-sm);
+  color: var(--mm-lavender-deep);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: calc(clamp(20px, 1.7vw, 23px) - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cardText {
+  max-width: 46ch;
+  margin: 8px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(15px - var(--mm-text-trim));
+  line-height: 1.55;
+}
+
+.cardSky {
+  background: var(--mm-sky);
+}
+
+.cardLavender {
+  background: var(--mm-lavender);
+}
+
+.cardPlain {
+  background: var(--mm-bg);
+  box-shadow: inset 0 0 0 1px var(--mm-border);
+}
+
+/* the wide cards' copy column, and the two panels that only need the shared .ui look */
+.cardCopy {
+  min-width: 0;
+}
+
+.pausePanel,
+.fleet {
+  align-content: start;
+}
+
+/* the two narrow cards: panels of the same height on top, each title straight under its panel, so
+   the panels, titles and text line up across both cards */
+.verify,
+.support {
+  align-content: start;
+  min-height: 134px;
+  margin-bottom: 20px;
+}
+
+/* ── The mini app panels ── */
+/* compact and easy to read at a glance (user, 2026-11-25: "reduce the size and make more easy to see") */
+.ui {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--mm-ink);
+  box-shadow: 0 22px 44px -26px rgba(34, 34, 46, 0.5);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.35;
+}
+
+.uiHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.uiIcon,
+.uiAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.uiIcon svg,
+.uiAvatar svg {
+  width: 15px;
+  height: 15px;
+}
+
+.uiAvatar {
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--mm-sky), var(--mm-lavender));
+  color: var(--mm-midnight);
+}
+
+.uiTitle {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.uiTitle small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.uiTitle small svg {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+.okChip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--mm-radius-pill);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+  font-weight: 600;
+}
+
+.okChip {
+  background: #e6f6ec;
+  color: #1c7a43;
+}
+
+.carThumb {
+  flex: none;
+  width: 52px;
+  height: 31px;
+  object-fit: contain;
+}
+
+/* ── Payouts: dark and wide; a payout with its 7-day track ── */
+.cardPay {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 24px;
+  background: linear-gradient(140deg, #34344a 0%, var(--mm-midnight) 55%, #16161e 100%);
+  color: var(--mm-on-dark);
+}
+
+.cardPay .cardText {
+  color: var(--mm-on-dark-muted);
+}
+
+/* "Commission capped at 20%" */
+.payNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(197, 181, 238, 0.35);
+  border-radius: var(--mm-radius-pill);
+  background: rgba(197, 181, 238, 0.12);
+  color: var(--mm-on-dark);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 600;
+}
+
+.payNote svg {
+  color: var(--mm-lavender);
+}
+
+.payStage {
+  position: relative;
+  padding: 10px 6px;
+}
+
+/* a second payout tucked behind, for depth */
+.payGhost {
+  position: absolute;
+  inset: 0 22px 26px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  rotate: -5deg;
+}
+
+.payout {
+  position: relative;
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.75);
+}
+
+.payoutSum {
+  font-size: calc(23px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* trip ends → paid, filled to day 7 */
+.payoutTrack {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--mm-mist-strong);
+}
+
+.payoutTrack i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--mm-lavender), var(--mm-lavender-deep));
+  transform-origin: left;
+}
+
+.payoutDays {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -3px;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+.payoutLines {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed #e2e2ea;
+  color: var(--mm-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.payoutLines > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ── Verified renters: a renter's checks ── */
+.verifyRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--mm-mist);
+  font-weight: 500;
+}
+
+.verifyRow > svg {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+.verifyRow b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: #1c7a43;
+  font-weight: 600;
+}
+
+/* ── Support: a chat with the host team ── */
+.bubble {
+  max-width: 88%;
+  padding: 7px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.bubbleHost {
+  justify-self: end;
+  border-bottom-right-radius: 4px;
+  background: var(--mm-lavender-soft);
+}
+
+.bubbleTeam {
+  justify-self: start;
+  border-bottom-left-radius: 4px;
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+}
+
+/* ── Pause: light and wide; the car's panel with a long weekend blocked ── */
+.cardPause {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 24px;
+  background: linear-gradient(135deg, #fbfbfd 0%, var(--mm-mist) 60%, #e9e9f0 100%);
+}
+
+/* the switch is off (paused) and Fri to Sun is blocked in solid purple, so it reads at a glance */
+.pauseSwitch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 99px;
+  background: #c9c9d3;
+}
+
+.pauseSwitch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.week > span {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 5px 0 6px;
+  border-radius: 8px;
+  background: var(--mm-mist);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.week small {
+  color: var(--mm-muted);
+  font-size: max(calc(10px + var(--mm-text-plus)), calc(11px - var(--mm-text-trim)));
+  font-weight: 500;
+}
+
+.week .dayOff {
+  background: var(--mm-lavender-deep);
+  color: #fff;
+}
+
+.week .dayOff small {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ── Cities: white and wide; one list with a car in each city ── */
+.cardCities {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.fleetRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--mm-mist);
+}
+
+.fleetRow b {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--mm-radius-pill);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+  font-weight: 600;
+}
+
+.fleetBusy {
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.fleetFree {
+  background: #e6f6ec;
+  color: #1c7a43;
+}
+
+/* the payout track fills as the card scrolls into view (otherwise it just shows full) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .payoutTrack i {
+      animation: payFill linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+@keyframes payFill {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* ───────── 4. Four steps around the gauge ─────────
+   Same layout as before (2 and 3 on top, 1 and 4 lower at the sides, the half-circle gauge in the
+   middle), drawn like an infographic: a big gradient number in a white circle, then an outlined pill
+   (solid lines that turn dotted round the rounded end, a small dot at its tip) holding the copy and a
+   line icon. Colours run sky to violet, step by step, and the gauge's stops use the same colours.
+   Steps 3 and 4 are mirrored with direction: rtl (the copy itself stays ltr). Narrower than 1060px:
+   a zigzag of the same pills. Line icons only, no 3D emoji. */
+.stepsSection {
+  background: linear-gradient(180deg, var(--mm-bg) 0%, #f7f7fe 50%, var(--mm-bg) 100%);
+}
+
+/* a tighter band than other sections (doubled class to beat the shared section padding) */
+.stepsSection.stepsSection {
+  padding-block: clamp(32px, 4vw, 60px);
+}
+
+.journey {
+  container-type: inline-size;
+}
+
+/* about a quarter smaller than before (user, 2026-11-25: "reduce this section size") */
+.journeyStage {
+  position: relative;
+  max-width: 960px;
+  height: 360px;
+  margin: 0 auto;
+}
+
+.jSteps {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jStep {
+  --c: #4f9fe0;
+  --c2: #9ad3fb;
+  --align: left;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  width: min(330px, 35%);
+  direction: ltr;
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.5s ease,
+    translate 0.5s ease;
+  transition-delay: calc(0.45s + (var(--n) - 1) * 0.35s);
+}
+
+.journey[data-inview] .jStep {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.jPos2 {
+  --c: #6f80ec;
+  --c2: #b0bafa;
+}
+
+.jPos3 {
+  --c: #8a6ce6;
+  --c2: #c4b2fb;
+}
+
+.jPos4 {
+  --c: #6b57c4;
+  --c2: #a993ee;
+}
+
+/* right of the gauge: the circle on the outside, the pill reaching in towards the gauge */
+.jPos3,
+.jPos4 {
+  --align: right;
+  direction: rtl;
+}
+
+/* the lower steps stay clear of the gauge's dashed edge */
+.jPos1,
+.jPos4 {
+  width: min(290px, 30%);
+}
+
+.jPos1 {
+  left: 0;
+  top: 56%;
+}
+
+.jPos2 {
+  left: 11%;
+  top: 6%;
+}
+
+.jPos3 {
+  right: 11%;
+  top: 6%;
+}
+
+.jPos4 {
+  right: 0;
+  top: 56%;
+}
+
+/* the number in a white circle; the white ring covers the pill's lines where they meet it */
+.jBadge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 5.5px color-mix(in srgb, var(--c) 32%, transparent),
+    0 18px 32px -14px color-mix(in srgb, var(--c) 75%, transparent);
+  transition:
+    translate 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.jStep:hover .jBadge {
+  translate: 0 -3px;
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 5.5px color-mix(in srgb, var(--c) 55%, transparent),
+    0 22px 36px -14px color-mix(in srgb, var(--c) 85%, transparent);
+}
+
+.jNum {
+  direction: ltr;
+  background: linear-gradient(155deg, var(--c2) 8%, var(--c) 72%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: calc(28px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the outlined pill: it starts under the circle and ends in a dotted round cap with a dot */
+.jPill {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  margin-inline-start: -35px;
+  padding-block: 9px;
+  padding-inline: 46px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--c) 70%, transparent);
+  border-inline-start: 0;
+  border-inline-end: 2px dotted var(--c);
+  border-start-end-radius: 999px;
+  border-end-end-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  transition: background 0.25s ease;
+}
+
+.jPill::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline-end: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 3px #fff;
+  translate: 0 -50%;
+}
+
+.jStep:hover .jPill {
+  background: #fff;
+}
+
+.jCopy {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  direction: ltr;
+  text-align: var(--align);
+}
+
+.jTitle {
+  font-size: calc(17px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.jText {
+  color: var(--mm-ink-2);
+  font-size: calc(13px - var(--mm-text-trim));
+  line-height: 1.45;
+}
+
+.jIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 11%, #fff);
+  color: var(--c);
+}
+
+.jIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* the gauge */
+.jGauge {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(370px, 39%);
+  container-type: inline-size;
+  translate: -50% 0;
+}
+
+.jGauge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.jOuter {
+  fill: none;
+  stroke: rgba(34, 34, 46, 0.28);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 7;
+}
+
+.jTick,
+.jTickMajor {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.jTick {
+  stroke: rgba(111, 128, 236, 0.2);
+}
+
+.jTickMajor {
+  stroke: rgba(111, 128, 236, 0.5);
+}
+
+.jTrack {
+  fill: none;
+  stroke: #ebeafa;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.jArc {
+  fill: none;
+  stroke: url(#gauge-arc);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+}
+
+.journey[data-inview] .jArc {
+  stroke-dashoffset: 0;
+}
+
+.jDot {
+  stroke: #fff;
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0;
+  filter: drop-shadow(0 4px 8px rgba(111, 128, 236, 0.45));
+  transition: scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition-delay: calc(0.3s + var(--d) * 0.35s);
+}
+
+.journey[data-inview] .jDot {
+  scale: 1;
+}
+
+.jDot:nth-of-type(1) {
+  fill: #4f9fe0;
+}
+
+.jDot:nth-of-type(2) {
+  fill: #6f80ec;
+}
+
+.jDot:nth-of-type(3) {
+  fill: #8a6ce6;
+}
+
+.jDot:nth-of-type(4) {
+  fill: #6b57c4;
+}
+
+.jGlow {
+  fill: rgba(176, 186, 250, 0.35);
+  filter: blur(10px);
+}
+
+.jDiscOuter {
+  fill: #f0f0fd;
+}
+
+.jDisc {
+  fill: url(#gauge-disc);
+}
+
+/* the car (a line icon in a white circle) and its key on a small gradient chip */
+.jHub {
+  position: absolute;
+  bottom: 2.5cqw;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.jHubCar {
+  display: grid;
+  place-items: center;
+  width: 17cqw;
+  height: 17cqw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 14px 26px -12px rgba(107, 87, 196, 0.6);
+  color: var(--mm-lavender-deep);
+}
+
+.jHubCar svg {
+  width: 56%;
+  height: 56%;
+}
+
+.jHubKey {
+  position: absolute;
+  top: -1.5cqw;
+  right: -3.5cqw;
+  display: grid;
+  place-items: center;
+  width: 7.5cqw;
+  height: 7.5cqw;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #6f80ec, #8a6ce6);
+  box-shadow: 0 0 0 0.6cqw #fff;
+  color: #fff;
+  animation: keyBob 4s ease-in-out infinite;
+}
+
+.jHubKey svg {
+  width: 52%;
+  height: 52%;
+}
+
+@keyframes keyBob {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+/* Narrow: the same pills in a zigzag, one under the other, mirrored on every other row */
+@container (max-width: 1060px) {
+  .journeyStage {
+    max-width: 600px;
+    height: auto;
+  }
+
+  .jGauge {
+    display: none;
+  }
+
+  .jSteps {
+    position: static;
+    display: grid;
+    gap: 14px;
+  }
+
+  .jStep,
+  .jPos1,
+  .jPos2,
+  .jPos3,
+  .jPos4 {
+    position: relative;
+    inset: auto;
+    width: min(520px, 92%);
+    transition-delay: calc(0.1s + var(--n) * 0.1s);
+  }
+
+  .jStep:nth-child(odd) {
+    --align: left;
+    justify-self: start;
+    direction: ltr;
+  }
+
+  .jStep:nth-child(even) {
+    --align: right;
+    justify-self: end;
+    direction: rtl;
+  }
+
+  .jBadge {
+    width: 60px;
+    height: 60px;
+  }
+
+  .jNum {
+    font-size: calc(25px - var(--mm-text-trim));
+  }
+
+  .jPill {
+    min-height: 58px;
+    margin-inline-start: -30px;
+    padding-block: 8px;
+    padding-inline: 40px 10px;
+  }
+
+  .jIcon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .jIcon svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+/* ───────── 5. Call to action ─────────
+   Light (user, 2026-11-25: "use light bg not dark"): a soft sky-to-lavender panel, the dark button
+   first and a white one beside it, and the three points on white cards with purple icon tiles. */
+.cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(32px, 4.5vw, 60px);
+  overflow: hidden;
+  border-radius: var(--mm-radius-xl);
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(255, 255, 255, 0.75) 0%, transparent 50%),
+    linear-gradient(135deg, #e7f2fd 0%, var(--mm-lavender-soft) 55%, #e2d9fb 100%);
+  color: var(--mm-ink);
+}
+
+/* computers: 30% narrower than the page, centred (user, 2026-11-25); full width on tablets and phones */
+@media (min-width: 1101px) {
+  .cta {
+    width: 70%;
+    margin-inline: auto;
+  }
+}
+
+.ctaCall {
+  box-shadow: inset 0 0 0 1px rgba(107, 87, 196, 0.18);
+}
+
+.ctaTitle {
+  margin: 0;
+  font-size: calc(clamp(1.7rem, 3vw, 2.4rem) - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.ctaTitle span {
+  color: var(--mm-lavender-deep);
+}
+
+.ctaText {
+  max-width: 520px;
+  margin: 16px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(clamp(0.95rem, 1.2vw, 1.0625rem) - var(--mm-text-trim));
+  line-height: 1.55;
+}
+
+.ctaPoints {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ctaPoints li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 14px 30px -22px rgba(34, 34, 46, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.ctaPoints li > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.ctaIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.ctaPoints strong {
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.ctaPoints li > span:last-child span {
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+/* ───────── 6. Host reviews ───────── */
+.reviewHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: clamp(24px, 3.5vw, 36px);
+}
+
+.reviewHeadText {
+  min-width: 0;
+}
+
+.reviewNav {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.reviewArrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--mm-border);
+  border-radius: 50%;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.reviewArrow:hover:not(:disabled) {
+  border-color: var(--mm-ink);
+}
+
+.reviewArrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.reviewTrack {
+  display: grid;
+  grid-auto-columns: calc((100% - 32px) / 3);
+  grid-auto-flow: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 6px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.reviewTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  border-radius: var(--mm-radius-lg);
+  background: var(--mm-mist);
+  scroll-snap-align: start;
+}
+
+.review:nth-child(3n + 2) {
+  background: var(--mm-lavender-soft);
+}
+
+.review:nth-child(3n) {
+  background: var(--mm-sky-soft, #e9f6fe);
+}
+
+.reviewQuote {
+  color: var(--mm-lavender-deep);
+}
+
+.reviewText {
+  margin: 0;
+  color: var(--mm-ink-2);
+  font-size: calc(15.5px - var(--mm-text-trim));
+  line-height: 1.6;
+}
+
+.reviewWho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.reviewAvatar {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.reviewWho > span {
+  display: grid;
+}
+
+.reviewWho strong {
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.reviewWho span span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+/* ───────── 7. Closing call to action (after the reviews) ─────────
+   A centred panel, soft lavender at the top fading to white, with a faint purple hairline edge:
+   the line (its second half in purple), one sentence, and "Host your car" with "See how it works"
+   side by side. No picture. Computers: the same 70% width as the call-to-action panel above;
+   tablets and phones: full width. */
+.closer {
+  display: grid;
+  justify-items: center;
+  padding: clamp(44px, 6vw, 84px) clamp(20px, 4vw, 56px);
+  border-radius: var(--mm-radius-xl);
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(197, 181, 238, 0.42) 0%, rgba(197, 181, 238, 0) 70%),
+    linear-gradient(180deg, #f4f0fd 0%, #ffffff 100%);
+  box-shadow: inset 0 0 0 1px rgba(107, 87, 196, 0.1);
+  text-align: center;
+}
+
+@media (min-width: 1101px) {
+  .closer {
+    width: 70%;
+    margin-inline: auto;
+  }
+}
+
+.closerTitle {
+  margin: 0;
+  font-size: calc(clamp(1.7rem, 3vw, 2.4rem) - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.closerTitle span {
+  display: block;
+  color: var(--mm-lavender-deep);
+}
+
+.closerText {
+  max-width: 460px;
+  margin: 16px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(clamp(0.95rem, 1.2vw, 1.0625rem) - var(--mm-text-trim));
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.closerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.closerHow {
+  box-shadow: inset 0 0 0 1px rgba(107, 87, 196, 0.2);
+}
+
+/* "See how it works" lands on the steps, clear of the sticky header */
+.stepsSection {
+  scroll-margin-top: calc(var(--mm-header-h) + 12px);
+}
+
+/* ───────── Request a call ───────── */
+.callRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 10004;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  font-family: var(--mm-font);
+}
+
+.callBackdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 16, 28, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fade 0.2s ease both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.callSheet {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: calc(100dvh - 40px);
+  padding: 28px 26px 24px;
+  overflow-y: auto;
+  border-radius: 26px;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  box-shadow: var(--mm-shadow-lg);
+  animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+.callClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mm-mist);
+  color: var(--mm-ink-2);
+  cursor: pointer;
+}
+
+.callIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.callTitle {
+  margin: 0;
+  font-size: calc(20px + var(--mm-text-plus));
+  font-weight: 600;
+}
+
+.callLead {
+  margin: 6px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(14px + var(--mm-text-plus));
+  line-height: 1.5;
+}
+
+.callFields {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.callField {
+  display: grid;
+  gap: 6px;
+  color: var(--mm-ink-2);
+  font-size: calc(13px + var(--mm-text-plus));
+  font-weight: 500;
+}
+
+.callField em {
+  color: var(--mm-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.callField input,
+.callField select,
+.callPhone {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--mm-border);
+  border-radius: 14px;
+  outline: 0;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: 16px; /* no zoom-in on iPhones */
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.callField input:focus,
+.callField select:focus,
+.callPhone:focus-within {
+  border-color: var(--mm-lavender-deep);
+  box-shadow: 0 0 0 4px rgba(107, 87, 196, 0.14);
+}
+
+.callPhone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.callPhone b {
+  padding-right: 10px;
+  border-right: 1px solid var(--mm-border);
+  font-weight: 600;
+}
+
+.callPhone input {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  box-shadow: none !important;
+}
+
+.callError {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: #b4233f;
+  font-size: calc(13px + var(--mm-text-plus));
+  line-height: 1.45;
+}
+
+.callError svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.callError a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.callSubmit {
+  width: 100%;
+  height: 52px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+  font-family: var(--mm-font);
+  font-size: calc(15px + var(--mm-text-plus));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.callSubmit:hover:not(:disabled) {
+  background: var(--mm-midnight-hover);
+}
+
+.callSubmit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.callDone {
+  display: grid;
+  justify-items: center;
+  padding-top: 8px;
+  text-align: center;
+}
+
+.callDoneIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #e6f6ec;
+  color: #1c7a43;
+}
+
+.reviewArrow:focus-visible,
+.callClose:focus-visible,
+.callSubmit:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* ───────── Tablets and small laptops ───────── */
+@media (max-width: 1100px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reviewTrack {
+    grid-auto-columns: calc((100% - 16px) / 2);
+  }
+}
+
+@media (max-width: 960px) {
+  .cta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────── Phones (app-style) ───────── */
+@media (max-width: 760px) {
+  /* one button, at the bottom of the screen; the whole page (footer included) keeps room for it */
+  :global(body):has(.mobileBar) {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .heroBtn {
+    display: none;
+  }
+
+  .mobileBar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: block;
+    padding: 10px var(--mm-gutter) calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      0 -1px 0 rgba(34, 34, 46, 0.06),
+      0 -14px 30px -20px rgba(34, 34, 46, 0.3);
+  }
+
+  .mobileBarBtn {
+    width: 100%;
+    height: 52px;
+  }
+
+  .hero {
+    padding-top: 20px;
+  }
+
+  /* the portrait photo, cut short: copy at the top over the sky, the whole car below it (the panel
+     grows a little with the screen; the photo is placed so the car stays in view at every width) */
+  .heroPanel {
+    height: clamp(330px, 97vw, 420px);
+    border-radius: 26px;
+  }
+
+  .heroImgWide {
+    display: none;
+  }
+
+  .heroImgTall {
+    display: block;
+    object-position: 50% 70%;
+  }
+
+  .heroCopy {
+    padding: 26px 20px 0;
+  }
+
+  .heroKicker {
+    margin-bottom: 12px;
+    padding: 6px 12px;
+    font-size: var(--mm-fs-label);
+  }
+
+  .heroTitle {
+    font-size: var(--mm-fs-h1);
+  }
+
+  .heroSub {
+    margin-top: 10px;
+    font-size: var(--mm-fs-title);
+  }
+
+  .ctaText {
+    margin-top: 12px;
+    font-size: var(--mm-fs-body);
+  }
+
+  .heroActions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  /* numbers: still three in a row, smaller */
+  .statsRow li {
+    padding: 4px 6px;
+  }
+
+  .statNum {
+    font-size: var(--mm-fs-h2); /* one step down, in line with the halved desktop numbers */
+  }
+
+  .statLabel {
+    font-size: var(--mm-fs-label);
+  }
+
+  /* cards: payout and pause full width; the three small ones as tiles */
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    min-height: 0;
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .cardPay,
+  .cardPause,
+  .cardPlain {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cardTile {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+  }
+
+  .cardTile svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cardTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .cardText {
+    font-size: var(--mm-fs-body);
+  }
+
+  /* the two small cards stay compact tiles: icon tile, title, text (no big 24×7, user 2026-11-25) */
+  .card .cardTile.phoneOnly {
+    display: grid;
+  }
+
+  .verify,
+  .support {
+    display: none;
+  }
+
+  /* the wide cards: copy first, then their panel at full width */
+  .cardPay,
+  .cardPause,
+  .cardCities {
+    gap: 16px;
+  }
+
+  .payGhost {
+    display: none;
+  }
+
+  .payStage {
+    padding: 0;
+  }
+
+  .ui {
+    gap: 7px;
+    padding: 10px;
+    border-radius: 14px;
+    font-size: var(--mm-fs-label);
+  }
+
+  .uiTitle {
+    font-size: var(--mm-fs-item);
+  }
+
+  .uiTitle small,
+  .okChip,
+  .fleetRow b,
+  .payNote {
+    font-size: var(--mm-fs-label);
+  }
+
+  .payNote {
+    margin-top: 12px;
+    padding: 6px 12px;
+  }
+
+  .payoutSum {
+    font-size: calc(var(--mm-fs-h2) - 4px);
+  }
+
+  /* the payout and "My cars" panels: narrower and centred, smaller inside (user, 2026-11-25) */
+  .payStage,
+  .fleet {
+    justify-self: center;
+    width: min(100%, 264px);
+  }
+
+  .payoutTrack {
+    height: 5px;
+  }
+
+  .fleetRow {
+    gap: 8px;
+    padding: 5px 7px;
+    border-radius: 10px;
+  }
+
+  .carThumb {
+    width: 44px;
+    height: 26px;
+  }
+
+  .fleetRow b,
+  .okChip {
+    padding: 2px 7px;
+  }
+
+  /* the zigzag sits 15px further in from each side (user, 2026-11-25) */
+  .journey {
+    padding-inline: 15px;
+  }
+
+  /* closing panel: the fixed bottom bar is the one Host button, so only "See how it works" shows */
+  .closer {
+    padding: 34px 18px 30px;
+    border-radius: 28px;
+  }
+
+  .closerTitle {
+    font-size: var(--mm-fs-h2);
+  }
+
+  .closerText {
+    margin-top: 10px;
+    font-size: var(--mm-fs-body);
+  }
+
+  .closerBtn {
+    display: none;
+  }
+
+  .closerActions {
+    margin-top: 20px;
+  }
+
+  .closerHow {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 14px;
+    font-size: var(--mm-fs-item);
+  }
+
+  .jTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .jText {
+    font-size: var(--mm-fs-body);
+  }
+
+  .cta {
+    gap: 22px;
+    padding: 26px 20px;
+    border-radius: 26px;
+  }
+
+  .ctaTitle {
+    font-size: var(--mm-fs-h2);
+  }
+
+  .ctaPoints strong {
+    font-size: var(--mm-fs-title);
+  }
+
+  .ctaPoints li > span:last-child span {
+    font-size: var(--mm-fs-label);
+  }
+
+  .ctaIcon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .ctaIcon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .reviewHead {
+    align-items: flex-end;
+  }
+
+  .reviewNav {
+    display: none;
+  }
+
+  .reviewTrack {
+    grid-auto-columns: 84%;
+    gap: 12px;
+    margin: 0 calc(-1 * var(--mm-gutter));
+    padding: 0 var(--mm-gutter) 6px;
+    scroll-padding-inline: var(--mm-gutter);
+  }
+
+  .review {
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .reviewText {
+    font-size: var(--mm-fs-body);
+  }
+
+  .reviewWho strong {
+    font-size: var(--mm-fs-title);
+  }
+
+  .reviewWho span span {
+    font-size: var(--mm-fs-label);
+  }
+
+  /* request a call: a bottom sheet */
+  .callRoot {
+    align-items: end;
+    padding: 0;
+  }
+
+  .callSheet {
+    width: 100%;
+    max-height: 94dvh;
+    padding: 24px 18px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    animation-name: up;
+  }
+
+  @keyframes up {
+    from {
+      translate: 0 100%;
+    }
+  }
+
+  .callTitle {
+    font-size: calc(var(--mm-fs-title) + 4px);
+  }
+
+  .callLead,
+  .callError {
+    font-size: var(--mm-fs-body);
+  }
+
+  .callField {
+    font-size: var(--mm-fs-label);
+  }
+
+  .callSubmit {
+    font-size: var(--mm-fs-title);
+  }
+}
+
+/* the smallest phones (320px): the hero copy stays on two lines, clear of the car */
+@media (max-width: 359px) {
+  .heroCopy {
+    padding-inline: 12px;
+  }
+
+  .heroTitle {
+    font-size: calc(var(--mm-fs-h1) - 4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .callSheet,
+  .callBackdrop {
+    animation: none;
+  }
+
+  .jStep,
+  .jArc,
+  .jDot {
+    transition: none;
+  }
+
+  .jHubKey {
+    animation: none;
+  }
+}

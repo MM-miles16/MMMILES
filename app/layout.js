@@ -5,6 +5,7 @@ import "./../styles/mobile-type.css";
 import LayoutWrapper from "./components/LayoutWrapper";
 import FooterDirectory from "./components/sitewide/FooterDirectory";
 import ChatSupport from "./components/ChatSupport";
+import FaviconMotion from "./components/sitewide/FaviconMotion";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -153,6 +154,7 @@ export default function RootLayout({ children }) {
 
         {children}
         <ChatSupport />
+        <FaviconMotion />
 
         <Toaster
           position="top-center"

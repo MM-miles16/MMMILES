@@ -1,0 +1,1014 @@
+/* Login, in the landing page's design: a scene of four characters in the brand colours on the
+   left (they watch the pointer, look at the field you type in, look away while you type the code,
+   hop, shake their heads and jump), the form on the right. Phones: the scene is a banner above the
+   form. No footer here (LayoutWrapper). Phones use the shared phone type scale. */
+
+.page {
+  --zoom: 1;
+  padding: 24px 0;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+}
+
+/* laptops show the landing layout at 80–90% zoom; vh units shrink with it, so scale them back */
+@media (min-width: 1000px) and (max-width: 1439px) and (hover: hover) and (pointer: fine) {
+  .page {
+    --zoom: 0.8;
+  }
+}
+
+@media (min-width: 1440px) and (max-width: 1599px) and (hover: hover) and (pointer: fine) {
+  .page {
+    --zoom: 0.9;
+  }
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  min-height: max(600px, calc(100dvh / var(--zoom) - var(--mm-header-h) - 48px));
+}
+
+/* ── The scene ── */
+.scene {
+  --lx: 0;
+  --ly: 0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size; /* the characters scale with the panel (cqw / cqh) */
+  border-radius: var(--mm-radius-lg);
+  background: linear-gradient(165deg, #f6f3fe 0%, #ece6fb 55%, #e1f0fc 100%);
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(48px);
+  opacity: 0.75;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+.glowA {
+  top: -12%;
+  right: -10%;
+  width: 46%;
+  background: #d8ccf7;
+}
+
+.glowB {
+  bottom: 18%;
+  left: -14%;
+  width: 40%;
+  background: #c8e5fb;
+  animation-delay: -7s;
+}
+
+@keyframes drift {
+  to {
+    translate: 6% 8%;
+  }
+}
+
+/* Everything in the stage is sized from its width (cqw), so the group scales as one. The stage
+   follows the panel: the tallest character stands about 60-70% of the panel's height on every
+   screen, and the group (6-81% of the stage) is centred. */
+.stage {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(118cqw, 120cqh);
+  aspect-ratio: 600 / 450;
+  translate: -43.5% 0;
+  container-type: inline-size;
+}
+
+.buddy {
+  position: absolute;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  /* they lean the way they look */
+  transform: skewX(calc(var(--tilt, 0deg) + var(--lx) * -7deg));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-delay: calc(var(--i) * 80ms);
+}
+
+.lav {
+  --i: 0;
+  --tilt: -4deg;
+  z-index: 1;
+  left: 21cqw;
+  width: 25cqw;
+  height: 60cqw;
+  border-radius: 3.4cqw 3.4cqw 0 0;
+  background: var(--mm-lavender-deep);
+}
+
+.mid {
+  --i: 1;
+  --tilt: -2deg;
+  z-index: 2;
+  left: 43cqw;
+  width: 20cqw;
+  height: 44cqw;
+  border-radius: 3cqw 3cqw 0 0;
+  background: var(--mm-midnight);
+}
+
+.sky {
+  --i: 2;
+  z-index: 3;
+  left: 6cqw;
+  width: 40cqw;
+  height: 29cqw;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: #8ecbf1;
+}
+
+.pill {
+  --i: 3;
+  z-index: 3;
+  left: 57cqw;
+  width: 24cqw;
+  height: 37cqw;
+  border-radius: 12cqw 12cqw 0 0;
+  background: var(--mm-bg);
+  box-shadow: 0 14px 34px -20px rgba(34, 34, 46, 0.45);
+}
+
+/* the face drifts toward where they look */
+.face {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: center;
+  translate: calc(var(--lx) * 2.4cqw) calc(var(--ly) * 1.6cqw);
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lav .face {
+  --e: 5.2cqw;
+  --blink: -0.6s;
+  top: 8cqw;
+  gap: 3.6cqw;
+}
+
+.mid .face {
+  --e: 4.4cqw;
+  --blink: -2.2s;
+  top: 6cqw;
+  gap: 3cqw;
+}
+
+.sky .face {
+  --d: 2.7cqw;
+  --blink: -3.4s;
+  top: 10cqw;
+  gap: 6cqw;
+}
+
+.pill .face {
+  --d: 2.5cqw;
+  --blink: -1.4s;
+  top: 9cqw;
+  grid-template-columns: auto auto;
+  grid-auto-flow: row;
+  gap: 2.4cqw 3.8cqw;
+}
+
+/* white eyes with pupils that follow */
+.eye {
+  display: grid;
+  place-items: center;
+  width: var(--e);
+  height: var(--e);
+  border-radius: 50%;
+  background: #fff;
+  animation: blink 5.2s infinite;
+  animation-delay: var(--blink);
+  transition: scale 0.25s;
+}
+
+.eye b {
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: var(--mm-midnight);
+  translate: calc(var(--lx) * var(--e) * 0.24) calc(var(--ly) * var(--e) * 0.22);
+  transition: translate 0.2s ease-out;
+}
+
+/* dot eyes */
+.dot {
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: var(--mm-midnight);
+  animation: blink 5.2s infinite;
+  animation-delay: var(--blink);
+  transition: scale 0.25s;
+}
+
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    scale: 1 1;
+  }
+
+  96% {
+    scale: 1 0.12;
+  }
+}
+
+.mouth {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 9cqw;
+  height: 0.9cqw;
+  border-radius: 1cqw;
+  background: var(--mm-midnight);
+  transition:
+    width 0.3s,
+    height 0.3s,
+    border-radius 0.3s;
+}
+
+/* ── Moods ── */
+/* typing the code: two look away (by the look direction), two close their eyes */
+.scene[data-mood="private"] .sky .dot,
+.scene[data-mood="private"] .pill .dot {
+  animation: none;
+  scale: 1.5 0.18;
+}
+
+/* a valid number: a little hop and a smile */
+.scene[data-mood="valid"] .buddy {
+  animation-name: hop;
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+  animation-fill-mode: both;
+}
+
+.scene[data-mood="valid"] .mouth,
+.scene[data-mood="happy"] .mouth {
+  width: 7cqw;
+  height: 3.2cqw;
+  border-bottom: 0.9cqw solid var(--mm-midnight);
+  border-radius: 0 0 4cqw 4cqw;
+  background: transparent;
+}
+
+/* waiting on the server: a gentle bob */
+.scene[data-mood="busy"] .buddy,
+.scene[data-mood="checking"] .buddy {
+  animation-name: bob;
+  animation-duration: 0.7s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/* something went wrong: a head shake and a frown */
+.scene[data-mood="error"] .buddy {
+  animation-name: shakeHead;
+  animation-duration: 0.6s;
+  animation-timing-function: ease-in-out;
+}
+
+.scene[data-mood="error"] .mouth {
+  width: 7cqw;
+  height: 2.6cqw;
+  margin-top: 1cqw;
+  border-top: 0.9cqw solid var(--mm-midnight);
+  border-radius: 4cqw 4cqw 0 0;
+  background: transparent;
+}
+
+/* logged in: everyone jumps, eyes smile */
+.scene[data-mood="happy"] .buddy {
+  animation-name: jump;
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.scene[data-mood="happy"] .eye {
+  animation: none;
+  scale: 1 0.55;
+}
+
+.scene[data-mood="happy"] .dot {
+  animation: none;
+  scale: 1.3 0.5;
+}
+
+@keyframes hop {
+  40% {
+    translate: 0 -3.5cqw;
+  }
+
+  70% {
+    translate: 0 0;
+  }
+
+  85% {
+    translate: 0 -0.8cqw;
+  }
+}
+
+@keyframes bob {
+  to {
+    translate: 0 -1.2cqw;
+  }
+}
+
+@keyframes shakeHead {
+  20% {
+    rotate: -4deg;
+  }
+
+  40% {
+    rotate: 4deg;
+  }
+
+  60% {
+    rotate: -3deg;
+  }
+
+  80% {
+    rotate: 2deg;
+  }
+}
+
+@keyframes jump {
+  to {
+    translate: 0 -5cqw;
+  }
+}
+
+/* ── The form ── */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(28px, 4vw, 64px) clamp(24px, 3.5vw, 64px);
+}
+
+.form {
+  width: 450px;
+  max-width: 100%;
+  animation: stepIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    translate: 18px 0;
+  }
+}
+
+.title {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(clamp(1.9rem, 2.6vw, 2.5rem) + 1px + var(--mm-text-plus));
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  margin: 10px 0 28px;
+  color: var(--mm-ink-2);
+  font-size: calc(18px - var(--mm-text-trim));
+  line-height: 1.55;
+}
+
+.lead strong {
+  color: var(--mm-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--mm-ink);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+/* +91 | number | tick */
+.field {
+  display: flex;
+  align-items: center;
+  height: 58px;
+  border: 1.5px solid var(--mm-border);
+  border-radius: 16px;
+  background: var(--mm-bg);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+
+.field:hover {
+  border-color: #d6d3e4;
+}
+
+.field:focus-within {
+  border-color: var(--mm-lavender-deep);
+  box-shadow: 0 0 0 4px rgba(107, 87, 196, 0.14);
+}
+
+.prefix {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  margin: 14px 0;
+  padding: 0 14px 0 18px;
+  border-right: 1px solid var(--mm-border);
+  color: var(--mm-ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px 0 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: 19px; /* 16px+ so iPhones don't zoom in */
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.input::placeholder {
+  color: #b4b4be;
+  font-weight: 400;
+}
+
+.ok {
+  display: grid;
+  place-items: center;
+  padding-right: 16px;
+  color: var(--mm-lavender-deep);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.2s,
+    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.okOn {
+  opacity: 1;
+  scale: 1;
+}
+
+.fieldError,
+.fieldError:hover {
+  border-color: #d4405e;
+  background: #fff8f9;
+}
+
+.field.fieldError:focus-within,
+.box.fieldError:focus {
+  border-color: #d4405e;
+  box-shadow: 0 0 0 4px rgba(212, 64, 94, 0.13);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 10px 0 0;
+  color: #b4233f;
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 500;
+  line-height: 1.45;
+  animation: stepIn 0.25s ease both;
+}
+
+.error svg {
+  flex: none;
+  margin-top: 0.15em;
+}
+
+.shake {
+  animation: fieldShake 0.45s ease;
+}
+
+@keyframes fieldShake {
+  20% {
+    translate: -8px 0;
+  }
+
+  40% {
+    translate: 7px 0;
+  }
+
+  60% {
+    translate: -5px 0;
+  }
+
+  80% {
+    translate: 3px 0;
+  }
+}
+
+.primary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  margin-top: 22px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+  font-family: var(--mm-font);
+  font-size: calc(18px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--mm-shadow-pill);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.2s,
+    translate 0.2s;
+}
+
+.primary svg {
+  flex: none;
+  transition: translate 0.2s;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--mm-midnight-hover);
+  translate: 0 -1px;
+}
+
+.primary:hover:not(:disabled) svg {
+  translate: 3px 0;
+}
+
+.primary:active:not(:disabled) {
+  translate: 0 1px;
+}
+
+.primary:disabled {
+  cursor: default;
+}
+
+/* waiting out the server's "wait N seconds": visibly off until the countdown ends */
+.primaryWait {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* working: a soft light sweeps across the button */
+.busy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.18) 50%, transparent 80%);
+  translate: -100% 0;
+  animation: sweep 1.1s ease-in-out infinite;
+}
+
+@keyframes sweep {
+  to {
+    translate: 100% 0;
+  }
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 22px 0 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--mm-mist);
+  color: var(--mm-ink-2);
+  font-size: calc(15px - var(--mm-text-trim));
+  line-height: 1.5;
+}
+
+.note svg {
+  flex: none;
+  margin-top: 0.12em;
+  color: var(--mm-lavender-deep);
+}
+
+.fine {
+  margin: 14px 0 0;
+  color: var(--mm-muted);
+  font-size: calc(14px - var(--mm-text-trim));
+  line-height: 1.5;
+}
+
+.fine a {
+  color: var(--mm-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Step 2: the code ── */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 18px -6px;
+  padding: 6px 12px 6px 6px;
+  border: 0;
+  border-radius: var(--mm-radius-pill);
+  background: none;
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.back:hover {
+  background: var(--mm-mist);
+}
+
+.otp {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.box {
+  width: 100%;
+  min-width: 0;
+  height: 68px;
+  padding: 0;
+  border: 1.5px solid var(--mm-border);
+  border-radius: 18px;
+  outline: 0;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: 29px;
+  font-weight: 600;
+  text-align: center;
+  caret-color: var(--mm-lavender-deep);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.box:hover {
+  border-color: #d6d3e4;
+}
+
+/* a wrong code: every box shows it */
+.box.fieldError,
+.box.fieldError:hover {
+  border-color: #d4405e;
+  background: #fff8f9;
+}
+
+.box:focus {
+  border-color: var(--mm-lavender-deep);
+  box-shadow: 0 0 0 4px rgba(107, 87, 196, 0.14);
+}
+
+.boxFilled {
+  border-color: #c9bdf1;
+  background: var(--mm-lavender-soft);
+  animation: pop 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes pop {
+  from {
+    scale: 0.88;
+  }
+}
+
+.resendRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 18px;
+  font-size: calc(15px - var(--mm-text-trim));
+}
+
+.expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mm-muted);
+}
+
+.wait {
+  color: var(--mm-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.resend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--mm-lavender-deep);
+  font-family: var(--mm-font);
+  font-size: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resend:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.back:focus-visible,
+.resend:focus-visible,
+.primary:focus-visible,
+.fine a:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* ── Tablets and phones: the scene becomes a banner above the form ── */
+@media (max-width: 999px) {
+  .shell {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .scene {
+    flex: none;
+    height: 320px;
+  }
+
+  .panel {
+    justify-content: flex-start;
+    padding: 28px 4px 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 12px 0 28px;
+  }
+
+  .scene {
+    height: 250px;
+  }
+
+  .panel {
+    padding: 22px 2px 8px;
+  }
+
+  .title {
+    font-size: var(--mm-fs-h1);
+  }
+
+  .lead {
+    margin: 8px 0 22px;
+    font-size: var(--mm-fs-body);
+  }
+
+  .label,
+  .back {
+    font-size: var(--mm-fs-item);
+  }
+
+  .field {
+    height: 54px;
+  }
+
+  .prefix {
+    padding-left: 16px;
+    font-size: 17px;
+  }
+
+  .input {
+    font-size: 18px;
+  }
+
+  .primary {
+    height: 54px;
+    margin-top: 18px;
+    font-size: var(--mm-fs-title);
+  }
+
+  .error,
+  .note,
+  .resendRow {
+    font-size: var(--mm-fs-body);
+  }
+
+  .note {
+    padding: 12px 14px;
+  }
+
+  .fine {
+    font-size: var(--mm-fs-label);
+  }
+
+  .otp {
+    gap: 10px;
+  }
+
+  .box {
+    height: 60px;
+    border-radius: 16px;
+    font-size: 24px;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Phones, after a correct code: only the celebration, full screen ── */
+.celebrating .panel {
+  display: none;
+}
+
+.celebrating .scene {
+  position: fixed;
+  inset: 0;
+  z-index: 10001; /* over the header and the chat bubble */
+  height: auto;
+  border-radius: 0;
+  animation: celebrateIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes celebrateIn {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.cheer {
+  position: absolute;
+  top: 22%;
+  right: 24px;
+  left: 24px;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.cheerTick {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--mm-lavender-deep);
+  color: #fff;
+  box-shadow:
+    0 0 0 10px rgba(107, 87, 196, 0.14),
+    0 18px 36px -14px rgba(107, 87, 196, 0.7);
+  animation: tickPop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.1s both;
+}
+
+/* the tick draws itself */
+.cheerTick svg path {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  animation: tickDraw 0.45s ease-out 0.45s forwards;
+}
+
+@keyframes tickPop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@keyframes tickDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cheerTitle {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: var(--mm-fs-h1, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  animation: stepIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+}
+
+.cheerText {
+  margin: 6px 0 0;
+  color: var(--mm-ink-2);
+  font-size: var(--mm-fs-title, 14px);
+  animation: stepIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both;
+}
+
+/* confetti strips in the brand colours */
+.confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: 8px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--c);
+  box-shadow: 0 0 0 1px rgba(34, 34, 46, 0.04);
+  animation: confettiFall var(--t) cubic-bezier(0.35, 0.6, 0.45, 1) var(--d) both;
+}
+
+@keyframes confettiFall {
+  from {
+    translate: 0 0;
+    rotate: var(--r);
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    translate: var(--dx) 100cqh;
+    rotate: calc(var(--r) + 540deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .eye,
+  .dot,
+  .form,
+  .error,
+  .shake,
+  .boxFilled,
+  .busy::after,
+  .scene .buddy,
+  .celebrating .scene,
+  .cheerTick,
+  .cheerTitle,
+  .cheerText {
+    animation: none !important;
+  }
+
+  .confetti {
+    display: none;
+  }
+
+  .cheerTick svg path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .buddy,
+  .face,
+  .eye b {
+    transition: none;
+  }
+}

@@ -1,79 +1,38 @@
-import Image from "next/image";
-import { Check } from "lucide-react";
 import SearchBar from "../SearchBar";
-import { formatINR } from "@/lib/landing";
 import ui from "./ui.module.css";
 import styles from "./LandingHero.module.css";
 
-const TRUST = ["Zero security deposit", "Doorstep delivery & pickup", "Insurance included", "24×7 support"];
-
-// Homepage hero: the H1 Google reads, the booking search front and centre, and live "from" price.
+// Homepage hero: one centred column: the kicker, the H1 Google reads and the lead, then the booking
+// search front and centre. No car picture (the user removed it on 2026-11-25), and no floating
+// price or deposit cards or tick row (removed on 2026-11-24).
 // Must be rendered inside <CityProvider> (SearchBar uses the city context).
-export default function LandingHero({ summary }) {
+// City, area, car-type and car-model pages pass their own kicker, title (+ the lavender accent
+// line) and lead; the defaults are the homepage's.
+const LEAD =
+  "Zero deposit, insurance included, and rentals from 6 hours to a month. Choose a car, pick your times and we'll bring it to you.";
+
+export default function LandingHero({
+  kicker = "Doorstep delivery across Chennai",
+  title = "Self-drive car rental in Chennai,",
+  accent = "delivered to your door.",
+  lead = LEAD,
+}) {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
       <div className={ui.container}>
         <div className={styles.panel}>
           <div className={styles.copy}>
-            <p className={styles.kicker}>
-              Doorstep delivery across Chennai
-            </p>
+            <p className={styles.kicker}>{kicker}</p>
             <h1 id="hero-title" className={styles.title}>
-              Self-drive car rental in Chennai, <span>delivered to your door.</span>
+              {title} <span>{accent}</span>
             </h1>
-            <p className={styles.lead}>
-              Zero deposit, insurance included, and rentals from 6 hours to a month. Choose a car, pick your times and
-              we&apos;ll bring it to you.
-            </p>
-          </div>
-
-          <div className={styles.visual} aria-hidden="true">
-            <div className={styles.halo} />
-            <Image
-              src="/landing/hero-car.webp"
-              alt=""
-              width={1100}
-              height={525}
-              priority
-              sizes="(max-width: 760px) 92vw, (max-width: 1080px) 46vw, 560px"
-              className={styles.car}
-            />
-            {summary?.from && (
-              <div className={`${styles.float} ${styles.floatPrice}`}>
-                <span>Cars from</span>
-                <strong>
-                  {formatINR(summary.from)}
-                  <small>/day</small>
-                </strong>
-                <span className={styles.allIn}>All-in · GST & fees included</span>
-              </div>
-            )}
-            <div className={`${styles.float} ${styles.floatDeposit}`}>
-              <span className={styles.floatIcon}>
-                <Image src="/landing/3d/wallet.webp" alt="" width={36} height={36} />
-              </span>
-              <span className={styles.floatText}>
-                <strong>Zero deposit</strong>
-                <span>Nothing blocked on your card</span>
-              </span>
-            </div>
+            <p className={styles.lead}>{lead}</p>
           </div>
 
           <div id="search" className={styles.search}>
             <SearchBar />
           </div>
         </div>
-
-        <ul className={styles.trust}>
-          {TRUST.map((t) => (
-            <li key={t}>
-              <span className={styles.check} aria-hidden="true">
-                <Check size={14} strokeWidth={3} />
-              </span>
-              {t}
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

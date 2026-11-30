@@ -1,8 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { ArrowRight, CalendarDays, Clock3, Lightbulb, MapPin, Quote, TriangleAlert, UserRound } from "lucide-react";
 import { allPosts, getPostBySlug } from "@/lib/posts/index";
+import { plainDashes, plainDeep, withoutArrow } from "@/lib/plainText";
+import { categoryOf, toCard } from "@/lib/blogCards";
+import BlogCard from "@/app/components/blog/BlogCard";
+import ui from "../../components/landing/ui.module.css";
 import styles from "../blog.module.css";
+
+// Blog article in the landing page's design, full width like every page (50px edges), with no side
+// columns (the user wants just the post, edge to edge):
+// - a light hero card: category, title and meta pills on the left, a small framed cover photo on
+//   the right (above the title on phones);
+// - the post's content blocks, author, FAQs and "Book your self-drive car" links;
+// - then "More from the blog". Content order is unchanged.
 
 export async function generateStaticParams() {
   return allPosts.map((post) => ({ slug: post.slug }));
@@ -14,89 +26,148 @@ export async function generateMetadata({ params }) {
   if (!post) return { title: "Not Found" };
   return {
     // Layout's title template appends "| MM Miles" — drop it here so it isn't doubled
-    title: post.metaTitle.replace(/\s*\|\s*MM Miles$/, ""),
+    title: plainDashes(post.metaTitle.replace(/\s*\|\s*MM Miles$/, "")),
     description: post.metaDescription,
     alternates: { canonical: `https://www.mmmiles.com/blog/${post.slug}` },
     openGraph: {
-      title: post.metaTitle,
+      title: plainDashes(post.metaTitle),
       description: post.metaDescription,
       url: `https://www.mmmiles.com/blog/${post.slug}`,
       type: "article",
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
-      images: post.coverImage
-        ? [{ url: `https://www.mmmiles.com${post.coverImage}`, alt: post.coverImageAlt }]
-        : [],
+      images: post.coverImage ? [{ url: `https://www.mmmiles.com${post.coverImage}`, alt: post.coverImageAlt }] : [],
     },
   };
 }
 
-// ─── URL Auto-Linker ───────────────────────────────────────────────────────────
-// Finds URLs in paragraph text and converts them to clickable links
-// Works for both https://... and plain domain.com/path formats
+const cleanTitle = (t) => String(t || "").replace(/\s*\|\s*MM Miles\s*$/i, "");
+const slugify = (t) =>
+  String(t)
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+// ─── Links inside paragraph text ───────────────────────────────────────────────
+// Finds web addresses ("https://…" or "site.com/path") and turns them into links. MM Miles's own
+// pages open in the same tab; other sites open in a new one. A full stop or bracket that ends the
+// sentence stays outside the link. (Matched with matchAll: a /g regex reused with .test() skips
+// every other address.)
+const URL_RE = /(https?:\/\/[^\s,]+|(?:[a-z0-9-]+\.)+[a-z]{2,}\/[^\s,]*)/gi;
+const TRAILING = /[.,;:!?)\]'"]+$/;
+
+// What a link shows: another post's title for links to our blog, otherwise the address without
+// "https://www."
+function linkLabel(url, internal) {
+  if (internal) {
+    const slug = url.pathname.match(/^\/blog\/([^/]+)\/?$/)?.[1];
+    const target = slug && getPostBySlug(slug);
+    if (target) return plainDashes(cleanTitle(target.title));
+  }
+  return `${url.hostname.replace(/^www\./, "")}${url.pathname === "/" ? "" : url.pathname.replace(/\/$/, "")}`;
+}
+
 function linkifyText(text) {
-  const urlRegex = /(https?:\/\/[^\s,]+|[a-z0-9-]+\.[a-z]{2,}\/[^\s,]+)/gi;
-  const parts = text.split(urlRegex);
-  return parts.map((part, i) => {
-    if (urlRegex.test(part)) {
-      const href = part.startsWith("http") ? part : `https://${part}`;
-      return (
-        <a
-          key={i}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ color: "#BF9860", textDecoration: "underline" }}
-        >
-          {part}
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(URL_RE)) {
+    let raw = m[0];
+    const tail = raw.match(TRAILING)?.[0] || "";
+    raw = raw.slice(0, raw.length - tail.length);
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const href = raw.startsWith("http") ? raw : `https://${raw}`;
+    let url = null;
+    try {
+      url = new URL(href);
+    } catch {
+      // not a real address: leave it as text
+    }
+    if (!url) out.push(raw);
+    else if (/(^|\.)mmmiles\.com$/i.test(url.hostname)) {
+      out.push(
+        <Link key={m.index} href={`${url.pathname}${url.search}${url.hash}` || "/"} className={styles.inlineLink}>
+          {linkLabel(url, true)}
+        </Link>
+      );
+    } else {
+      out.push(
+        <a key={m.index} href={href} target="_blank" rel="noopener noreferrer" className={styles.inlineLink}>
+          {linkLabel(url, false)}
         </a>
       );
     }
-    return part;
-  });
+    if (tail) out.push(tail);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
 }
 
-// ─── Content Block Renderer ────────────────────────────────────────────────────
-function Block({ block, s }) {
-  switch (block.type) {
+// Internal buttons use Next links; anything else opens normally
+function SmartLink({ href, className, children }) {
+  if (href?.startsWith("/")) {
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className={className} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
 
+// ─── Content blocks ────────────────────────────────────────────────────────────
+function Block({ block, id }) {
+  switch (block.type) {
     case "intro":
-      return <p className={s.blockIntro}>{block.text}</p>;
+      return <p className={styles.blockIntro}>{linkifyText(block.text)}</p>;
 
     case "h2":
-      return <h2 className={s.blockH2}>{block.text}</h2>;
+      return (
+        <h2 id={id} className={styles.blockH2}>
+          {block.text}
+        </h2>
+      );
 
     case "h3":
-      return <h3 className={s.blockH3}>{block.text}</h3>;
+      return <h3 className={styles.blockH3}>{block.text}</h3>;
 
-    // ── paragraph — auto-links any URLs inside the text ──────────────────────
     case "paragraph":
-      return (
-        <p className={s.blockParagraph}>
-          {linkifyText(block.text)}
-        </p>
-      );
+      return <p className={styles.blockParagraph}>{linkifyText(block.text)}</p>;
 
     case "list":
       return (
-        <ul className={s.blockList}>
-          {block.items.map((item, i) => <li key={i}>{item}</li>)}
+        <ul className={styles.blockList}>
+          {block.items.map((item, i) => (
+            <li key={i}>{linkifyText(item)}</li>
+          ))}
         </ul>
       );
 
     case "table":
       return (
-        <div className={s.tableWrapper}>
-          <table className={s.blockTable}>
+        <div className={styles.tableWrapper} role="region" aria-label="Table" tabIndex={0}>
+          <table className={styles.blockTable}>
             <thead>
               <tr>
-                {block.headers.map((h, i) => <th key={i}>{h}</th>)}
+                {block.headers.map((h, i) => (
+                  <th key={i} scope="col">
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {block.rows.map((row, i) => (
                 <tr key={i}>
-                  {row.map((cell, j) => <td key={j}>{cell}</td>)}
+                  {row.map((cell, j) => (
+                    <td key={j}>{cell}</td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -106,30 +177,40 @@ function Block({ block, s }) {
 
     case "tip":
       return (
-        <div className={s.blockTip}>
-          <span className={s.blockTipIcon}>💡</span>
-          <p className={s.blockTipText}>{block.text}</p>
-        </div>
+        <aside className={styles.blockTip}>
+          <span className={styles.calloutIcon} aria-hidden="true">
+            <Lightbulb size={18} strokeWidth={2} />
+          </span>
+          <p className={styles.calloutText}>
+            <strong className={styles.calloutLabel}>Tip</strong>
+            {linkifyText(block.text)}
+          </p>
+        </aside>
       );
 
     case "warning":
       return (
-        <div className={s.blockWarning}>
-          <span style={{ fontSize: 18, flexShrink: 0 }}>⚠️</span>
-          <p className={s.blockWarningText}>{block.text}</p>
-        </div>
+        <aside className={styles.blockWarning}>
+          <span className={styles.calloutIcon} aria-hidden="true">
+            <TriangleAlert size={18} strokeWidth={2} />
+          </span>
+          <p className={styles.calloutText}>
+            <strong className={styles.calloutLabel}>Good to know</strong>
+            {linkifyText(block.text)}
+          </p>
+        </aside>
       );
 
     case "cars":
       return (
-        <div className={s.carCardGrid}>
+        <div className={styles.carCardGrid}>
           {block.items.map((car) => (
-            <div key={car.slug} className={s.carCard}>
-              <Link href={`/rent/${car.slug}/${car.city}`} className={s.carCardName}>
+            <div key={car.slug} className={styles.carCard}>
+              <Link href={`/rent/${car.slug}/${car.city}`} className={styles.carCardName}>
                 {car.name}
               </Link>
-              <p className={s.carCardReason}>{car.reason}</p>
-              <Link href={`/rent/${car.slug}/${car.city}`} className={s.carCardButton}>
+              <p className={styles.carCardReason}>{car.reason}</p>
+              <Link href={`/rent/${car.slug}/${car.city}`} className={styles.carCardButton}>
                 View {car.name}
               </Link>
             </div>
@@ -137,55 +218,45 @@ function Block({ block, s }) {
         </div>
       );
 
-    // ── image — Next.js Image component (Unoptimized to save Vercel quota) ──────────
-    // Serves original image as-is without Vercel processing
-    // Lazy loads — only loads when user scrolls to it
+    // Images are served as they are (images.unoptimized in next.config) and load lazily
     case "image":
       return (
-        <figure className={s.blockFigure}>
-          <Image
-            src={block.src}
-            alt={block.alt}
-            width={1200}
-            height={630}
-            style={{
-              width: "100%",
-              height: "auto",
-              borderRadius: "12px",
-              display: "block",
-            }}
-          />
-          {block.caption && (
-            <figcaption className={s.blockFigureCaption}>
-              {block.caption}
-            </figcaption>
-          )}
+        <figure className={styles.blockFigure}>
+          <Image src={block.src} alt={block.alt || ""} width={1200} height={630} className={styles.blockFigureImg} sizes="(max-width: 760px) 100vw, 780px" />
+          {block.caption && <figcaption className={styles.blockFigureCaption}>{block.caption}</figcaption>}
         </figure>
       );
 
     case "cta":
       return (
-        <div className={s.blockCta}>
-          <p className={s.blockCtaText}>{block.text}</p>
-          <Link href={block.buttonLink} className={s.blockCtaButton}>
-            {block.buttonText}
-          </Link>
+        <div className={styles.blockCta}>
+          <p className={styles.blockCtaText}>{block.text}</p>
+          <SmartLink href={block.buttonLink} className={styles.blockCtaButton}>
+            {withoutArrow(block.buttonText)}
+          </SmartLink>
         </div>
       );
 
-    // ── quickstats — visual stat cards shown at top of post ──────────────────
-    // Used in Chennai-Coimbatore blog and all future blogs
-    // Renders 4 stat cards in a horizontal row
+    // A row of short facts or steps near the top of a post
     case "quickstats":
       return (
-        <div className={s.quickStatsGrid}>
+        <div className={styles.quickStatsGrid}>
           {block.items.map((item, i) => (
-            <div key={i} className={s.quickStatCard}>
-              <div className={s.quickStatValue}>{item.value}</div>
-              <div className={s.quickStatLabel}>{item.label}</div>
+            <div key={i} className={styles.quickStatCard}>
+              <span className={styles.quickStatLabel}>{item.label}</span>
+              <span className={styles.quickStatValue}>{item.value}</span>
             </div>
           ))}
         </div>
+      );
+
+    // A quoted prompt or snippet (shown as written)
+    case "code":
+      return (
+        <figure className={styles.blockQuote}>
+          <Quote size={18} strokeWidth={2} className={styles.blockQuoteIcon} aria-hidden="true" />
+          <blockquote className={styles.blockQuoteText}>{block.text.replace(/^"|"$/g, "")}</blockquote>
+        </figure>
       );
 
     default:
@@ -196,10 +267,34 @@ function Block({ block, s }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default async function BlogPostPage({ params }) {
   const p = await params;
-  const post = getPostBySlug(p.slug);
-  if (!post) notFound();
+  const source = getPostBySlug(p.slug);
+  if (!source) notFound();
+  const post = plainDeep(source); // long dashes shown as plain hyphens
 
-  const otherPosts = allPosts.filter((x) => x.slug !== post.slug).slice(0, 3);
+  const title = cleanTitle(post.title);
+
+  // Section headings get ids so a link can point straight at a section (made unique)
+  const used = new Set();
+  const ids = post.content.map((b) => {
+    if (b.type !== "h2") return null;
+    let id = slugify(b.text) || "section";
+    for (let n = 2; used.has(id); n++) id = `${slugify(b.text)}-${n}`;
+    used.add(id);
+    return id;
+  });
+  const category = categoryOf(post);
+  const published = new Date(post.publishedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+
+  // More posts: same topic first, newest first, then the newest of the rest
+  const newest = (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt);
+  const others = allPosts.filter((x) => x.slug !== post.slug).sort(newest);
+  const morePosts = [...others.filter((x) => categoryOf(x) === category), ...others.filter((x) => categoryOf(x) !== category)].slice(0, 3).map(toCard);
+
+  const bookLinks = [
+    post.relatedCity && { href: `/cities/${post.relatedCity.slug}`, label: `Self-drive cars in ${post.relatedCity.name}`, city: true },
+    post.relatedCityTwo && { href: `/cities/${post.relatedCityTwo.slug}`, label: `Self-drive cars in ${post.relatedCityTwo.name}`, city: true },
+    ...(post.relatedCars || []).map((car) => ({ href: `/rent/${car.slug}/${post.relatedCity?.slug || "chennai"}`, label: `Rent ${car.name}` })),
+  ].filter(Boolean);
 
   // ── Schemas ─────────────────────────────────────────────────────────────────
   const articleSchema = {
@@ -224,23 +319,24 @@ export default async function BlogPostPage({ params }) {
       "@type": "WebPage",
       "@id": `https://www.mmmiles.com/blog/${post.slug}`,
     },
-    // Word count and article section from post metadata
     ...(post.wordCount && { wordCount: post.wordCount }),
     ...(post.articleSection && { articleSection: post.articleSection }),
   };
 
-  const faqSchema = post.faqs?.length > 0
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: post.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: { "@type": "Answer", text: faq.answer },
-        })),
-      }
-    : null;
+  const faqSchema =
+    post.faqs?.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: post.faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          })),
+        }
+      : null;
 
+  // Search engines only (no breadcrumb is shown on the page)
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -253,141 +349,120 @@ export default async function BlogPostPage({ params }) {
 
   return (
     <>
-      {/* JSON-LD Schemas */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <div className={styles.postContainer}>
-        <div className={styles.postInner}>
-
-          {/* Breadcrumb */}
-          <nav className={styles.postBreadcrumb}>
-            <Link href="/">Home</Link> &rsaquo;{" "}
-            <Link href="/blog">Blog</Link> &rsaquo;{" "}
-            <span>{post.title.replace(" | MM Miles", "")}</span>
-          </nav>
-
-          {/* Tags */}
-          <div className={styles.postTags}>
-            {post.tags?.map((tag) => (
-              <span key={tag} className={styles.postTag}>{tag}</span>
-            ))}
-          </div>
-
-          {/* Title */}
-          <h1 className={styles.postTitle}>
-            {post.title.replace(" | MM Miles", "")}
-          </h1>
-
-          {/* Meta — author, date, read time */}
-          <div className={styles.postMeta}>
-            <span>By {post.author}</span>
-            <span>
-              {new Date(post.publishedAt).toLocaleDateString("en-IN", {
-                day: "numeric", month: "long", year: "numeric",
-              })}
-            </span>
-            <span>{post.readTime}</span>
-          </div>
-
-          {/* Cover Image — Unoptimized to save Vercel quota */}
-          {post.coverImage && (
-            <Image
-              src={post.coverImage}
-              alt={post.coverImageAlt || post.title}
-              width={1200}
-              height={630}
-              style={{
-                width: "100%",
-                height: "auto",
-                borderRadius: "16px",
-                marginBottom: "32px",
-                display: "block",
-              }}
-              className={styles.postCoverImage}
-            />
-          )}
-
-          {/* Content Blocks */}
+      <main className={`${ui.homeType} ${styles.page}`} data-mm>
+        <div className={ui.container}>
           <article>
-            {post.content.map((block, i) => (
-              <Block key={i} block={block} s={styles} />
-            ))}
+            {/* Hero: title and details on the left, a small framed photo on the right */}
+            <header className={`${styles.hero} ${post.coverImage ? "" : styles.heroNoImage}`}>
+              <div className={styles.heroText}>
+                <span className={styles.postCategory}>{category}</span>
+                <h1 className={styles.postTitle}>{title}</h1>
+                <div className={styles.postMeta}>
+                  <span className={styles.metaItem}>
+                    <UserRound size={15} strokeWidth={2} aria-hidden="true" />
+                    {post.author}
+                  </span>
+                  <span className={styles.metaItem}>
+                    <CalendarDays size={15} strokeWidth={2} aria-hidden="true" />
+                    <time dateTime={post.publishedAt}>{published}</time>
+                  </span>
+                  {post.readTime && (
+                    <span className={styles.metaItem}>
+                      <Clock3 size={15} strokeWidth={2} aria-hidden="true" />
+                      {post.readTime}
+                    </span>
+                  )}
+                </div>
+              </div>
+              {post.coverImage && (
+                <div className={styles.heroMedia}>
+                  <Image src={post.coverImage} alt={post.coverImageAlt || title} fill priority sizes="(max-width: 760px) 100vw, 460px" className={styles.heroImage} />
+                </div>
+              )}
+            </header>
+
+            {/* The article, full width */}
+            <div className={styles.content}>
+              {post.content.map((block, i) => (
+                <Block key={i} block={block} id={ids[i]} />
+              ))}
+
+              {/* Author */}
+              {post.authorBio && (
+                <div className={styles.authorBio}>
+                  <span className={styles.authorBioAvatar} aria-hidden="true">
+                    {post.author.charAt(0)}
+                  </span>
+                  <div className={styles.authorBioContent}>
+                    <span className={styles.authorBioLabel}>Written by</span>
+                    <span className={styles.authorBioName}>{post.author}</span>
+                    <p className={styles.authorBioText}>{post.authorBio}</p>
+                  </div>
+                </div>
+              )}
+
+              {/* FAQs */}
+              {post.faqs?.length > 0 && (
+                <section className={styles.faqSection} aria-labelledby="post-faq-title">
+                  <h2 id="post-faq-title" className={styles.faqSectionTitle}>
+                    Frequently asked questions
+                  </h2>
+                  <div className={styles.faqList}>
+                    {post.faqs.map(({ question, answer }, i) => (
+                      <details key={i} className={styles.faqItem}>
+                        <summary>{question}</summary>
+                        <p>{answer}</p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Book your car (end of the article, as before) */}
+              {bookLinks.length > 0 && (
+                <section className={styles.bookSection} aria-labelledby="post-book-title">
+                  <h2 id="post-book-title" className={styles.bookSectionTitle}>
+                    Book your self-drive car
+                  </h2>
+                  <p className={styles.bookSectionLead}>Zero deposit, insurance included and delivered to your door.</p>
+                  <div className={styles.bookLinks}>
+                    {bookLinks.map((l) => (
+                      <Link key={l.href} href={l.href} className={styles.bookLink}>
+                        {l.city ? <MapPin size={15} strokeWidth={2} aria-hidden="true" /> : null}
+                        {l.label}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
           </article>
 
-          {/* Author Bio — shows if authorBio exists in post data */}
-          {post.authorBio && (
-            <div className={styles.authorBio}>
-              <div className={styles.authorBioAvatar}>
-                {post.author.charAt(0)}
+          {/* More posts */}
+          {morePosts.length > 0 && (
+            <section className={styles.morePostsSection} aria-labelledby="post-more-title">
+              <div className={styles.morePostsHead}>
+                <h2 id="post-more-title" className={styles.morePostsTitle}>
+                  More from the blog
+                </h2>
+                <Link href="/blog" className={styles.morePostsAll}>
+                  View all posts
+                  <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                </Link>
               </div>
-              <div className={styles.authorBioContent}>
-                <div className={styles.authorBioName}>{post.author}</div>
-                <div className={styles.authorBioText}>{post.authorBio}</div>
-              </div>
-            </div>
-          )}
-
-          {/* FAQ Section */}
-          {post.faqs?.length > 0 && (
-            <section className={styles.faqSection}>
-              <h2 className={styles.faqSectionTitle}>Frequently Asked Questions</h2>
-              {post.faqs.map(({ question, answer }, i) => (
-                <details key={i} className={styles.faqItem}>
-                  <summary>{question}</summary>
-                  <p>{answer}</p>
-                </details>
-              ))}
-            </section>
-          )}
-
-          {/* Book Your Car */}
-          <section className={styles.bookSection}>
-            <h3 className={styles.bookSectionTitle}>Book Your Self Drive Car</h3>
-            <div className={styles.bookLinks}>
-              {post.relatedCity && (
-                <Link href={`/cities/${post.relatedCity.slug}`} className={styles.bookLink}>
-                  Self Drive Cars in {post.relatedCity.name} 
-                </Link>
-              )}
-              {/* Second city if post covers two cities */}
-              {post.relatedCityTwo && (
-                <Link href={`/cities/${post.relatedCityTwo.slug}`} className={styles.bookLink}>
-                  Self Drive Cars in {post.relatedCityTwo.name} 
-                </Link>
-              )}
-              {post.relatedCars?.map((car) => (
-                <Link
-                  key={car.slug}
-                  href={`/rent/${car.slug}/${post.relatedCity?.slug || "chennai"}`}
-                  className={styles.bookLink}
-                >
-                  Rent {car.name}
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          {/* More Posts */}
-          {otherPosts.length > 0 && (
-            <section className={styles.morePostsSection}>
-              <h3 className={styles.morePostsTitle}>More Road Trip Guides</h3>
               <div className={styles.morePostsGrid}>
-                {otherPosts.map((x) => (
-                  <Link key={x.slug} href={`/blog/${x.slug}`} className={styles.morePostCard}>
-                    <div className={styles.morePostCardTitle}>
-                      {x.title.replace(" | MM Miles", "")}
-                    </div>
-                    <div className={styles.morePostCardExcerpt}>{x.excerpt}</div>
-                  </Link>
+                {morePosts.map((card) => (
+                  <BlogCard key={card.slug} post={card} sizes="(max-width: 760px) 84vw, (max-width: 1200px) 45vw, 33vw" />
                 ))}
               </div>
             </section>
           )}
-
         </div>
-      </div>
+      </main>
     </>
   );
 }

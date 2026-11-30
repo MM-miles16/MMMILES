@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getUserFromRequest } from "@/lib/auth";
+import { recordHostReferral } from "@/lib/hostServer";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
 
     // 2. Parse request payload
     const body = await request.json();
-    const { fullName, email, address } = body;
+    const { fullName, email, address, homeDelivery } = body;
 
     if (!fullName || !email) {
       return NextResponse.json({ error: "Full Name and Email are required." }, { status: 400 });
@@ -115,7 +116,26 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Database error inserting host profile" }, { status: 500 });
       }
       resultId = newHost.id;
+
+      // Invited by another host (/host-registration?ref=…): they get ₹500 once this host's car
+      // finishes its first trip. Never fails the registration.
+      const refCode = request.headers.get("cookie")?.match(/(?:^|;\s*)mm_host_ref=([^;]+)/)?.[1];
+      if (refCode) {
+        try {
+          await recordHostReferral(decodeURIComponent(refCode), resultId);
+        } catch (refError) {
+          console.warn("Host referral not recorded:", refError);
+        }
+      }
     }
+
+    // 4b. Home delivery tick-box. Saved on its own so registration still succeeds if the
+    //     hosts.home_delivery column isn't there yet (supabase/migrations/20261119_home_delivery.sql).
+    const { error: deliveryError } = await supabase
+      .from("hosts")
+      .update({ home_delivery: homeDelivery === true })
+      .eq("id", resultId);
+    if (deliveryError) console.warn("Host home_delivery not saved:", deliveryError.message);
 
     // 5. Also upsert to customers profile table to keep user profiles aligned
     const { data: existingCustomer } = await supabase

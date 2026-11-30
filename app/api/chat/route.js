@@ -89,7 +89,7 @@ Knowledge Base:
 - Overview: A trusted self-drive car rental and car hosting platform serving Bengaluru, Chennai, and Coimbatore. Zero security deposit and unlimited kilometers on most cars.
 - First-time User Offer: ₹350 off the first booking, taken off automatically at checkout (no code needed).
 - Returning customers: one free hour on every booking after the first, also automatic at checkout.
-- Refer & earn: invite friends from the account dashboard. When a friend completes their first trip, the person who invited them gets ₹200 off their next booking.
+- Refer & earn: invite friends from the account dashboard. As soon as a friend joins with their link (their first login), the person who invited them gets ₹200 off their next booking. The friend gets the usual ₹350 off their first trip.
 - Minimum Booking Duration: 6 hours.
 - Contact Support:
   * Phone: 8050953607
@@ -148,7 +148,7 @@ Knowledge Base:
   * Minimum Age: 18 years.
   * Security Deposit: ₹0 (Zero Deposit / No Deposit!).
   * Fuel Policy: Cars are provided with fuel. Renter must return them with the same fuel level. Any shortage will be charged.
-  * Kilometer Limit: Unlimited kilometers on all cars.
+  * Kilometer Limit: Unlimited kilometers on almost all cars. Only premium cars have a kilometer limit, because their maintenance costs are much higher.
   * Late Return Penalty: Delay up to 4 hours is charged hourly. Delay beyond 4 hours is charged as a full-day rental.
   * Breakdown Support: Call 24x7 support team at 8050953607. We will arrange roadside assistance or replacement vehicle.
   * Insurance: Standard motor insurance is included. Renter is responsible for damages due to negligence, speeding, or policy violations.

@@ -32,6 +32,7 @@
   background: var(--mm-bg); /* the old global body colour is cream */
   font-family: var(--mm-font);
   color: var(--mm-ink);
+  scroll-margin-top: var(--mm-header-h); /* links like /#offers land below the fixed header */
 }
 
 .container {

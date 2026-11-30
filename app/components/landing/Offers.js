@@ -112,7 +112,10 @@ export default function Offers() {
                 <b>20%</b>
                 <span>off</span>
               </p>
-              <h3 className={styles.title}>The longer you drive, the less you pay per day</h3>
+              <h3 className={styles.title}>
+                <span className={styles.titleLong}>The longer you drive, the less you pay per day</span>
+                <span className={styles.titleShort}>Long trips</span>
+              </h3>
             </div>
             <ol className={styles.stones} aria-label="Long-trip discounts">
               {LONG_TRIP.map((r) => (
@@ -135,7 +138,10 @@ export default function Offers() {
                 <b>6 hrs</b>
                 <span>minimum</span>
               </p>
-              <h3 className={styles.title}>Errands, airport runs, family functions: book only the hours you need</h3>
+              <h3 className={styles.title}>
+                <span className={styles.titleLong}>Errands, airport runs, family functions: book only the hours you need</span>
+                <span className={styles.titleShort}>Short trips</span>
+              </h3>
             </div>
             <Dial />
           </article>

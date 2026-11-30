@@ -1,10 +1,11 @@
 "use client";
-// Updates (announcements), Host your car and Support.
+// Updates (announcements), Host your car (hosting settings for hosts) and Support.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CircleHelp, Clock3, Handshake, KeyRound, Mail, Megaphone, MessageCircle, Phone, ShieldCheck, Wallet } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { ArrowRight, CircleHelp, Clock3, Handshake, KeyRound, Mail, Megaphone, MessageCircle, Phone, ShieldCheck, Truck, Wallet } from "lucide-react";
 import HostMap from "../../components/landing/HostMap";
-import { Card, Head, MO } from "../shared";
+import { Card, Head, MO, send, SkeletonRows, useApi } from "../shared";
 import styles from "../dashboard.module.css";
 
 /* ---------- Updates ---------- */
@@ -75,7 +76,18 @@ const HOST_POINTS = [
   { Icon: ShieldCheck, title: "You stay in control", text: "Your car, your rules, guaranteed." },
 ];
 
+// Hosts (a hosts row with this phone) see their hosting settings; everyone else, the invitation
 export function Host({ onBack }) {
+  const hosting = useApi("/api/dashboard/hosting");
+  if (hosting.status === "loading") {
+    return (
+      <section aria-labelledby="dash-title" aria-busy="true">
+        <Head title="Host your car" onBack={onBack} />
+        <SkeletonRows count={2} height={120} />
+      </section>
+    );
+  }
+  if (hosting.data?.isHost) return <HostSettings hosting={hosting.data} onBack={onBack} />;
   return (
     <section aria-labelledby="dash-title">
       {onBack && <Head title="Host your car" onBack={onBack} />}
@@ -109,11 +121,57 @@ export function Host({ onBack }) {
   );
 }
 
+// Pick-up from the host is always offered; home delivery is the host's choice. The delivery fee is
+// paid to the host directly, so nothing changes in online prices.
+function HostSettings({ hosting, onBack }) {
+  const [on, setOn] = useState(hosting.homeDelivery === true);
+  const [saving, setSaving] = useState(false);
+
+  const toggle = async (next) => {
+    setOn(next);
+    setSaving(true);
+    try {
+      await send("/api/dashboard/hosting", "PATCH", { homeDelivery: next });
+      toast.success(next ? "Home delivery is on for your cars" : "Home delivery is off");
+    } catch (err) {
+      setOn(!next);
+      toast.error(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const cars = hosting.cars ? `${hosting.cars} car${hosting.cars > 1 ? "s" : ""} on MM Miles. ` : "";
+  return (
+    <section aria-labelledby="dash-title">
+      <Head title="Your hosting" lead={`${cars}Choose how customers can get your cars.`} onBack={onBack} />
+      <div className={styles.cards}>
+        <Card Icon={KeyRound} title="Pick up from you" badge={<span className={`${styles.chip} ${styles.chipPaid}`}>Always on</span>}>
+          Customers collect the car at your address and return it there.
+        </Card>
+        <Card Icon={Truck} title="Home delivery" badge={<span className={`${styles.chip} ${on ? styles.chipPaid : styles.chipMuted}`}>{on ? "On" : "Off"}</span>}>
+          <span>You bring the car to the customer and they return it to your address. They pay you directly: ₹500 for the first 5 km, then ₹25 for every extra km.</span>
+          <label className={`${styles.switchRow} ${styles.hostSwitch}`}>
+            <input type="checkbox" checked={on} disabled={saving} onChange={(e) => toggle(e.target.checked)} />
+            <span className={styles.switch} aria-hidden="true" />
+            <span>
+              <strong>Offer home delivery on my cars</strong>
+            </span>
+          </label>
+        </Card>
+      </div>
+      <p className={styles.hostHelp}>
+        Questions about hosting? Call the host helpline on <a href={`tel:+91${HOST_HELPLINE}`}>+91 {HOST_HELPLINE.slice(0, 5)} {HOST_HELPLINE.slice(5)}</a>.
+      </p>
+    </section>
+  );
+}
+
 /* ---------- Support ---------- */
 
 const SUPPORT_EMAIL = "support@mmmiles.com";
 const USER_HELPLINE = "8050953607";
-const HOST_HELPLINE = "8050953609";
+const HOST_HELPLINE = "8660506570";
 
 export function Support({ onBack }) {
   const openChat = () => window.dispatchEvent(new Event("open-chat"));

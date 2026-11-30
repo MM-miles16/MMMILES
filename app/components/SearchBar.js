@@ -1,20 +1,23 @@
 "use client";
 import { canonicalCity, isBookableCity } from "@/lib/cities";
 
-import React, { useState, useRef, useEffect } from "react";
+// The search card (the user's reference: a trip-type tab strip on top of a centred search card,
+// redrawn in MM Miles' own style):
+//  - tabs: how long the trip is (Hourly, Daily, Weekly, Monthly: the price tiers). A tab keeps the
+//    start and sets the length; the lit tab always follows the dates, however they were picked
+//  - the card: City, Location, Trip start, Trip end (icon + label over a bold value), Search cars
+//  - the Location field's one icon detects your current location
+//  (the "Trip starts" Today / Tomorrow / This weekend chips were removed, user 2026-11-26)
+// Desktop: centred fields in one row; tablets: two columns; phones: the tabs become a segmented
+// control at the top of the card and the fields stack.
+import React, { useState, useRef, useEffect, useId } from "react";
 import { useRouter } from "next/navigation";
-import {
-  FaMapMarkerAlt,
-  FaCalendarAlt,
-  FaSearch,
-  FaChevronDown,
-  FaCrosshairs,
-  FaTimes,
-} from "react-icons/fa";
+import { Building2, CalendarCheck2, CalendarDays, ChevronDown, LoaderCircle, LocateFixed, MapPin, Search } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useCity } from "../context/CityContext";
 import { formatDateTimeForDisplay } from "../../lib/dateUtils";
 import { defaultPlaceFor, rememberSearch, startingSearch } from "@/lib/searchDefaults";
+import useNoFocusZoomOnIOS from "@/lib/useNoFocusZoomOnIOS";
 import styles from "./SearchBar.module.css";
 import CitySelector from "./CitySelector";
 import CalendarModal from "./CalendarModal";
@@ -22,24 +25,27 @@ import CalendarModal from "./CalendarModal";
 const CITIES = ["Chennai", "Coimbatore", "Bengaluru", "Kochi", "Hyderabad", "Mumbai"];
 const LOCATION_PLACEHOLDER = "Select city";
 
-// ── Quick date presets ──
-// Computed in the browser (they depend on the current time). Each respects the calendar's
-// rules: pickup in the future, at least 6 hours, on the hour.
-const QUICK_LEAD_HOURS = 2; // time to get the car to the customer
-const QUICK_PLACEHOLDERS = [
-  { key: "today", label: "Today" },
-  { key: "tomorrow", label: "Tomorrow" },
-  { key: "weekend", label: "This weekend" },
+// ── Trip length tabs ── the price tiers (lib/pricing): under a day, 1–6 days, 7–13 days, 14 days
+// up to the calendar's 29-day limit. `hours` is the length a tab sets. Just the names, no extra
+// words (user, 2026-11-26: "something premium and less words").
+const HOUR_MS = 3600000;
+const TRIP_TYPES = [
+  { key: "hourly", label: "Hourly", hours: 12 },
+  { key: "daily", label: "Daily", hours: 24 },
+  { key: "weekly", label: "Weekly", hours: 7 * 24 },
+  { key: "monthly", label: "Monthly", hours: 29 * 24 },
 ];
+const tripTypeFor = (ms) => (ms < 24 * HOUR_MS ? "hourly" : ms < 7 * 24 * HOUR_MS ? "daily" : ms < 14 * 24 * HOUR_MS ? "weekly" : "monthly");
 
-// "Sat 14 Nov, 9 AM" for the date field — easier to scan than 14/11/2026 09:00
+// "Sat 14 Nov" + "9 AM" in the date fields — easier to scan than 14/11/2026 09:00
 // (the URL/session format is unchanged)
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const formatFriendly = (date, hour) => {
+const dayText = (date) => {
   const d = new Date(date);
-  return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}, ${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
+  return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 };
+const hourText = (hour) => `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
 
 const addDays = (d, n) => {
   const x = new Date(d);
@@ -51,38 +57,6 @@ const atHour = (d, h) => {
   x.setHours(h, 0, 0, 0);
   return x;
 };
-
-function buildQuickDates(now) {
-  const options = [];
-  // Next whole hour after the lead time, e.g. 14:20 → 17:00
-  const soonest = new Date(now);
-  soonest.setMinutes(0, 0, 0);
-  soonest.setHours(soonest.getHours() + QUICK_LEAD_HOURS + 1);
-
-  // Today: from the next slot (never before 8 am) for 24 hours, while there's still a slot before 9 pm
-  const todayStart = new Date(Math.max(soonest, atHour(now, 8)));
-  if (todayStart.getDate() === now.getDate() && todayStart.getHours() <= 21) {
-    options.push({ key: "today", label: "Today", start: todayStart, end: new Date(todayStart.getTime() + 24 * 3600000) });
-  }
-
-  // Tomorrow: 9 am to 9 am
-  options.push({ key: "tomorrow", label: "Tomorrow", start: atHour(addDays(now, 1), 9), end: atHour(addDays(now, 2), 9) });
-
-  // Weekend: Saturday 9 am to Sunday 9 pm (from the next slot if it's already Saturday)
-  const day = now.getDay(); // 0 = Sun … 6 = Sat
-  const saturday = day === 0 ? addDays(now, 6) : addDays(now, 6 - day);
-  let start = atHour(saturday, 9);
-  if (day === 6 && soonest > start) {
-    // Already Saturday: next slot if it's still Saturday evening, otherwise Sunday 9 am
-    const stillSaturday = soonest.getDate() === saturday.getDate() && soonest.getHours() <= 21;
-    start = stillSaturday ? soonest : atHour(addDays(saturday, 1), 9);
-  }
-  const end = atHour(addDays(saturday, 1), 21);
-  if (end - start >= 6 * 3600000) {
-    options.push({ key: "weekend", label: day === 0 ? "Next weekend" : "This weekend", start, end });
-  }
-  return options;
-}
 
 // Google Maps API configuration
 const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY;
@@ -162,6 +136,10 @@ const loadGoogleMapsAPI = () => {
 export default function SearchBar() {
   const router = useRouter();
   const { selectedCity, setSelectedCity, setPickupDateTime, setReturnDateTime, setSearchPlace } = useCity();
+  useNoFocusZoomOnIOS(); // the location field uses small text on phones
+  const uid = useId();
+  const locId = `${uid}-loc`;
+  const listId = `${uid}-list`;
 
   // Form state
   const [location, setLocation] = useState(LOCATION_PLACEHOLDER);
@@ -184,6 +162,7 @@ export default function SearchBar() {
   const [isSuggestLoading, setIsSuggestLoading] = useState(false);
   const [isSuggestOpen, setIsSuggestOpen] = useState(false);
   const skipNextSearchRef = useRef(false);
+  const selectOnFocusRef = useRef(false); // tapping into Location selects the place, so typing replaces it
   const isRestoringRef = useRef(true);
 
   // UI state
@@ -226,20 +205,19 @@ export default function SearchBar() {
     setToday(d);
   }, []);
 
-  // Quick date chips — real times are filled in after mount (they depend on "now")
-  const [quickDates, setQuickDates] = useState(null);
-  const [activeQuick, setActiveQuick] = useState(null);
-  useEffect(() => {
-    setQuickDates(buildQuickDates(new Date()));
-  }, []);
+  // The trip's length now, and the tab it belongs to (so the lit tab follows the dates)
+  const tripMs = pickupDate && returnDate ? atHour(returnDate, returnHour) - atHour(pickupDate, pickupHour) : 24 * HOUR_MS;
+  const tripType = tripTypeFor(tripMs);
+  const tripIndex = TRIP_TYPES.findIndex((t) => t.key === tripType); // where the sliding pill sits
 
-  const applyQuickDates = (option) => {
-    if (!option.start) return; // not ready yet (before hydration)
-    setPickupDate(option.start);
-    setPickupHour(option.start.getHours());
-    setReturnDate(option.end);
-    setReturnHour(option.end.getHours());
-    setActiveQuick(option.key);
+  // A tab keeps the start and sets the length
+  const chooseTripType = (type) => {
+    const start = pickupDate ? atHour(pickupDate, pickupHour) : atHour(addDays(new Date(), 1), 9);
+    const end = new Date(start.getTime() + type.hours * HOUR_MS);
+    setPickupDate(start);
+    setPickupHour(start.getHours());
+    setReturnDate(end);
+    setReturnHour(end.getHours());
   };
 
   // Start filled in, so the fleet shows trip prices and "Book" works right away: the search saved
@@ -264,11 +242,6 @@ export default function SearchBar() {
     setPickupHour(start.start.getHours());
     setReturnDate(start.end);
     setReturnHour(start.end.getHours());
-    // Light up the matching quick chip ("Tomorrow" for the default trip)
-    const quick = buildQuickDates(new Date()).find(
-      (q) => q.start.getTime() === start.start.getTime() && q.end.getTime() === start.end.getTime()
-    );
-    setActiveQuick(quick ? quick.key : null);
     setRestored(true);
 
     // 🚫 Prevent any auto-search during restore
@@ -758,12 +731,6 @@ export default function SearchBar() {
     toast.success("Location set.");
   };
 
-  const handleClearManual = () => {
-    setManualInput("");
-    setSuggestions([]);
-    setIsSuggestOpen(false);
-  };
-
   const handleSearch = () => {
     const missingFields = [];
 
@@ -798,215 +765,195 @@ export default function SearchBar() {
   return (
     <>
       <div className={styles.container} data-mm>
-        <div className={styles.box} role="search" aria-label="Car and Location Search Bar">
-          {/* City Selector */}
-          <div
-            className={styles.field}
-            role="button"
-            onClick={() => setIsCitySelectorOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setIsCitySelectorOpen(true);
-              }
-            }}
-            tabIndex={0}
-          >
-            <label className={styles.label}>City</label>
-            <div
-              className={styles.inputWrapper}
-              role="button"
-              aria-haspopup="dialog"
-              onClick={() => setIsCitySelectorOpen(true)}
-            >
-              <div className={location === LOCATION_PLACEHOLDER ? styles.placeholderText : styles.selectedText}>
-                {location}
-              </div>
-              <FaMapMarkerAlt className={styles.icon} aria-hidden="true" />
-              <FaChevronDown className={styles.dropdownArrow} />
+        <div className={styles.widget} role="search" aria-label="Find a car">
+          {/* How long: a strip of tabs growing out of the card's top edge */}
+          <div className={styles.tabs}>
+            <div className={styles.tabTrack} role="group" aria-label="Trip length" style={{ "--i": tripIndex }}>
+              {/* the dark pill that slides to the picked tab */}
+              <span className={styles.tabGlider} aria-hidden="true" />
+              {TRIP_TYPES.map((type) => (
+                <button
+                  key={type.key}
+                  type="button"
+                  className={`${styles.tab} ${tripType === type.key ? styles.tabOn : ""}`}
+                  aria-pressed={tripType === type.key}
+                  onClick={() => chooseTripType(type)}
+                >
+                  {type.label}
+                </button>
+              ))}
             </div>
           </div>
-          {isCitySelectorOpen && (
-            <CitySelector
-              isOpen={isCitySelectorOpen}
-              onClose={() => setIsCitySelectorOpen(false)}
-              onSelect={handleCitySelect}
-              selectedCity={location}
-              onDetect={handleUseMyLocation}
-            />
-          )}
 
-          <div className={styles.separator}></div>
+          <div className={styles.box}>
+            {/* Where */}
+            <button type="button" className={`${styles.field} ${styles.cityField}`} onClick={() => setIsCitySelectorOpen(true)} aria-haspopup="dialog">
+              <span className={styles.label}>
+                <Building2 size={15} strokeWidth={2} aria-hidden="true" />
+                City
+              </span>
+              <span className={styles.valueRow}>
+                <span className={location === LOCATION_PLACEHOLDER ? styles.placeholder : styles.value}>{location}</span>
+                <ChevronDown className={styles.chevron} size={15} strokeWidth={2.2} aria-hidden="true" />
+              </span>
+            </button>
 
-          {/* Manual Location Input + GPS */}
-          <div className={styles.field} style={{ position: "relative" }} ref={suggestRef}>
-            <label className={styles.label}>Your Location</label>
-            <div className={styles.inputWrapper}>
-              <input
-                type="text"
-                placeholder="Area or landmark"
-                value={manualInput}
-                onChange={(e) => {
-                  setManualInput(e.target.value);
-                  // clear currentAddress if user types new
-                  if (e.target.value.trim() === "") {
-                    setCurrentAddress("");
-                    setLatitude(null);
-                    setLongitude(null);
-                  }
-                }}
-                onFocus={() => {
-                  if (suggestions.length > 0) setIsSuggestOpen(true);
-                }}
-                className={styles.textInput}
-                aria-label="Enter location manually"
-                autoComplete="off"
-              />
-
-              {/* Conditionally show either Clear or Search icon */}
-              {manualInput.trim().length > 0 ? (
-                <button
-                  onClick={handleClearManual}
-                  className={styles.smallButton}
-                  aria-label="Clear location input"
-                  title="Clear"
-                >
-                  <FaTimes />
-                </button>
-              ) : (
-                <button
-                  onClick={async () => {
-                    if (manualInput.trim().length >= 3) {
-                      clearTimeout(debounceRef.current);
-                      await fetchSuggestions(manualInput);
-                    } else {
-                      toast("Type 3+ chars");
+            <div
+              className={`${styles.field} ${styles.locField} ${styles.divided}`}
+              ref={suggestRef}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setIsSuggestOpen(false);
+              }}
+            >
+              <label className={styles.label} htmlFor={locId}>
+                <MapPin size={15} strokeWidth={2} aria-hidden="true" />
+                Location
+              </label>
+              <span className={styles.valueRow}>
+                <input
+                  id={locId}
+                  type="text"
+                  placeholder="Area or landmark"
+                  value={manualInput}
+                  onChange={(e) => {
+                    setManualInput(e.target.value);
+                    // clear currentAddress if user types new
+                    if (e.target.value.trim() === "") {
+                      setCurrentAddress("");
+                      setLatitude(null);
+                      setLongitude(null);
                     }
                   }}
-                  className={styles.smallButton}
-                  aria-label="Search location manually"
-                  title="Search"
-                >
-                  <FaSearch />
-                </button>
+                  onFocus={(e) => {
+                    // the whole place gets selected, so typing replaces it (no clear button needed)
+                    const el = e.target;
+                    selectOnFocusRef.current = true;
+                    setTimeout(() => {
+                      try {
+                        el.setSelectionRange(0, el.value.length);
+                      } catch {
+                        // some inputs can't be selected; typing still works
+                      }
+                    }, 0);
+                    setTimeout(() => {
+                      selectOnFocusRef.current = false;
+                    }, 400);
+                    if (suggestions.length > 0) setIsSuggestOpen(true);
+                  }}
+                  onMouseUp={(e) => {
+                    // the click that focused the field must not undo that selection
+                    if (selectOnFocusRef.current) e.preventDefault();
+                    selectOnFocusRef.current = false;
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setIsSuggestOpen(false);
+                  }}
+                  className={styles.textInput}
+                  autoComplete="off"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={isSuggestOpen}
+                  aria-controls={listId}
+                />
+                {/* Detect my location: the one icon in this field (a spinner while it or a place search works) */}
+                {isSuggestLoading || isSearching || isLocating ? (
+                  <span className={styles.trailIcon} role="status" aria-label={isLocating ? "Finding your location" : "Searching places"}>
+                    <LoaderCircle className={styles.spin} size={16} strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.locateBtn}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setIsSuggestOpen(false);
+                      handleUseMyLocation();
+                    }}
+                    aria-label="Use my current location"
+                    title="Use my current location"
+                  >
+                    <LocateFixed size={16} strokeWidth={2.2} aria-hidden="true" />
+                  </button>
+                )}
+              </span>
+
+              {/* Places as you type */}
+              {isSuggestOpen && (
+                <div className={styles.panel} onMouseDown={(e) => e.preventDefault()}>
+                  {isSuggestLoading ? (
+                    <p className={styles.panelNote}>Searching…</p>
+                  ) : suggestions.length > 0 ? (
+                    <ul id={listId} className={styles.suggestionsList} role="listbox" aria-label="Location suggestions">
+                      {suggestions.map((s) => (
+                        <li
+                          key={s.place_id}
+                          className={styles.suggestionItem}
+                          onClick={() => handlePickSuggestion(s)}
+                          role="option"
+                          aria-selected={currentAddress === s.display_name || currentAddress === s.formatted_address}
+                        >
+                          <div className={styles.suggestionTitle}>{s.display_name || s.formatted_address}</div>
+                          {(s.secondary_text || s.formatted_address) && <div className={styles.suggestionMeta}>{s.secondary_text || s.formatted_address}</div>}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className={styles.panelNote}>No places found. Try a nearby area or landmark.</p>
+                  )}
+                </div>
               )}
-
-              {/* GPS button stays always visible */}
-              <button
-                onClick={handleUseMyLocation}
-                className={styles.smallButton}
-                disabled={isLocating}
-                aria-label="Use current location"
-                title={isLocating ? "Detecting location…" : "Detect my location"}
-              >
-                {isLocating ? <span className={styles.loadingText}>...</span> : <FaCrosshairs />}
-              </button>
             </div>
 
-            {isDetecting && (
-              <div className={styles.progressText}>📍 Detecting your location...</div>
-            )}
-
-            {/* Suggestions dropdown */}
-            {isSuggestOpen && (suggestions.length > 0 || isSuggestLoading) && (
-              <ul className={styles.suggestionsList} role="listbox" aria-label="Location suggestions">
-                {isSuggestLoading && (
-                  <li className={styles.suggestionItemDisabled}>Searching…</li>
+            {/* When (either one opens the calendar for the whole trip) */}
+            <button type="button" className={`${styles.field} ${styles.startField} ${styles.divided}`} onClick={() => setIsModalOpen(true)} aria-haspopup="dialog">
+              <span className={styles.label}>
+                <CalendarDays size={15} strokeWidth={2} aria-hidden="true" />
+                Trip start
+              </span>
+              <span className={styles.valueRow}>
+                {pickupDate ? (
+                  <span className={styles.value}>
+                    {dayText(pickupDate)}, <span className={styles.time}>{hourText(pickupHour)}</span>
+                  </span>
+                ) : (
+                  <span className={styles.placeholder}>Add date</span>
                 )}
-                {!isSuggestLoading && suggestions.length === 0 && (
-                  <li className={styles.suggestionItemDisabled}>No results</li>
+              </span>
+            </button>
+
+            <button type="button" className={`${styles.field} ${styles.endField} ${styles.divided}`} onClick={() => setIsModalOpen(true)} aria-haspopup="dialog">
+              <span className={styles.label}>
+                <CalendarCheck2 size={15} strokeWidth={2} aria-hidden="true" />
+                Trip end
+              </span>
+              <span className={styles.valueRow}>
+                {returnDate ? (
+                  <span className={styles.value}>
+                    {dayText(returnDate)}, <span className={styles.time}>{hourText(returnHour)}</span>
+                  </span>
+                ) : (
+                  <span className={styles.placeholder}>Add date</span>
                 )}
-                {!isSuggestLoading &&
-                  suggestions.map((s) => (
-                    <li
-                      key={s.place_id}
-                      className={styles.suggestionItem}
-                      onClick={() => handlePickSuggestion(s)}
-                      role="option"
-                      aria-selected={currentAddress === s.display_name || currentAddress === s.formatted_address}
-                    >
-                      <div className={styles.suggestionTitle}>{s.display_name || s.formatted_address}</div>
-                      {/* Show type information */}
-                      <div className={styles.suggestionMeta}>
-                        {s.types && s.types.length > 0 ? s.types[0].replace(/_/g, ' ') : ''}
-                        {s.secondary_text ? ` • ${s.secondary_text}` : ""}
-                      </div>
-                    </li>
-                  ))}
-              </ul>
-            )}
+              </span>
+            </button>
 
-            {isSearching && !isDetecting && (
-              <div className={styles.progressText}>🔍 Searching for places...</div>
-            )}
-
-
-          </div>
-
-          <div className={styles.separator}></div>
-
-          {/* Date Selector */}
-          <div className={styles.field}>
-            <label className={styles.label}>Pick-Up & Return</label>
-            <div
-              className={styles.inputWrapper}
-              onClick={() => setIsModalOpen(true)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setIsModalOpen(true);
-                }
-              }}
-              role="button"
-              tabIndex={0}
-              aria-haspopup="dialog"
-            >
-              <FaCalendarAlt className={styles.icon} aria-hidden="true" />
-              <input
-                type="text"
-                readOnly
-                tabIndex={-1}
-                value={
-                  pickupDate && returnDate
-                    ? `${formatFriendly(pickupDate, pickupHour)} → ${formatFriendly(returnDate, returnHour)}`
-                    : ""
-                }
-                placeholder="Select dates & time"
-                className={styles.readOnlyInput}
-                aria-label="Pick-up and return times"
-              />
-            </div>
-          </div>
-
-          {/* Quick dates: one tap instead of the calendar for the most common trips */}
-          <div className={styles.quickDates} role="group" aria-label="Quick dates">
-            {(quickDates || QUICK_PLACEHOLDERS).map((option) => (
-              <button
-                key={option.key}
-                type="button"
-                className={`${styles.quickChip} ${activeQuick === option.key ? styles.quickChipActive : ""}`}
-                aria-pressed={activeQuick === option.key}
-                onClick={() => applyQuickDates(option)}
-              >
-                {option.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`${styles.quickChip} ${pickupDate && returnDate && !activeQuick ? styles.quickChipActive : ""}`}
-              aria-pressed={Boolean(pickupDate && returnDate && !activeQuick)}
-              onClick={() => setIsModalOpen(true)}
-            >
-              <FaCalendarAlt aria-hidden="true" /> Pick dates
+            <button type="button" onClick={handleSearch} className={styles.searchButton}>
+              <Search size={18} strokeWidth={2.4} aria-hidden="true" />
+              Search cars
             </button>
           </div>
-
-          <button onClick={handleSearch} className={styles.searchButton} aria-label="Search cars">
-            <FaSearch aria-hidden="true" />
-            <span>Search</span>
-          </button>
         </div>
       </div>
+
+      {isCitySelectorOpen && (
+        <CitySelector
+          isOpen={isCitySelectorOpen}
+          onClose={() => setIsCitySelectorOpen(false)}
+          onSelect={handleCitySelect}
+          selectedCity={location}
+          onDetect={handleUseMyLocation}
+        />
+      )}
 
       {/* Calendar Modal */}
       {isModalOpen && (
@@ -1023,7 +970,6 @@ export default function SearchBar() {
             setPickupHour(start.getHours());
             setReturnDate(end);
             setReturnHour(end.getHours());
-            setActiveQuick(null); // custom dates
             setIsModalOpen(false);
           }}
           initialPickupDate={pickupDate}

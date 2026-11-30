@@ -1,269 +1,107 @@
-/* File: app/contact/contact.module.css */
-@media (min-width: 1440px){
-  .ccontainer {
-  display: flex;
-  padding: 20px var(--mm-gutter) 0px;
-  min-height: 60vh !important; /* Ensure it takes full viewport height */
-  background-color: #FEF9F5; /* A light background color */
-  font-family: var(--mm-font); /* Or your preferred font */
-}
-}
-.ccontainer {
-  display: flex;
-  padding: 20px var(--mm-gutter) 0px;
-  min-height: 100vh; /* Ensure it takes full viewport height */
-  background-color: #FEF9F5; /* A light background color */
-  font-family: var(--mm-font); /* Or your preferred font */
-}
+/* Contact page: a centred heading over two soft colour shapes that drift slowly, then the shared
+   contact block (components/contact). */
 
-/* --- Left Section Styles --- */
-.cleftSection {
-  flex: 1; /* Takes up half the width */
-  background-color: #F9F4EC;
-  padding: 0px 20px 0px;/* Adjust padding as needed */
-  display: flex;
-  border-radius: 12px 0 0 12px;
-  margin-bottom: 7px;
-  flex-direction: column;
-  justify-content: center; /* Vertically center content */
-  /* Subtle shadow on the right edge */
-  position: relative;
-  z-index: 2; /* Ensure it's above the right section's content */
-}
-
-.cmainTitle {
-  font-size: 34px;
-  font-weight: 700;
-  color: #333;
-  margin-bottom: 6px;
+.page {
+  padding-bottom: clamp(48px, 6vw, 88px);
+  background: var(--mm-bg);
+  color: var(--mm-ink);
   font-family: var(--mm-font);
 }
 
-.cemail {
-  font-size: 16px;
-  font-weight: 400;
-  color: #666;
-  font-family: var(--mm-font);
-}
-.cphone {
-  font-size: 16px;
-  font-weight: 400;
-  color: #666;
-  margin-bottom: 5px;
-  font-family: var(--mm-font);
-}
-.csectionTitle {
-  font-size: 32px;
-  font-weight: 700;
-  font-family: var(--mm-font);
-  color: #333;
-  margin-top: 20px;
-  margin-bottom: 6px;
-}
-
-/* --- NEW Styles for Font Awesome Icons --- */
-.csocialIcons a {
-  /* Set the default color for the icons */
-  color: #BF9860; /* Gray/dim color initially */
-  transition: color 0.3s ease;
-  margin-right: 10px;
-  align-items: center;
-}
-
-.csocialIcons a:hover {
-  /* Change color on hover (use your primary brand color or white) */
-  color: #000;
-}
-
-/* Ensure the Font Awesome icons don't have default gray filters */
-.csocialIcons svg {
-    vertical-align: middle;
-}
-
-.caddress {
-  font-size: 16px;
-  font-weight: 400;
-  font-family: var(--mm-font);
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 20px;
-}
-
-
-
-/* --- Right Section Styles --- */
-.crightSection {
-   /* Slightly more width for the image side */
-  background: #F9F4EC; /* Subtle gradient as in image */
-  padding: 0px 0px ;
-  display: flex;
-  border-radius: 0 12px 12px 0;
-  margin-bottom: 7px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center; /* Center items horizontally */
+.hero {
   position: relative;
-  overflow: hidden; /* To handle background patterns/images */
+  overflow: hidden;
+  padding: clamp(36px, 5vw, 72px) 0 clamp(28px, 3.5vw, 44px);
+  text-align: center;
 }
 
-/* Background pattern from the image */
-
-
-
-
-
-.crightTitleBold {
-  font-size: 3.5rem; /* Larger for "Every Mile" */
-  font-weight: 800;
-  color: #333;
-  margin-bottom: 60px;
+.heroInner {
   position: relative;
-  z-index: 2;
+  z-index: 1;
 }
 
-.cmainImageContainer {
-  width: 100%; /* Adjust width to fit the image properly */
-  max-width: 590px;
-  height: 100%;
-  margin-bottom: 0px;
-  position: relative;
-  z-index: 2;
+/* Soft lavender and sky shapes drifting behind the heading */
+.blob {
+  position: absolute;
+  z-index: 0;
+  width: clamp(260px, 32vw, 520px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.75;
+  pointer-events: none;
 }
 
-.cmainImageContainer img {
-  object-fit: contain; /* Ensure image fits without cropping */
+.blobA {
+  top: -40%;
+  left: 12%;
+  background: var(--mm-lavender-soft);
+  animation: drift 14s ease-in-out infinite;
 }
 
-.cfeatures {
-  display: flex;
-  gap: 30px;
-  position: relative;
-  z-index: 2;
+.blobB {
+  top: -20%;
+  right: 10%;
+  background: var(--mm-sky-soft);
+  animation: drift 16s ease-in-out -6s infinite reverse;
 }
 
-.cfeatureItem {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background-color: #fff;
-  padding: 10px 15px;
-  border-radius: 25px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  color: #333;
-  font-size: 0.95rem;
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(40px, 24px) scale(1.08);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: calc(clamp(1.9rem, 3.4vw, 3rem) - var(--mm-text-trim));
   font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.cfeatureItem img {
-    filter: invert(30%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%) contrast(100%); /* Make icons dark gray */
+.title span {
+  color: var(--mm-lavender-deep);
 }
 
-/* --- Responsive Adjustments --- */
-@media (max-width: 1024px) {
-  .cleftSection, .crightSection {
-    padding: 60px 40px;
-  }
-  .cmainTitle {
-    font-size: 2.4rem;
-  }
-  .crightTitleBold {
-    font-size: 3rem;
+.lead {
+  max-width: 600px;
+  margin: 12px auto 0;
+  color: var(--mm-ink-2);
+  font-size: calc(clamp(1rem, 1.2vw, 1.0625rem) - var(--mm-text-trim));
+  line-height: 1.55;
+  text-wrap: pretty;
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 
-@media (max-width: 768px) {
-  .ccontainer {
-    flex-direction: column; /* Stack sections vertically */
+@media (max-width: 760px) {
+  .title {
+    font-size: var(--mm-fs-h1);
   }
-    .ccontainer {
-    display: flex;
-    padding: 20px 20px 0px;
-    min-height: 50vh; /* Ensure it takes full viewport height */
-    background-color: #FEF9F5; /* A light background color */
-    font-family: var(--mm-font); /* Or your preferred font */
+
+  .lead {
+    font-size: var(--mm-fs-body);
   }
-  .cemail {
-  font-size: 14px;
-  color: #666;
-}
-.cphone {
-  font-size: 14px;
-  color: #666;
-  
-}
-  .crightSection {
-    display: none;
-  }
-  .cleftSection{
-    flex: none; /* Remove flex sizing */
-    width: 100%;
-    padding: 40px 30px;
-  }
-  .crightSection {
-      padding-top: 60px; /* More space at top when stacked */
-  }
-  .cmainTitle {
-    font-size: 2.2rem;
-    margin-bottom: 7px;
-  }
-  .csectionTitle {
-    font-size: 24px;
-    margin-top: 20px;
-    margin-bottom: 10px;
-  }
-  .csocialIcons {
-    margin-bottom: 14px;
-  }
-  .caddress, .cemail {
-    margin-bottom: 5px;
-  }
-  .crightTitle, .crightTitleBold {
-    text-align: center;
-  }
-  .crightTitleBold {
-    font-size: 2.5rem;
-    margin-bottom: 40px;
-  }
-  .cmainImageContainer {
-    width: 80%;
-    margin-bottom: 40px;
-  }
-  .cfeatures {
-    flex-wrap: wrap; /* Wrap features on small screens */
-    justify-content: center;
-    gap: 15px;
-  }
-  .featureItem {
-      font-size: 0.85rem;
-      padding: 8px 12px;
-  }
-  .caddress {
-  font-size: 13px;
-  color: #666;
-  line-height: 1.5;
-  margin-bottom: 10px;
-}
 }
 
-@media (max-width: 480px) {
-    .cleftSection, .crightSection {
-        padding: 30px 20px 10px;
-    }
-    .ccontainer{
-      padding-top: 30px;
-    }
-    .cmainTitle {
-        font-size: 24px;
-    }
-    .crightTitleBold {
-        font-size: 2rem;
-    }
-    .cfeatures {
-        flex-direction: column;
-        align-items: stretch; /* Stretch items to fill width */
-    }
-    .cfeatureItem {
-        padding: 12px 15px; /* Increase padding for better tap target */
-        justify-content: center; /* Center content in stretched items */
-    }
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .title,
+  .lead {
+    animation: none;
+  }
 }

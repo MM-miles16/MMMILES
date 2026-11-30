@@ -1,11 +1,15 @@
 "use client";
 // My trips: filters with counts, and a card per trip (photo, status, pickup → return timeline,
-// total, pickup spot, number plate + call host for upcoming, rate / book again for completed).
+// the handover code, total, pickup spot or home delivery, number plate + call host for upcoming,
+// rate / book again for completed).
+// Handover codes (lib/tripCodes.js, from /api/dashboard/bookings): before the trip, the pickup
+// code: the renter tells the host, the host enters it and the trip starts ("On trip"); then the
+// return code, which ends the trip when the car is handed back.
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, Clock3, MapPin, Phone, RotateCcw, Star, Ticket, Users } from "lucide-react";
+import { CalendarDays, Clock3, Flag, KeyRound, MapPin, Phone, RotateCcw, Star, Ticket, Truck, Users } from "lucide-react";
 import { searchPageUrl } from "@/lib/searchDefaults";
 import { formatDuration } from "@/lib/tripPrice";
 import { amount, Empty, Head, stamp } from "../shared";
@@ -127,7 +131,7 @@ function TripCard({ trip: t, onRate }) {
   const start = stamp(t.startTime);
   const end = stamp(t.endTime);
   const hours = Number(t.hours) || (t.startTime && t.endTime ? Math.round((new Date(t.endTime) - new Date(t.startTime)) / 36e5) : 0);
-  const status = STATUS[t.status] || STATUS.upcoming;
+  const status = t.stage === "onTrip" ? { label: "On trip", cls: "chipOnTrip" } : STATUS[t.status] || STATUS.upcoming;
   const upcoming = t.status === "upcoming";
   const plate = upcoming && t.registrationNumber && t.registrationNumber !== "N/A" ? t.registrationNumber : null;
 
@@ -187,15 +191,26 @@ function TripCard({ trip: t, onRate }) {
           </div>
         </div>
 
+        {t.pickupCode && <TripCode kind="pickup" code={t.pickupCode} delivery={t.handover === "delivery"} />}
+        {t.returnCode && <TripCode kind="return" code={t.returnCode} />}
+
         <div className={styles.tripFoot}>
           <div className={styles.total}>
             <span>Total</span>
             <strong>{amount(t.price)}</strong>
           </div>
+          {/* pickup spot, or home delivery by the host (return to the host's address) */}
           <div className={styles.where}>
-            <MapPin size={16} strokeWidth={2} aria-hidden="true" />
+            {t.handover === "delivery" ? <Truck size={16} strokeWidth={2} aria-hidden="true" /> : <MapPin size={16} strokeWidth={2} aria-hidden="true" />}
             <span>
-              <span className={styles.whereText}>{t.hostAddress}</span>
+              {t.handover === "delivery" ? (
+                <>
+                  <span className={styles.whereText}>Home delivery by the host</span>
+                  <span className={styles.host}>{t.carAddress ? `Return to ${t.carAddress}` : "Return to the host's address"}</span>
+                </>
+              ) : (
+                <span className={styles.whereText}>{t.hostAddress}</span>
+              )}
               {t.hostName && <span className={styles.host}>Hosted by {t.hostName}</span>}
             </span>
           </div>
@@ -237,5 +252,33 @@ function TripCard({ trip: t, onRate }) {
         </div>
       </div>
     </article>
+  );
+}
+
+// The code the renter tells the host: pickup (starts the trip) or return (ends it)
+function TripCode({ kind, code, delivery = false }) {
+  const pickup = kind === "pickup";
+  const name = pickup ? "Pickup code" : "Return code";
+  return (
+    <div className={`${styles.tripCode} ${pickup ? "" : styles.tripCodeReturn}`}>
+      <span className={styles.tripCodeIcon} aria-hidden="true">
+        {pickup ? <KeyRound size={18} strokeWidth={2} /> : <Flag size={18} strokeWidth={2} />}
+      </span>
+      <div className={styles.tripCodeText}>
+        <p className={styles.tripCodeTitle}>{name}</p>
+        <p className={styles.tripCodeHelp}>
+          {pickup
+            ? `Tell the host this code when ${delivery ? "they hand you the car" : "you collect the car"}. Your trip starts once they enter it.`
+            : "Tell the host this code when you return the car. Your trip ends once they enter it."}
+        </p>
+      </div>
+      <p className={styles.tripCodeDigits} aria-label={`${name}: ${code.split("").join(" ")}`}>
+        {code.split("").map((d, i) => (
+          <span key={i} aria-hidden="true">
+            {d}
+          </span>
+        ))}
+      </p>
+    </div>
   );
 }

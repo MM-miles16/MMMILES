@@ -1,0 +1,5394 @@
+/* Host panel (dashboard → Hosting): Overview, Bookings, My cars, Earnings.
+   Builds on dashboard.module.css (tiles, trip cards, chips, sheets) with the same sizes:
+   calc(Npx - var(--mm-text-trim)) on computers, the --mm-fs-* phone tokens at 760px and below. */
+
+/* ── Switch between the user view and the host view (hosts only) ──
+   Just above Log out: at the foot of the sidebar on computers, at the end of the menu on phones. */
+.sideSwitch {
+  margin-bottom: 8px;
+}
+
+.menuSwitch {
+  margin-top: 26px;
+}
+
+.viewSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid #e3dbfa;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3eeff 0%, #ffffff 100%);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -18px rgba(107, 87, 196, 0.9);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
+}
+
+.viewSwitch:hover {
+  border-color: #d2c5f5;
+  box-shadow: 0 14px 26px -16px rgba(107, 87, 196, 0.95);
+}
+
+.viewSwitch:active {
+  transform: scale(0.98);
+}
+
+.viewSwitch:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* In the host view the way back is quieter */
+.viewSwitchBack {
+  border-color: var(--mm-border);
+  background: var(--mm-bg);
+  box-shadow: none;
+}
+
+.viewSwitchBack:hover {
+  border-color: #d6d6e0;
+  box-shadow: var(--mm-shadow-sm);
+}
+
+/* Three views (travel, hosting, admin): Travel | Hosting | Admin, the open one in white */
+.viewSeg {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f3f3f6;
+}
+
+.viewSegBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+
+.viewSegBtn:hover:not(.viewSegOn) {
+  color: var(--mm-ink);
+}
+
+.viewSegOn {
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  box-shadow: var(--mm-shadow-sm);
+  cursor: default;
+}
+
+.viewSegBtn:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .viewSegBtn {
+    height: 44px;
+    font-size: var(--mm-fs-title);
+  }
+}
+
+/* "1": pickups or returns today (the number only; the button's label says what it counts) */
+.viewSwitchDue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-lavender-deep);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* "Hosting" beside the greeting in the top bar while in the host view */
+.modeLabel {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  margin-left: 12px;
+  padding: 0 14px;
+  border-radius: var(--mm-radius-pill);
+  background: #efeff3;
+  color: var(--mm-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  vertical-align: 3px;
+}
+
+/* ── Tiles: 4 (Overview) or 3 (Earnings) across; 2 × 2 on phones ── */
+.tiles4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tiles3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--mm-lavender-deep);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seeAll:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.quiet {
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--mm-border);
+  border-radius: 20px;
+  background: var(--mm-bg);
+  color: var(--mm-muted);
+  font-size: calc(14px - var(--mm-text-trim));
+}
+
+/* Car photos in small tiles (Overview schedule) */
+.thumbImage {
+  object-fit: contain;
+  padding: 6px;
+  mix-blend-mode: multiply;
+}
+
+
+/* ── Overview: the host's cars ── */
+.carStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carMini {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--mm-border);
+  border-radius: 20px;
+  background: var(--mm-bg);
+  color: inherit;
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.carMini:hover {
+  border-color: #d6d6e0;
+  box-shadow: var(--mm-shadow-sm);
+}
+
+.carMiniMedia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #f7f7f9 0%, #ececf1 100%);
+  color: var(--mm-muted);
+}
+
+.carMiniText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.carMiniText strong {
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.carMiniText span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+/* ── Bookings: the customer and the handover ── */
+.renter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.renterAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mm-lavender-soft) 0%, var(--mm-sky-soft, #e6f2fd) 100%);
+  color: var(--mm-lavender-deep);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.renterText {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.renterText strong {
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.renterText span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--mm-mist);
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.45;
+}
+
+.facts svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mm-lavender-deep);
+}
+
+.facts strong {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--mm-ink);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.bookFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.bookFoot > :last-child {
+  margin-left: auto;
+}
+
+.ofRental {
+  align-self: flex-end;
+  margin-bottom: 3px;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+/* The code field: one real input (numbers, paste, one-time-code autofill) under four boxes */
+.codeField {
+  position: relative;
+  display: block;
+  width: max-content;
+  cursor: text;
+}
+
+.codeInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  font-size: 16px; /* no zoom on iPhones */
+  letter-spacing: 2em;
+  caret-color: transparent;
+  opacity: 0.01;
+}
+
+.codeBoxes {
+  display: grid;
+  grid-template-columns: repeat(4, 52px);
+  gap: 10px;
+}
+
+.codeBox {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  border: 1px solid #d6d6de;
+  border-radius: 10px;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-size: calc(26px - var(--mm-text-trim));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.codeBoxFull {
+  border-color: #a9a9b6;
+}
+
+.codeInput:focus + .codeBoxes .codeBoxNow,
+.codeInput:focus + .codeBoxes .codeBox:last-child.codeBoxFull {
+  border-color: var(--mm-midnight);
+  box-shadow: 0 0 0 3px rgba(34, 34, 46, 0.08);
+}
+
+.codeBoxBad,
+.codeInput:focus + .codeBoxes .codeBoxBad {
+  border-color: #d4405e;
+  background: #fff8f9;
+  box-shadow: none;
+}
+
+/* ── Start / end a trip (sheet): progress, booking, checklist, code, done ── */
+
+/* This sheet's lead line, 2px smaller than other sheets on computers (phones keep 11px, the
+   smallest readable size) */
+.tsSheet p[id="sheet-lead"] {
+  font-size: max(calc(9px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+@media (max-width: 760px) {
+  .tsSheet p[id="sheet-lead"] {
+    font-size: 11px;
+  }
+}
+
+.tsBody {
+  display: grid;
+  gap: 12px;
+  animation: tsIn 0.22s ease-out both;
+}
+
+@keyframes tsIn {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+/* The booking, as one ticket: the car on top, four facts under a hairline */
+.tsTicket {
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 16px;
+  background: var(--mm-bg);
+}
+
+.tsCar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 12px 10px;
+  background: linear-gradient(180deg, #fafafc 0%, #ffffff 100%);
+  text-align: center;
+}
+
+.tsThumb {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  background: linear-gradient(160deg, #f4f4f7 0%, #e9e9ef 100%);
+}
+
+.tsThumb {
+  width: 92px;
+  height: 54px;
+  border-radius: 10px;
+}
+
+.tsThumbImg {
+  object-fit: contain;
+  padding: 6px;
+  mix-blend-mode: multiply;
+}
+
+.tsCarText {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tsCarText strong {
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Number plate, like a real Indian (HSRP) plate */
+.realPlate {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px 0 7px;
+  border: 1px solid #8f909b;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f7f9 50%, #e9ebf0 100%);
+  box-shadow:
+    inset 0 0 0 2px #fbfbfc,
+    inset 0 0 0 3.3px #1d1d25,
+    0 3px 8px -4px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.realPlateSide {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  color: #1d4fa3;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.realPlateSide svg {
+  display: block;
+}
+
+.realPlateText {
+  color: #111116;
+  font-family: "Bahnschrift", "DIN Alternate", "DIN Condensed", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  font-size: 16px;
+  font-stretch: condensed;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  /* pressed into the metal */
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+.tsFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--mm-border);
+}
+
+.tsFacts > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  text-align: center;
+}
+
+.tsFacts > div:nth-child(even) {
+  border-left: 1px solid #f0f0f4;
+}
+
+.tsFacts > div:nth-child(n + 3) {
+  border-top: 1px solid #f0f0f4;
+}
+
+.tsFacts dt {
+  color: var(--mm-muted);
+  font-size: 11.5px;
+}
+
+.tsFacts dd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tsAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* The checklist: real checkboxes, styled */
+.tsCheck {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  color: var(--mm-ink-2);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.tsCheck:hover {
+  border-color: #d6d6e0;
+}
+
+.tsCheck input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tsBox {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #c9c9d3;
+  border-radius: 7px;
+  background: var(--mm-bg);
+  color: #fff;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.tsCheckOn {
+  border-color: #d9d9e2;
+  background: #fafafc;
+  color: var(--mm-ink);
+}
+
+.tsCheckOn .tsBox {
+  border-color: var(--mm-midnight);
+  background: var(--mm-midnight);
+}
+
+.tsCheck input:focus-visible + .tsBox {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* Step 2: whose trip, centred (car and plate, then customer and booking), then the code */
+.tsWho {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f0f4;
+  text-align: center;
+}
+
+.tsWhoThumb {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #f4f4f7 0%, #e9e9ef 100%);
+}
+
+.tsWhoCar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+.tsWhoCar strong {
+  color: var(--mm-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tsWhoMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mm-muted);
+  font-size: 12.5px;
+}
+
+/* a short upright rule between customer and booking */
+.tsWhoSep {
+  width: 1px;
+  height: 12px;
+  margin: 0 4px;
+  background: #d9d9e1;
+}
+
+/* the plate, a size smaller */
+.realPlateSm {
+  height: 26px;
+  gap: 5px;
+  padding: 0 9px 0 6px;
+}
+
+.realPlateSm .realPlateText {
+  font-size: 13.5px;
+}
+
+.tsCode {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 4px 0 0;
+  text-align: center;
+}
+
+.tsCodeField {
+  margin: 0 auto;
+}
+
+.tsBoxes {
+  grid-template-columns: repeat(4, 56px);
+  gap: 10px;
+}
+
+.tsDigit {
+  height: 62px;
+  border-radius: 12px;
+  font-size: 26px;
+}
+
+.tsShake {
+  animation: tsShake 0.36s ease both;
+}
+
+@keyframes tsShake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.tsHelp {
+  margin: 0;
+  color: var(--mm-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.tsError {
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+}
+
+/* Done: a tick that pops in, the headline, and the next thing to know */
+.tsDone {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 4px 0 0;
+  text-align: center;
+}
+
+.tsDoneIcon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: #1c7a43;
+  color: #fff;
+  box-shadow:
+    0 0 0 10px #e9f7ef,
+    0 16px 30px -14px rgba(28, 122, 67, 0.7);
+  animation: tsPop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes tsPop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.tsDoneTitle {
+  margin: 4px 0 0;
+  color: var(--mm-ink);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.tsDoneText {
+  margin: 0;
+  color: var(--mm-ink-2);
+  font-size: 13px;
+}
+
+.tsDoneFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  margin: 8px 0 2px;
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 14px;
+  text-align: left;
+}
+
+.tsDoneFacts > div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 9px 10px;
+  text-align: center;
+}
+
+.tsDoneFacts > div + div {
+  border-left: 1px solid #f0f0f4;
+}
+
+.tsDoneFacts dt {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+.tsDoneFacts dd {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tsDoneBtn {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .tsFacts dt,
+  .tsDoneFacts dt {
+    font-size: var(--mm-fs-label);
+  }
+
+  .tsCarText strong,
+  .tsWhoCar strong {
+    font-size: var(--mm-fs-title);
+  }
+
+  .tsFacts dd,
+  .tsCheck,
+  .tsDoneFacts dd {
+    font-size: var(--mm-fs-item);
+  }
+
+  .tsHelp,
+  .tsDoneText,
+  .tsWhoMeta {
+    font-size: var(--mm-fs-body);
+  }
+
+  .tsDoneTitle {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsBody,
+  .tsShake,
+  .tsDoneIcon {
+    animation: none;
+  }
+
+  .tsCheck,
+  .tsBox {
+    transition: none;
+  }
+}
+
+/* Forms in sheets (pause, approval request, complaint) */
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+/* ── My cars: each car on its own card ──
+   Two cards a row on computers, one on tablets and phones. Inside: photo and the car's details
+   (name and status, plate, year and area, seats / fuel / gearbox), the figures in four cells
+   divided by thin rules, a grey "right now" line (on a trip, paused, next trip, hidden), anything
+   with the team, and a footer with the listing link and the two buttons. White, hairlines, muted
+   icons, no gradients. */
+.carGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 16px;
+}
+
+.carCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 20px;
+  background: var(--mm-bg);
+  box-shadow: 0 1px 2px rgba(22, 22, 34, 0.04);
+}
+
+.ccTop {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+}
+
+.ccPhoto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 184px;
+  height: 124px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f5f5f8;
+  color: var(--mm-muted);
+}
+
+.ccImg {
+  object-fit: contain;
+  padding: 8px;
+  mix-blend-mode: multiply;
+}
+
+.ccInfo {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ccHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.ccHead > span {
+  flex: none;
+}
+
+.ccName {
+  margin: 0;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: calc(17px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ccMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 0;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.ccMeta > span + span {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--mm-border);
+}
+
+/* seats, fuel, gearbox */
+.ccSpecs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ccSpecs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.ccSpecs svg {
+  flex: none;
+  color: var(--mm-muted);
+}
+
+/* Price | Trips | Earned | Km limit */
+.ccStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid #f0f0f4;
+}
+
+.ccStats > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 14px 20px;
+}
+
+.ccStats > div + div {
+  border-left: 1px solid #f0f0f4;
+}
+
+.ccStats dt {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+.ccStats dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Right now: on a trip, paused, the next trip, or hidden */
+.ccNow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 12px 20px;
+  border-top: 1px solid #f0f0f4;
+  background: #fafafc;
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.ccNow svg {
+  flex: none;
+  color: var(--mm-muted);
+}
+
+.ccNow strong {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.ccNow span {
+  color: var(--mm-muted);
+}
+
+/* Home delivery for this car: a switch; what happened shows in the row for a few seconds */
+.ccDeliver {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-top: 1px solid #f0f0f4;
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.ccDeliver > svg {
+  flex: none;
+  color: var(--mm-muted);
+}
+
+.ccDeliver > strong {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.ccDeliverState {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--mm-muted);
+}
+
+.ccDeliverOk {
+  color: #1c7a43;
+  font-weight: 500;
+  animation: ccNoteIn 0.25s ease both;
+}
+
+.ccDeliverBad {
+  color: #b4233f;
+  font-weight: 500;
+}
+
+@keyframes ccNoteIn {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+.ccSwitch {
+  flex: none;
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccDeliverOk {
+    animation: none;
+  }
+}
+
+/* A car that isn't live: greyed out and locked; only Go live (and the team's lines) stay as they are */
+.ccOff {
+  background: #fcfcfd;
+}
+
+.ccOff .ccPhoto img,
+.ccOff .ccInfo > [role="img"] {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.ccOff .ccName,
+.ccOff .ccStats dd,
+.ccOff .ccSpecs li,
+.ccOff .ccDeliver > strong,
+.ccOff .ccNow strong {
+  color: var(--mm-muted);
+}
+
+.ccOff .ccMeta,
+.ccOff .ccStats dt,
+.ccOff .ccSpecs svg,
+.ccOff .ccDeliverState,
+.ccOff .ccNow span {
+  color: #a6a6b0;
+}
+
+.ccOff .ccSwitch {
+  cursor: not-allowed;
+}
+
+.ccOff .ccSwitch input:disabled + span {
+  opacity: 0.4;
+}
+
+/* Anything with the team: go live, a new address, or the team's "no" */
+.fleetRows {
+  display: grid;
+  margin: 0;
+  padding: 0 20px;
+  border-top: 1px solid #f0f0f4;
+  list-style: none;
+}
+
+.fleetRows li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 0;
+}
+
+.fleetRows li + li {
+  border-top: 1px solid #f0f0f4;
+}
+
+.fleetRowIcon {
+  flex: none;
+  color: var(--mm-muted);
+}
+
+.fleetRowText {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  min-width: 0;
+}
+
+.fleetRowText strong {
+  color: var(--mm-ink);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 600;
+}
+
+.fleetRowText span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.fleetRowBad .fleetRowIcon,
+.fleetRowBad .fleetRowText strong {
+  color: #b4233f;
+}
+
+/* Footer: the listing link on the left, the buttons on the right (same height on every card) */
+.ccFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 14px 20px;
+  border-top: 1px solid #f0f0f4;
+}
+
+.ccActions {
+  display: flex;
+  gap: 8px;
+}
+
+.ccActions > button {
+  min-width: 132px;
+  white-space: nowrap;
+}
+
+.fleetLink {
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--mm-border);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+
+.fleetLink:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Phones: photo beside the name and status; the rest full width; figures 2 × 2; buttons side by
+   side with the listing link under them */
+@media (max-width: 760px) {
+  .carGrid {
+    gap: 12px;
+  }
+
+  .carCard {
+    border-radius: 18px;
+  }
+
+  .ccTop {
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 10px 14px;
+    padding: 14px;
+  }
+
+  .ccPhoto {
+    width: 108px;
+    height: 74px;
+    border-radius: 12px;
+  }
+
+  .ccImg {
+    padding: 5px;
+  }
+
+  .ccInfo {
+    display: contents;
+  }
+
+  .ccHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .ccInfo > :not(.ccHead) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .ccName {
+    font-size: var(--mm-fs-title);
+  }
+
+  .ccMeta,
+  .ccSpecs li,
+  .ccNow,
+  .fleetLink {
+    font-size: var(--mm-fs-body);
+  }
+
+  .ccStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ccStats > div {
+    padding: 10px 14px;
+  }
+
+  .ccStats > div + div {
+    border-left: 0;
+  }
+
+  .ccStats > div:nth-child(even) {
+    border-left: 1px solid #f0f0f4;
+  }
+
+  .ccStats > div:nth-child(n + 3) {
+    border-top: 1px solid #f0f0f4;
+  }
+
+  .ccStats dt {
+    font-size: var(--mm-fs-label);
+  }
+
+  .ccStats dd {
+    font-size: var(--mm-fs-item);
+  }
+
+  .ccNow {
+    padding: 11px 14px;
+  }
+
+  .ccDeliver {
+    padding: 10px 14px;
+    font-size: var(--mm-fs-body);
+  }
+
+  .fleetRows {
+    padding: 0 14px;
+  }
+
+  .fleetRows li {
+    padding: 10px 0;
+  }
+
+  .fleetRowText {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fleetRowText strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .fleetRowText span {
+    font-size: var(--mm-fs-label);
+  }
+
+  .ccFoot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .ccFoot > span:empty {
+    display: none;
+  }
+
+  .ccFoot > .fleetLink {
+    order: 2;
+    justify-self: center;
+  }
+
+  .ccActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ccActions > button {
+    min-width: 0;
+  }
+
+  .ccActions > button:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* The car photo on the Overview's car tiles */
+.carImage {
+  object-fit: contain;
+  padding: 14px;
+  mix-blend-mode: multiply;
+}
+
+/* ── Earnings: column chart (one series), its table and the bookings ── */
+.chartCard {
+  display: grid;
+  gap: 18px;
+  margin: 0 0 8px;
+  padding: 22px 24px;
+  border: 1px solid var(--mm-border);
+  border-radius: 24px;
+  background: var(--mm-bg);
+}
+
+.chartHead {
+  display: grid;
+  gap: 2px;
+}
+
+.chartTitle {
+  color: var(--mm-ink);
+  font-size: calc(17px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.chartSub {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.chart {
+  position: relative;
+  height: 230px;
+  padding-left: 48px;
+}
+
+/* Hairline grid, solid and quiet; labels on the left */
+.chartGrid {
+  position: absolute;
+  inset: 0 0 28px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.gridLine {
+  position: relative;
+  height: 0;
+  border-top: 1px solid #ececf1;
+}
+
+.gridLabel {
+  position: absolute;
+  top: -8px;
+  right: calc(100% + 10px);
+  color: var(--mm-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.col {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 28px;
+  outline: none;
+  cursor: default;
+}
+
+.colTrack {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 12px 12px 0 0;
+  transition: background 0.15s;
+}
+
+.colOn .colTrack {
+  background: rgba(107, 87, 196, 0.05);
+}
+
+.col:focus-visible .colTrack {
+  box-shadow: inset 0 0 0 2px var(--mm-lavender-deep);
+}
+
+/* ≤ 24px thick, 4px rounded top, square on the baseline */
+.colBar {
+  width: min(24px, 46%);
+  border-radius: 4px 4px 0 0;
+  background: var(--mm-lavender-deep);
+  transition: background 0.15s;
+}
+
+.colOn .colBar {
+  background: #57449f;
+}
+
+.colValue {
+  position: absolute;
+  left: 50%;
+  margin-bottom: 6px;
+  color: var(--mm-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.tip {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  gap: 1px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--mm-midnight);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tip strong {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.colLabel {
+  display: grid;
+  place-items: end center;
+  color: var(--mm-muted);
+  font-size: 12px;
+}
+
+.monthTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(14px - var(--mm-text-trim));
+  font-variant-numeric: tabular-nums;
+}
+
+.monthTable th,
+.monthTable td {
+  padding: 10px 4px;
+  border-top: 1px solid #f0f0f4;
+  text-align: right;
+}
+
+.monthTable th:first-child {
+  text-align: left;
+}
+
+.monthTable thead th {
+  border-top: 0;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+  font-weight: 500;
+}
+
+.monthTable tbody th {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.monthTable td {
+  color: var(--mm-ink-2);
+}
+
+.monthTable td:last-child {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.ledger {
+  display: grid;
+  margin: 0;
+  padding: 0 18px;
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 22px;
+  background: var(--mm-bg);
+  list-style: none;
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.ledgerRow + .ledgerRow {
+  border-top: 1px solid #f0f0f4;
+}
+
+.ledgerMain,
+.ledgerAmount {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ledgerMain strong {
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ledgerMain span,
+.ledgerAmount span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.ledgerAmount {
+  min-width: 96px;
+  text-align: right;
+}
+
+.ledgerAmount strong {
+  color: var(--mm-ink);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.note {
+  margin: 18px 0 0;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.55;
+}
+
+/* ── Tablets ── */
+@media (max-width: 1100px) {
+  .tiles4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Phones (app-style) ── */
+@media (max-width: 760px) {
+  .viewSwitch {
+    height: 50px;
+    border-radius: 16px;
+    font-size: var(--mm-fs-title);
+  }
+
+  .viewSwitchDue {
+    font-size: var(--mm-fs-label);
+  }
+
+  .tiles3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tiles3 > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .seeAll,
+  .quiet,
+  .renterText span,
+  .ofRental,
+  .monthTable,
+  .ledgerMain span,
+  .ledgerAmount span,
+  .note,
+  .carMiniText span,
+  .facts li {
+    font-size: var(--mm-fs-body);
+  }
+
+  .monthTable thead th {
+    font-size: var(--mm-fs-label);
+  }
+
+  .renterText strong,
+  .carMiniText strong,
+  .ledgerMain strong,
+  .facts strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .chartTitle,
+  .ledgerAmount strong {
+    font-size: var(--mm-fs-title);
+  }
+
+  .quiet {
+    padding: 14px 16px;
+    border-radius: 18px;
+  }
+
+
+  .renterAvatar {
+    width: 38px;
+    height: 38px;
+    font-size: var(--mm-fs-item);
+  }
+
+  .facts li {
+    padding: 10px 12px;
+  }
+
+  .bookFoot > :last-child {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .bookFoot > :last-child > a,
+  .bookFoot > :last-child > button {
+    flex: 1;
+  }
+
+
+  .chartCard {
+    gap: 14px;
+    padding: 18px 16px;
+    border-radius: 22px;
+  }
+
+  .chart {
+    height: 190px;
+    padding-left: 40px;
+  }
+
+  .chartGrid {
+    left: 40px;
+  }
+
+  .gridLabel,
+  .colLabel,
+  .colValue,
+  .tip {
+    font-size: 11px;
+  }
+
+  .ledger {
+    padding: 0 14px;
+    border-radius: 20px;
+  }
+
+  /* Name and date on the left, amount on the right; the status under the date, except Completed */
+  .ledgerRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "main amount"
+      "chip amount";
+    gap: 6px 12px;
+  }
+
+  .ledgerRow > .ledgerMain {
+    grid-area: main;
+  }
+
+  .ledgerRow > .ledgerAmount {
+    grid-area: amount;
+  }
+
+  .ledgerChip {
+    grid-area: chip;
+    justify-self: start;
+    height: 24px;
+    padding: 0 10px;
+    font-size: var(--mm-fs-label);
+  }
+
+  .ledgerDone {
+    display: none;
+  }
+
+  .ledgerAmount {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewSwitch,
+  .carMini,
+  .codeBox,
+  .colBar,
+  .colTrack {
+    transition: none;
+  }
+}
+
+/* ════════ Host panel, second round (2026-11-28): approvals, complaints, payouts, account ════════ */
+
+/* ── Choice chips in forms (reason, what happened) ── */
+.choiceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #e3e3ea;
+  border-radius: 12px;
+  background: var(--mm-bg);
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+
+.choice:hover {
+  border-color: #cfc3f3;
+}
+
+.choiceOn,
+.choiceOn:hover {
+  border-color: var(--mm-lavender-deep);
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+  font-weight: 600;
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* Booked dates in the pause form, with the way to ask the team */
+.clash {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff7ec;
+  color: #7a4b0c;
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.5;
+}
+
+.clash p {
+  margin: 0;
+}
+
+.clash button {
+  justify-self: start;
+}
+
+.penalty {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fdecef;
+  color: #8a1c32;
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.5;
+}
+
+.penalty svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ── Photos (complaint form and list) ── */
+.photoRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photo {
+  position: relative;
+  display: block;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--mm-mist);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photoRemove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 20, 28, 0.72);
+  color: #fff;
+  cursor: pointer;
+}
+
+.photoAdd {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 84px;
+  height: 84px;
+  border: 1.5px dashed #d6cbf6;
+  border-radius: 14px;
+  background: #faf8ff;
+  color: var(--mm-lavender-deep);
+  font-family: var(--mm-font);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photoAdd:hover {
+  background: var(--mm-lavender-soft);
+}
+
+/* ── Bookings: locked contact, waiting request ── */
+.locked {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--mm-mist);
+  color: var(--mm-muted);
+}
+
+.asked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 600;
+}
+
+/* ── Payouts: row icon, deductions ── */
+.ledgerIcon {
+  flex: none;
+  margin-right: 8px;
+  color: var(--mm-lavender-deep);
+  vertical-align: -2px;
+}
+
+.minus strong {
+  color: #b4233f;
+}
+
+.ledgerAmount strong svg {
+  margin-right: 2px;
+  color: #1c7a43;
+  vertical-align: -1px;
+}
+
+/* ── Approvals and complaints: one card per request ── */
+.requests {
+  display: grid;
+  gap: 12px;
+}
+
+.request {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--mm-border);
+  border-radius: 22px;
+  background: var(--mm-bg);
+}
+
+.requestBody {
+  display: grid;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+}
+
+.requestHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.requestHead h2 {
+  margin: 0;
+}
+
+.requestFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px 18px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--mm-mist);
+}
+
+.requestFacts:empty {
+  display: none;
+}
+
+/* each fact starts at the top, so labels and values line up across the row */
+.requestFacts div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* a date range: the start, then "to" the end on the next line */
+.requestFacts .factRange {
+  display: grid;
+  gap: 1px;
+}
+
+.factRange span {
+  white-space: nowrap;
+}
+
+.factRange span + span {
+  color: var(--mm-ink-2);
+  font-weight: 400;
+}
+
+.requestFacts dt {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+.requestFacts dd {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.requestMeta {
+  margin: -4px 0 0;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.requestText {
+  margin: 0;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.teamNote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--mm-lavender);
+  border-radius: 4px 12px 12px 4px;
+  background: #faf8ff;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.5;
+}
+
+.teamNote strong {
+  color: var(--mm-ink);
+}
+
+.requestWarn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #b4233f;
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 600;
+}
+
+.requestFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.iconBad {
+  background: #fdecef;
+  color: #b4233f;
+}
+
+.iconWarn {
+  background: #fff1dc;
+  color: #a35a00;
+}
+
+/* Which request (chooser): one plain list in a hairline box, a row each */
+.kinds {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 14px;
+  list-style: none;
+}
+
+.kinds li + li {
+  border-top: 1px solid #f0f0f4;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px 10px 16px;
+  border: 0;
+  background: var(--mm-bg);
+  color: inherit;
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.kind:hover {
+  background: #fafafc;
+}
+
+.kind:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: -2px;
+}
+
+.kindIcon {
+  flex: none;
+  color: var(--mm-muted);
+}
+
+.kindText {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.kind strong {
+  color: var(--mm-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kind strong + span {
+  color: var(--mm-muted);
+  font-size: 12.5px;
+}
+
+.kindGo {
+  flex: none;
+  color: #b9b9c3;
+  transition:
+    color 0.15s,
+    transform 0.15s;
+}
+
+.kind:hover .kindGo {
+  color: var(--mm-lavender-deep);
+  transform: translateX(2px);
+}
+
+/* ── Overview: waiting requests ── */
+.tileLoading {
+  opacity: 0.35;
+}
+
+/* ── Host profile ── */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 16px;
+  padding: 22px 24px;
+  border: 1px solid #e6dffa;
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(197, 181, 238, 0.4) 0%, rgba(197, 181, 238, 0) 60%),
+    linear-gradient(135deg, #f6f2ff 0%, #ffffff 100%);
+}
+
+.profileAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--mm-bg);
+  box-shadow: var(--mm-shadow-sm);
+  color: var(--mm-lavender-deep);
+  font-size: calc(22px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.profileText {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.profileName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(22px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.profileName > span {
+  gap: 5px;
+}
+
+.profileMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+}
+
+/* ── Documents: car papers ── */
+.carDocs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 14px;
+}
+
+.carDoc {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--mm-border);
+  border-radius: 22px;
+  background: var(--mm-bg);
+}
+
+.carDocHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  color: var(--mm-lavender-deep);
+}
+
+.carDocHead h3 {
+  flex: 1;
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(17px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.docRows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docRows li {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #f0f0f4;
+}
+
+.docLabel {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.docValue {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  color: var(--mm-ink);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.docValue span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+  font-weight: 500;
+}
+
+.docValue .docMissing {
+  color: var(--mm-muted);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+/* ── Refer a host ── */
+.refHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-bottom: 16px;
+  padding: 26px 28px;
+  border: 1px solid #e6dffa;
+  border-radius: 26px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(197, 181, 238, 0.45) 0%, rgba(197, 181, 238, 0) 60%),
+    linear-gradient(135deg, #f6f2ff 0%, #ffffff 100%);
+}
+
+.refCopy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.refTitle {
+  margin: 0;
+  color: var(--mm-lavender-deep);
+  font-size: calc(34px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.refTitle span {
+  color: var(--mm-ink);
+  font-size: calc(20px - var(--mm-text-trim));
+  letter-spacing: -0.01em;
+}
+
+.refLead {
+  margin: 0;
+  color: var(--mm-ink-2);
+  font-size: calc(15px - var(--mm-text-trim));
+  line-height: 1.5;
+}
+
+.refLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid #e3dbfa;
+  border-radius: 14px;
+  background: var(--mm-bg);
+}
+
+.refUrl {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Refer & earn before referrals are switched on: the row says so, its buttons are greyed out */
+.refLinkOff {
+  border-color: var(--mm-border);
+}
+
+.refLinkOff .refUrl {
+  color: var(--mm-muted);
+}
+
+.refButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.refCode {
+  color: var(--mm-muted);
+  font-size: calc(14px - var(--mm-text-trim));
+}
+
+.refCode strong {
+  margin-left: 4px;
+  color: var(--mm-ink);
+  letter-spacing: 0.08em;
+}
+
+.refSteps {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.refSteps li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding-left: 46px;
+  counter-increment: step;
+}
+
+.refSteps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: var(--mm-bg);
+  box-shadow: 0 6px 14px -8px rgba(34, 34, 46, 0.35);
+  color: var(--mm-lavender-deep);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.refSteps strong {
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.refSteps span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+@media (max-width: 1100px) {
+  .refHero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@media (max-width: 760px) {
+  .choice {
+    height: 38px;
+    padding: 0 12px;
+    font-size: var(--mm-fs-body);
+  }
+
+  .clash,
+  .penalty,
+  .asked,
+  .requestMeta,
+  .requestText,
+  .teamNote,
+  .requestWarn,
+  .kind strong + span,
+  .profileMeta,
+  .docLabel,
+  .docValue .docMissing,
+  .refLead,
+  .refUrl,
+  .refCode,
+  .refSteps span {
+    font-size: var(--mm-fs-body);
+  }
+
+  .requestFacts dt,
+  .docValue span {
+    font-size: var(--mm-fs-label);
+  }
+
+  .requestFacts dd,
+  .kind strong,
+  .docValue,
+  .refSteps strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .carDocHead h3 {
+    font-size: var(--mm-fs-title);
+  }
+
+  .request {
+    gap: 12px;
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .requestFacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile {
+    gap: 14px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .profileAvatar {
+    width: 56px;
+    height: 56px;
+    font-size: 18px;
+  }
+
+  .profileName {
+    font-size: var(--mm-fs-h2);
+  }
+
+  .carDocs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carDoc {
+    padding: 16px;
+  }
+
+  .docRows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .docRows .docValue {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .refHero {
+    gap: 20px;
+    padding: 20px 18px;
+    border-radius: 22px;
+  }
+
+  .refTitle {
+    font-size: 18px;
+  }
+
+  .refTitle span {
+    font-size: var(--mm-fs-title);
+  }
+
+  .refButtons > button {
+    flex: 1;
+  }
+
+  .photo,
+  .photoAdd {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice,
+  .kind {
+    transition: none;
+  }
+}
+
+/* ════════ Host panel, third round (2026-11-28): add a car, UPI ID, host-cancel deductions ════════ */
+
+.bookFoot strong.minusText {
+  color: #b4233f;
+}
+
+/* ── Where payouts go (Payouts, Host profile) ── */
+.upi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 14px 16px 14px 14px;
+  border: 1px solid var(--mm-border);
+  border-radius: 20px;
+  background: var(--mm-bg);
+}
+
+.upiMissing {
+  border-color: #f3dfc0;
+  background: linear-gradient(135deg, #fff8ee 0%, #ffffff 100%);
+}
+
+.upiText {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.upiText strong {
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.upiText span {
+  overflow: hidden;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── Add a car: the compact sheet (no step bar; "Step 2 of 5" under the title) ── */
+/* steps 2-5: the car being added, centred, with its plate */
+.acHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f4;
+  text-align: center;
+}
+
+.acHead strong {
+  color: var(--mm-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.acHead strong span {
+  color: var(--mm-muted);
+  font-weight: 500;
+}
+
+/* step 1: the plate as it'll show, once it reads right (beside the plate box) */
+.acPlate {
+  display: grid;
+  place-items: center;
+  align-self: end;
+  height: 42px;
+  border: 1px dashed #e1e1e8;
+  border-radius: 10px;
+  background: #fafafc;
+}
+
+/* step 3: "Use my live location", the big first choice (flat, like the rest of the host sheets) */
+.acLocate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 14px 9px 10px;
+  border: 1px solid #ddd3f8;
+  border-radius: 14px;
+  background: #faf8ff;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.acLocate:hover {
+  border-color: #c9bbf3;
+  background: #f5f1ff;
+}
+
+.acLocate:disabled {
+  cursor: progress;
+}
+
+.acLocateIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--mm-lavender-deep);
+  color: #fff;
+}
+
+.acLocateEnd {
+  flex: none;
+  margin-left: auto;
+  color: var(--mm-lavender-deep);
+}
+
+.acLocateDone {
+  border-color: #cdebd8;
+  background: #f4fbf6;
+}
+
+.acLocateDone .acLocateIcon {
+  background: #1c8a4a;
+}
+
+.acLocateDone .acLocateEnd {
+  color: #1c7a43;
+}
+
+/* the city: two equal tiles */
+.acCity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.acCityBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  border: 1px solid var(--mm-border);
+  border-radius: 10px;
+  background: var(--mm-bg);
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+
+.acCityBtn svg {
+  color: var(--mm-muted);
+}
+
+.acCityBtn:hover {
+  border-color: #cfc2f5;
+}
+
+.acCityOn {
+  border-color: var(--mm-lavender-deep);
+  background: var(--mm-lavender-soft);
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.acCityOn svg {
+  color: var(--mm-lavender-deep);
+}
+
+/* step 4: the photo count next to the label */
+.acCount {
+  margin-left: 6px;
+  color: var(--mm-muted);
+  font-weight: 500;
+}
+
+/* step 5: the RC and insurance photos, two big tiles */
+.acDocs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.acDoc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  height: 104px;
+  overflow: hidden;
+  border: 1.5px dashed #d6cbf6;
+  border-radius: 12px;
+  background: #faf8ff;
+  color: var(--mm-lavender-deep);
+  font-family: var(--mm-font);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.acDoc:hover {
+  border-color: #c3b3f2;
+  background: #f6f2ff;
+}
+
+.acDoc img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.acDocLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--mm-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.acDocSub {
+  color: var(--mm-muted);
+  font-size: 12px;
+}
+
+/* added: the photo fills the tile, the name sits on a white tab with a tick */
+.acDocDone {
+  border-style: solid;
+  border-color: #cdebd8;
+}
+
+.acDocDone .acDocLabel {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 3px 8px;
+  border-radius: var(--mm-radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+  color: #1c7a43;
+  font-size: 12px;
+}
+
+.acDocBad {
+  border-color: #e7a3b1;
+  background: #fff6f7;
+}
+
+.acPlate > span {
+  color: #a6a6b0;
+  font-size: 12.5px;
+}
+
+/* two small groups side by side (gearbox and seats; city and area) */
+.acPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.acHint {
+  margin: 0;
+  color: var(--mm-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+/* photos: four a row inside the sheet */
+.tsSheet .carPhotos {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tsSheet .carPhoto,
+.tsSheet .photoAdd.carPhotoAdd {
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  .acPair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+.formHint {
+  margin: -6px 0 0;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.5;
+}
+
+.plateInput {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.plateInput::placeholder {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.rupeeInput {
+  position: relative;
+  display: block;
+}
+
+.rupeeInput > span {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  color: var(--mm-muted);
+  font-weight: 600;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.rupeeInput input {
+  padding-left: 32px;
+}
+
+/* ── Add a car: photos ── */
+.carPhotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+}
+
+.carPhoto {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--mm-mist);
+}
+
+.carPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carPhotoBad {
+  outline: 2px solid #d4405e;
+  outline-offset: -2px;
+}
+
+.cover {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 8px;
+  border-radius: var(--mm-radius-pill);
+  background: rgba(20, 20, 28, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.photoState {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--mm-lavender-deep);
+  cursor: pointer;
+}
+
+.spin {
+  animation: hostSpin 0.8s linear infinite;
+}
+
+@keyframes hostSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.photoAdd.carPhotoAdd {
+  width: auto;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 760px) {
+  .upiText strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .upiText span,
+  .formHint {
+    font-size: var(--mm-fs-body);
+  }
+
+  .upi {
+    flex-wrap: wrap;
+  }
+
+  .upi > button {
+    width: 100%;
+  }
+
+  .carPhotos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 2s;
+  }
+}
+
+/* ── My cars: pickup and delivery (one plain panel) ──
+   Two rows (pickup from you, always on; home delivery with its switch), the four handover steps
+   in one numbered line, and the helpline. White, hairlines, muted icons, short words. */
+.ho {
+  margin-top: 8px;
+}
+
+.hoPanel {
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 20px;
+  background: var(--mm-bg);
+}
+
+.hoList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hoRow {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 16px 22px;
+}
+
+.hoRow + .hoRow {
+  border-top: 1px solid #f0f0f4;
+}
+
+.hoRowIcon {
+  color: var(--mm-muted);
+}
+
+.hoRowText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hoRowText strong {
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.hoRowText span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.hoState {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  white-space: nowrap;
+}
+
+/* Every handover: four numbered steps in one line */
+.hoSteps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--mm-border);
+  background: #fafafc;
+}
+
+.hoStepsTitle {
+  margin: 0;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 500;
+}
+
+.hoSteps ol {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ho;
+}
+
+.hoSteps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--mm-ink);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 500;
+  white-space: nowrap;
+  counter-increment: ho;
+}
+
+.hoSteps li::before {
+  content: counter(ho);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #d6d6de;
+  border-radius: 50%;
+  background: var(--mm-bg);
+  color: var(--mm-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hoFoot {
+  display: flex;
+  justify-content: center;
+  padding: 8px 22px;
+  border-top: 1px solid var(--mm-border);
+}
+
+.hoCall {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--mm-radius-pill);
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(14px - var(--mm-text-trim)));
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.hoCall:hover {
+  background: #f5f5f8;
+}
+
+.hoCall svg {
+  flex: none;
+  color: var(--mm-muted);
+}
+
+.hoCall strong {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+/* Tablets: the label over the steps */
+@media (max-width: 1100px) {
+  .hoSteps {
+    display: grid;
+    gap: 10px;
+  }
+
+  .hoSteps ol {
+    gap: 10px 22px;
+  }
+}
+
+/* Phones: the steps two by two */
+@media (max-width: 760px) {
+  .hoPanel {
+    border-radius: 18px;
+  }
+
+  .hoRow {
+    gap: 4px 12px;
+    padding: 14px;
+  }
+
+  .hoRowText strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .hoRowText span,
+  .hoState,
+  .hoCall {
+    font-size: var(--mm-fs-body);
+  }
+
+  .hoSteps {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .hoStepsTitle {
+    font-size: var(--mm-fs-label);
+  }
+
+  .hoSteps ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+
+  .hoSteps li {
+    font-size: var(--mm-fs-label);
+    white-space: normal;
+  }
+
+  .hoFoot {
+    padding: 6px 14px;
+  }
+
+  .hoCall {
+    min-height: 44px;
+  }
+}
+
+/* ── The bell (top bar, host view): notifications from the host team ── */
+.bellWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.bellCount {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid #f7f7fa;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-lavender-deep);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.bellPanel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -60px;
+  z-index: 60;
+  display: grid;
+  width: min(360px, calc(100vw - 48px));
+  max-height: min(480px, calc(var(--dash-vh, 100vh) - 120px));
+  overflow: hidden;
+  border: 1px solid #e4e4ea;
+  border-radius: 14px;
+  outline: none;
+  background: var(--mm-bg);
+  box-shadow: 0 18px 40px -18px rgba(34, 34, 46, 0.3);
+  text-align: left;
+  animation: bellIn 0.15s ease-out both;
+}
+
+@keyframes bellIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Classic and quiet: a title row, a plain list split by hairlines, a link at the foot */
+.bellHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid #ececf1;
+}
+
+.bellTitle {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bellSub {
+  color: var(--mm-muted);
+  font-size: 12px;
+}
+
+.bellEmpty {
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--mm-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.bellList {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.bellList li + li {
+  border-top: 1px solid #f0f0f4;
+}
+
+.bellItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.bellItem:hover {
+  background: #fafafc;
+}
+
+.bellItem:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: -2px;
+}
+
+.bellIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mm-muted);
+}
+
+.bellIconWarn {
+  color: #a35a00;
+}
+
+.bellText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bellText strong {
+  overflow: hidden;
+  color: var(--mm-ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bellNew .bellText strong {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+/* one line of the message; the rest is in Updates */
+.bellBody {
+  overflow: hidden;
+  color: var(--mm-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bellMeta {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mm-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.bellFoot {
+  padding: 12px 16px;
+  border: 0;
+  border-top: 1px solid #ececf1;
+  background: none;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.bellFoot:hover {
+  background: #fafafc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bellPanel {
+    animation: none;
+  }
+
+  .bellItem {
+    transition: none;
+  }
+}
+
+/* ── Overview: requests the team hasn't answered yet ── */
+.wait {
+  margin-top: 2px;
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 22px;
+  background: var(--mm-bg);
+}
+
+.waitHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px 14px;
+}
+
+.waitIcon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--mm-bg);
+  color: var(--mm-lavender-deep);
+  box-shadow: 0 8px 18px -10px rgba(34, 34, 46, 0.35);
+}
+
+.waitCount {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--mm-bg);
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-lavender-deep);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.waitText {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.waitText strong {
+  color: var(--mm-ink);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.waitText > span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.waitRows {
+  display: grid;
+  margin: 0;
+  padding: 0 10px 10px;
+  list-style: none;
+}
+
+.waitRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 10px 10px 8px;
+  border: 0;
+  border-top: 1px solid #f0eef6;
+  background: none;
+  color: inherit;
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.waitRows li:first-child .waitRow {
+  border-top-color: var(--mm-border);
+}
+
+.waitRow:hover {
+  border-radius: 14px;
+  background: #faf8ff;
+}
+
+.waitRow:focus-visible {
+  border-radius: 14px;
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: -2px;
+}
+
+.waitRowIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.waitRowText {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.waitRowText strong {
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.waitRowText span {
+  overflow: hidden;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.waitChip {
+  height: 26px;
+}
+
+.waitChev {
+  flex: none;
+  color: var(--mm-subtle);
+}
+
+.waitMore {
+  display: block;
+  width: 100%;
+  padding: 10px 0 14px;
+  border: 0;
+  border-top: 1px solid #f0eef6;
+  background: none;
+  color: var(--mm-lavender-deep);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .waitHead {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .waitHead > button {
+    width: 100%;
+  }
+
+  .waitIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .waitText strong {
+    font-size: var(--mm-fs-title);
+  }
+
+  .waitText > span,
+  .waitRowText span {
+    font-size: var(--mm-fs-body);
+  }
+
+  .waitRowText strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .waitRows {
+    padding: 0 6px 6px;
+  }
+
+  .waitChev {
+    display: none;
+  }
+
+  .waitMore {
+    font-size: var(--mm-fs-body);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waitRow {
+    transition: none;
+  }
+}
+
+/* ── Overview: next handovers, as a classic table ──
+   Column headings, plain rows split by hairlines, the action on the right. Phones: each row
+   becomes a small block (when, car, customer and handover, then the button). */
+.sched {
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 20px;
+  background: var(--mm-bg);
+}
+
+.schedTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mm-font);
+  text-align: left;
+}
+
+.schedTable th {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--mm-border);
+  background: #fafafc;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.schedTable td {
+  padding: 14px 18px;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+  vertical-align: middle;
+}
+
+.schedTable tbody tr + tr td {
+  border-top: 1px solid #f0f0f4;
+}
+
+.schedTable tbody tr:hover td {
+  background: #fbfbfd;
+}
+
+.schedWhen {
+  white-space: nowrap;
+}
+
+.schedWhen strong {
+  display: block;
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.schedWhen span {
+  display: block;
+  margin-top: 2px;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.schedCar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.schedThumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #f7f7f9 0%, #ececf1 100%);
+  color: var(--mm-muted);
+}
+
+.schedCarText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.schedCarText strong {
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.schedCarText span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.schedWho {
+  color: var(--mm-ink);
+  white-space: nowrap;
+}
+
+.schedKind {
+  white-space: nowrap;
+}
+
+.schedKindText {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mm-ink-2);
+  white-space: nowrap;
+}
+
+.schedKindText svg {
+  color: var(--mm-muted);
+}
+
+/* the "Customer" / "Handover" labels only show on phones, where there are no column headings */
+.schedLabel {
+  display: none;
+}
+
+.schedAct {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .schedTable th,
+  .schedTable td {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .schedThumb {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .sched {
+    border-radius: 18px;
+  }
+
+  .schedTable,
+  .schedTable tbody,
+  .schedTable tr,
+  .schedTable td {
+    display: block;
+    width: 100%;
+  }
+
+  .schedTable thead {
+    display: none;
+  }
+
+  .schedTable tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 14px;
+  }
+
+  .schedTable tbody tr + tr {
+    border-top: 1px solid #f0f0f4;
+  }
+
+  .schedTable td,
+  .schedTable tbody tr + tr td {
+    padding: 0;
+    border: 0;
+    font-size: var(--mm-fs-body);
+  }
+
+  .schedTable tbody tr:hover td {
+    background: none;
+  }
+
+  .schedWhen,
+  .schedTable td:nth-child(2),
+  .schedAct {
+    grid-column: 1 / -1;
+  }
+
+  .schedWhen {
+    display: flex !important;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .schedWhen strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .schedWhen span {
+    margin: 0;
+    font-size: var(--mm-fs-body);
+  }
+
+  .schedThumb {
+    display: grid;
+    width: 56px;
+    height: 40px;
+  }
+
+  .schedCarText strong {
+    font-size: var(--mm-fs-title);
+    white-space: normal;
+  }
+
+  .schedLabel {
+    display: block;
+    margin-bottom: 1px;
+    color: var(--mm-muted);
+    font-size: var(--mm-fs-label);
+  }
+
+  .schedAct {
+    margin-top: 4px;
+    text-align: left;
+  }
+
+  .schedAct > button {
+    width: 100%;
+  }
+}
+
+/* ── My cars: cars waiting for the team, as a classic table (uses .sched / .schedTable) ──
+   One tbody per car: its row, then the team's note (if any) in a plain row underneath. */
+.subTable tbody.subGroup + tbody.subGroup tr:first-child td {
+  border-top: 1px solid #f0f0f4;
+}
+
+.subCarText {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.subCarText > strong {
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* the whole car, never cropped (like the other car photos in the panel) */
+.subImg {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.subCell {
+  color: var(--mm-ink);
+  white-space: nowrap;
+}
+
+.subStatus {
+  white-space: nowrap;
+}
+
+.subActions {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.subTable .subNoteRow td {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.subTable .subNoteRow:hover td,
+.subTable tbody.subGroup tr:hover td {
+  background: none;
+}
+
+.subNote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid #c9c9d3;
+  border-radius: 4px 10px 10px 4px;
+  background: #fafafc;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.5;
+}
+
+.subNote strong {
+  color: var(--mm-ink);
+}
+
+@media (max-width: 1100px) {
+  .subActions {
+    flex-direction: column;
+  }
+}
+
+/* Phones: each car is a block (car, then location and sent side by side, status, buttons, note) */
+@media (max-width: 760px) {
+  .subTable tbody.subGroup {
+    display: block;
+  }
+
+  .subTable tbody.subGroup + tbody.subGroup {
+    border-top: 1px solid #f0f0f4;
+  }
+
+  .subTable tbody.subGroup + tbody.subGroup tr:first-child td {
+    border-top: 0;
+  }
+
+  .subTable td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* location and sent sit side by side */
+  .subTable tbody tr td:nth-child(2) {
+    grid-column: auto;
+  }
+
+  .subTable .subStatus {
+    grid-column: 1 / -1;
+  }
+
+  .subTable .schedAct {
+    grid-column: 1 / -1;
+  }
+
+  .subActions {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+  }
+
+  .subActions > button {
+    flex: 1;
+  }
+
+  .subTable .subNoteRow {
+    display: block !important;
+    padding: 0 14px 14px !important;
+    border-top: 0 !important;
+  }
+
+  .subTable .subNoteRow td {
+    display: block;
+  }
+
+  .subCarText > strong {
+    font-size: var(--mm-fs-title);
+    white-space: normal;
+  }
+
+  .subNote {
+    font-size: var(--mm-fs-body);
+  }
+}
+
+/* ── Pauses: upcoming and past, as a classic table (uses .sched / .schedTable) ──
+   Car, when (from / to), length, reason, then status and End now / Remove on the Upcoming tab.
+   Phones: each pause is a block (car, when, length and reason side by side, status and button). */
+.pzImg {
+  object-fit: contain;
+  padding: 3px;
+  mix-blend-mode: multiply;
+}
+
+.pzWhen {
+  white-space: nowrap;
+}
+
+.pzWhen strong {
+  display: block;
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.pzWhen span {
+  display: block;
+  margin-top: 2px;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.pzCell,
+.pzStatus {
+  white-space: nowrap;
+}
+
+.pzBy {
+  display: block;
+  margin-top: 2px;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+@media (max-width: 760px) {
+  .pzTable td:first-child,
+  .pzTable td:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .pzWhen {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    white-space: normal;
+  }
+
+  .pzWhen strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .pzWhen span {
+    margin: 0;
+    font-size: var(--mm-fs-body);
+  }
+
+  /* status on the left, the button on the right */
+  .pzTable .pzStatus {
+    align-self: center;
+  }
+
+  .pzTable .schedAct {
+    grid-column: auto;
+    margin-top: 0;
+    text-align: right;
+  }
+
+  .pzTable .schedAct > button {
+    width: auto;
+    min-width: 112px;
+  }
+}
+
+/* ── Go live sheet: the car, centred, over three short steps ── */
+.glCar {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f0f4;
+  text-align: center;
+}
+
+.glPhoto {
+  position: relative;
+  display: block;
+  width: 150px;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f5f5f8;
+}
+
+.glImg {
+  object-fit: contain;
+  padding: 6px;
+  mix-blend-mode: multiply;
+}
+
+/* short phone screens: the name and plate only, so the sheet still fits */
+@media (max-width: 760px) and (max-height: 720px) {
+  .glPhoto {
+    display: none;
+  }
+}
+
+/* ── Pause car (classic compact): car tiles, one car centred, how long it is ── */
+.psCars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.psCar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 10px 7px 7px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: var(--mm-bg);
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.psCar:hover {
+  border-color: #cfc2f5;
+}
+
+.psCarOn {
+  border-color: var(--mm-lavender-deep);
+  background: var(--mm-lavender-soft);
+}
+
+.psThumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f3f3f6;
+  color: var(--mm-muted);
+}
+
+.psCarText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.psCarText strong {
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.psCarText span {
+  color: var(--mm-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.psOne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f4;
+}
+
+.psOne strong {
+  color: var(--mm-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* the two date boxes always fit side by side, even on the smallest phones */
+.tsSheet input[type="datetime-local"] {
+  width: 100%;
+  min-width: 0;
+  padding-right: 8px;
+  padding-left: 10px;
+}
+
+/* ── Picker: a dropdown in the site's look (host pop-ups) ── */
+.pk {
+  position: relative;
+}
+
+.pkField {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px 6px 7px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: #f7f7f9;
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.pkField:hover,
+.pkFieldOpen {
+  border-color: #cfc2f5;
+  background: var(--mm-bg);
+}
+
+.pkFieldOpen .pkChevron {
+  transform: rotate(180deg);
+}
+
+.pkChevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--mm-muted);
+  transition: transform 0.2s;
+}
+
+.pkPlaceholder {
+  padding-left: 6px;
+  color: var(--mm-muted);
+  font-size: 13.5px;
+}
+
+.pkThumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #efeff3;
+  color: var(--mm-muted);
+}
+
+.pkText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pkText strong {
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pkText span {
+  overflow: hidden;
+  color: var(--mm-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pkList {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  max-height: 248px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--mm-border);
+  border-radius: 14px;
+  background: var(--mm-bg);
+  box-shadow: 0 18px 40px -18px rgba(34, 34, 46, 0.35);
+  list-style: none;
+}
+
+.pkOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pkFocus {
+  background: #f5f5f8;
+}
+
+.pkOn {
+  background: var(--mm-lavender-soft);
+}
+
+.pkTick {
+  flex: none;
+  margin-left: auto;
+  color: var(--mm-lavender-deep);
+}
+
+@media (max-width: 760px) {
+  .pkText strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .pkText span,
+  .pkPlaceholder {
+    font-size: var(--mm-fs-label);
+  }
+
+  .pkList {
+    max-height: 220px;
+  }
+}
+
+/* Go live: the checklist */
+.glChecks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glChecks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.glChecks li + li {
+  border-top: 1px solid #f0f0f4;
+}
+
+.glChecks svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mm-muted);
+}
+
+.glChecks span {
+  display: grid;
+  gap: 1px;
+  color: var(--mm-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.glChecks strong {
+  color: var(--mm-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Pause car: the chosen dates are booked (short; a call icon that shows the number when tapped) */
+.psClash {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid #f3d9b0;
+  border-radius: 12px;
+  background: #fff8ee;
+  color: #7a4b0c;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.psClashText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.psClash p {
+  margin: 0;
+}
+
+.psClashTitle {
+  color: #5c3606;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.psCallIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #f0d3a6;
+  border-radius: 50%;
+  background: #fff;
+  color: #7a4b0c;
+  cursor: pointer;
+}
+
+.psCallIcon:hover {
+  border-color: #e2b877;
+}
+
+.psCallNumber {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  padding: 8px 12px;
+  border: 1px solid #f0d3a6;
+  border-radius: var(--mm-radius-pill);
+  background: #fff;
+  color: #5c3606;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Pause car: From / Until open the site's calendar */
+.psWhen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.psWhenBtn {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: #f7f7f9;
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.psWhenBtn:hover {
+  border-color: #cfc2f5;
+}
+
+.psWhenBtn span {
+  color: var(--mm-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.psWhenBtn strong {
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.psLength {
+  margin: -4px 0 0;
+  color: var(--mm-muted);
+  font-size: 12.5px;
+}
+
+@media (max-width: 760px) {
+  /* two compact tiles a row (name and plate), so the sheet fits even with the booked-dates note */
+  .psCars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .psCar {
+    padding: 8px 10px;
+  }
+
+  .psThumb {
+    display: none;
+  }
+
+  .psClash {
+    padding: 9px 11px;
+    font-size: var(--mm-fs-label);
+  }
+
+  .psClashTitle,
+  .psWhenBtn strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .psWhenBtn span {
+    font-size: var(--mm-fs-label);
+  }
+
+  .psCarText strong,
+  .psOne strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .psCarText span,
+  .psLength {
+    font-size: var(--mm-fs-label);
+  }
+
+  .tsSheet input[type="datetime-local"] {
+    font-size: 13px;
+  }
+}
+
+/* ── Change address: "Use my live location" (plain, like the rest of the host sheets) ── */
+.liveLocWrap {
+  display: grid;
+  gap: 6px;
+}
+
+.liveLoc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: var(--mm-bg);
+  color: var(--mm-lavender-deep);
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.liveLoc:hover {
+  border-color: #cfc2f5;
+  background: #fbfaff;
+}
+
+.liveLoc:disabled {
+  cursor: progress;
+}
+
+.liveLoc svg {
+  flex: none;
+}
+
+.liveLocText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.liveLocText strong {
+  color: var(--mm-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.liveLocText span {
+  color: var(--mm-muted);
+  font-size: 12.5px;
+}
+
+.liveLocDone {
+  border-color: #cdebd8;
+  background: #f6fcf8;
+  color: #1c7a43;
+}
+
+.liveLocDone:hover {
+  border-color: #b9e2c8;
+  background: #f1faf4;
+}
+
+/* the compact host sheets' buttons, 3px smaller on computers (user, 2026-11-29) */
+@media (min-width: 761px) {
+  .tsSheet [data-sheet-foot] button {
+    font-size: calc(12px - var(--mm-text-trim));
+  }
+}
+
+/* ── Complaints: each on its own card (classic: white, hairlines, muted icons) ── */
+.cpList {
+  display: grid;
+  gap: 14px;
+}
+
+.cpCard {
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 18px;
+  background: var(--mm-bg);
+  box-shadow: 0 1px 2px rgba(22, 22, 34, 0.04);
+}
+
+.cpHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.cpIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mm-muted);
+}
+
+.cpTitle {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cpTitle h2 {
+  margin: 0;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.cpTitle span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+.cpHead > span:last-child {
+  flex: none;
+}
+
+/* Car | Booking | Customer */
+.cpFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid #f0f0f4;
+}
+
+.cpFacts > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 20px;
+}
+
+.cpFacts > div + div {
+  border-left: 1px solid #f0f0f4;
+}
+
+.cpFacts dt {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+.cpFacts dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* What happened, and the photos (shown whole, never cropped) */
+.cpBody {
+  display: grid;
+  gap: 12px;
+  padding: 14px 20px 16px;
+  border-top: 1px solid #f0f0f4;
+}
+
+.cpBody p {
+  margin: 0;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(14px - var(--mm-text-trim)));
+  line-height: 1.55;
+}
+
+.cpPhotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cpPhotos a {
+  display: block;
+  width: 88px;
+  height: 66px;
+  overflow: hidden;
+  border: 1px solid var(--mm-border);
+  border-radius: 10px;
+  background: #f5f5f8;
+}
+
+.cpPhotos img {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+/* The team's reply, a grey strip at the foot */
+.cpReply {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 20px;
+  border-top: 1px solid #f0f0f4;
+  background: #fafafc;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.5;
+}
+
+.cpReply svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mm-lavender-deep);
+}
+
+.cpReply > span {
+  display: grid;
+  gap: 1px;
+}
+
+.cpReply strong {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.cpReplyWait {
+  color: var(--mm-muted);
+}
+
+.cpReplyWait svg {
+  color: var(--mm-muted);
+}
+
+@media (max-width: 760px) {
+  .cpList {
+    gap: 12px;
+  }
+
+  .cpHead {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .cpTitle h2 {
+    font-size: var(--mm-fs-title);
+  }
+
+  .cpTitle span,
+  .cpFacts dt {
+    font-size: var(--mm-fs-label);
+  }
+
+  /* the car across the top, booking and customer side by side */
+  .cpFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cpFacts > div {
+    padding: 10px 14px;
+  }
+
+  .cpFacts > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .cpFacts > div + div {
+    border-left: 0;
+  }
+
+  .cpFacts > div:nth-child(2) {
+    border-top: 1px solid #f0f0f4;
+  }
+
+  .cpFacts > div:nth-child(3) {
+    border-top: 1px solid #f0f0f4;
+    border-left: 1px solid #f0f0f4;
+  }
+
+  .cpFacts dd {
+    font-size: var(--mm-fs-item);
+  }
+
+  .cpBody {
+    padding: 12px 14px 14px;
+  }
+
+  .cpBody p,
+  .cpReply {
+    font-size: var(--mm-fs-body);
+  }
+
+  .cpReply {
+    padding: 11px 14px;
+  }
+}
+
+/* ── Updates: two hairline cards a row (one on phones; long notes open with "View more") ── */
+.upGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--mm-border);
+  border-radius: 18px;
+  background: var(--mm-bg);
+}
+
+.upHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.upIcon {
+  flex: none;
+  color: var(--mm-muted);
+}
+
+.upIconWarn {
+  color: #a35a00;
+}
+
+.upHead h2 {
+  margin: 0;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.upPinned {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+  font-weight: 500;
+}
+
+.upDate {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+}
+
+.upText {
+  margin: 0;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(14px - var(--mm-text-trim)));
+  line-height: 1.55;
+}
+
+/* the link sits at the bottom of each card, so links in a row line up */
+.upFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f4;
+}
+
+.upMore,
+.upLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--mm-font);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: text-decoration-color 0.2s;
+}
+
+.upMore {
+  color: var(--mm-ink);
+}
+
+.upLink {
+  color: var(--mm-lavender-deep);
+}
+
+.upMore + .upLink {
+  margin-left: auto;
+}
+
+.upMore:hover,
+.upLink:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width: 760px) {
+  .upGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .upCard {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .upHead h2 {
+    font-size: var(--mm-fs-title);
+  }
+
+  /* two lines, the rest behind "View more" */
+  .upText {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font-size: var(--mm-fs-body);
+  }
+
+  .upTextOpen {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+  }
+
+  .upFoot {
+    padding-top: 10px;
+  }
+
+  .upPinned,
+  .upDate,
+  .upMore,
+  .upLink {
+    font-size: var(--mm-fs-label);
+  }
+}
+
+/* ── Cancel and complaint sheets (same compact look as the trip sheet) ── */
+.formTight {
+  gap: 12px;
+}
+
+/* inside these sheets: smaller labels, choices and fields so nothing scrolls */
+.tsSheet .choiceRow {
+  gap: 6px;
+}
+
+.tsSheet .choice {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.tsSheet legend,
+.tsSheet label > span:first-child,
+.tsSheet .acLabel > span:first-child {
+  font-size: 13px;
+}
+
+/* text boxes the same height and size as the dropdowns */
+.tsSheet select,
+.tsSheet input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.codeInput) {
+  height: 42px;
+  font-size: 14px;
+}
+
+.tsSheet textarea {
+  min-height: 0;
+  font-size: 14px;
+}
+
+.tsSheet .photo,
+.tsSheet .photoAdd {
+  width: 64px;
+  height: 64px;
+  font-size: 11px;
+}
+
+/* Before you cancel: three numbered steps */
+.cxSteps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: cx;
+}
+
+.cxSteps li {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  padding-left: 38px;
+  counter-increment: cx;
+}
+
+.cxSteps li::before {
+  content: counter(cx);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--mm-mist);
+  color: var(--mm-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cxSteps strong {
+  color: var(--mm-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cxSteps span {
+  color: var(--mm-muted);
+  font-size: 13px;
+}
+
+/* the warning: what cancelling costs */
+.cxWarn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #f4cdd5;
+  border-radius: 12px;
+  background: #fff6f7;
+  color: #8a1c32;
+}
+
+.cxWarn svg {
+  flex: none;
+  margin-top: 1px;
+  color: #b4233f;
+}
+
+.cxWarn > span {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cxWarn strong {
+  color: #8a1c32;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* under the booking card: what this one would cost */
+.cxLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: -4px 0 0;
+  color: #b4233f;
+  font-size: 12.5px;
+}
+
+.cxLine strong {
+  font-weight: 700;
+}
+
+/* Short phone screens: the booking card without its photo, and tighter spacing, so the sheets
+   still fit without scrolling */
+@media (max-width: 760px) and (max-height: 720px) {
+  .tsSheet .tsThumb {
+    display: none;
+  }
+
+  .tsSheet .tsCar {
+    padding: 8px 10px;
+  }
+
+  .tsSheet .tsFacts > div {
+    padding: 6px 8px;
+  }
+
+  .tsSheet .choice {
+    height: 32px;
+    padding: 0 10px;
+  }
+
+  .tsSheet .formTight {
+    gap: 8px;
+  }
+
+  .tsSheet .cxSteps {
+    gap: 8px;
+  }
+}
+
+/* ── Refer a host: "Hosts you invited" table (host | progress | what happens next | your bonus) ── */
+.rfWho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.rfAvatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #efeff3;
+  color: var(--mm-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rfName {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* amount over its note (block lines: the cell stays a table cell on computers) */
+.rfBonus strong,
+.rfBonus span {
+  display: block;
+}
+
+.rfBonus span {
+  margin-top: 2px;
+}
+
+.rfName strong,
+.rfBonus strong {
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rfName span,
+.rfBonus span,
+.rfStage span {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  white-space: nowrap;
+}
+
+.rfTable .rfProgress {
+  width: 260px;
+}
+
+.rfStage {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rfStage strong {
+  color: var(--mm-ink);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* four even segments: dark = done, light grey = still to come */
+.rfBar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.rfBar span {
+  height: 5px;
+  border-radius: 3px;
+  background: #e8e8ee;
+}
+
+.rfBar .rfBarOn {
+  background: var(--mm-ink);
+}
+
+.rfNext {
+  color: var(--mm-ink-2);
+}
+
+.rfRight,
+.rfTable .rfBonus {
+  text-align: right;
+}
+
+.rfBonus strong.rfLater {
+  color: var(--mm-subtle);
+}
+
+@media (max-width: 760px) {
+  /* a block per host: name and bonus on top, progress, then a grey "Next" line */
+  .rfTable tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .rfTable td.rfHost {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .rfTable td.rfBonus {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .rfTable td.rfProgress,
+  .rfTable td.rfNext {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  .rfTable td.rfNext {
+    display: flex;
+    gap: 6px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #f7f7f9;
+    color: var(--mm-ink);
+  }
+
+  .rfTable .rfNext .schedLabel {
+    margin: 0;
+    font-size: var(--mm-fs-body);
+  }
+
+  .rfAvatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .rfName strong,
+  .rfBonus strong {
+    font-size: var(--mm-fs-title);
+  }
+
+  .rfStage strong {
+    font-size: var(--mm-fs-item);
+  }
+
+  .rfName span,
+  .rfBonus span,
+  .rfStage span {
+    font-size: var(--mm-fs-label);
+  }
+}
+
+/* ── Cards that fold on phones (Bookings, My cars): the card shows what matters now and its main
+   button; "View more" opens the rest (anything marked .foldMore) ── */
+.foldToggle {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .foldToggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 40px;
+    margin-top: 2px;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid #f0f0f4;
+    background: none;
+    color: var(--mm-ink);
+    font-family: var(--mm-font);
+    font-size: var(--mm-fs-item);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .foldToggle svg {
+    color: var(--mm-muted);
+    transition: transform 0.2s;
+  }
+
+  .foldToggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .foldShut .foldMore {
+    display: none !important;
+  }
+
+  /* My cars: with Change address folded away, the main button takes the whole row */
+  .foldShut .ccActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carCard .foldToggle {
+    margin-top: 0;
+  }
+}

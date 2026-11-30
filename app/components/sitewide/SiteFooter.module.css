@@ -62,10 +62,14 @@
   color: var(--mm-lavender);
 }
 
+/* hover: lavender, no underline (same as every footer link) */
+.contact a {
+  transition: color 0.2s;
+}
+
 .contact a:hover span,
 .contact a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--mm-lavender);
 }
 
 .social {
@@ -119,13 +123,15 @@
   font-size: 15px; /* 2px under the desktop text boost on purpose; phones use the type scale below */
   text-decoration: none;
   opacity: 0.88;
-  transition: opacity 0.2s;
+  transition:
+    opacity 0.2s,
+    color 0.2s;
 }
 
+/* hover: lavender, no underline */
 .column a:hover {
   opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--mm-lavender);
 }
 
 .contact a:focus-visible,

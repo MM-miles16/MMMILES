@@ -26,7 +26,7 @@ export async function POST(request) {
         }
         const token = getAuthToken(request);
 
-        const { carId, pickupTime, returnTime, couponCode } = await request.json();
+        const { carId, pickupTime, returnTime, couponCode, handover: handoverAsked, docCheck: docAsked } = await request.json();
 
         // Validate required parameters
         if (!carId || !pickupTime || !returnTime) {
@@ -236,6 +236,39 @@ export async function POST(request) {
             return Response.json({ error: 'Invalid calculated price', total: pricing.total }, { status: 400 });
         }
 
+        // 6b. Pickup or home delivery: delivery only when this car offers it (vehicles.home_delivery:
+        //     true / false), or, for a car that hasn't been set, its host (hosts.home_delivery). Anything
+        //     else, or a missing column, means pickup (lib/delivery.js).
+        let handover = "pickup";
+        if (handoverAsked === "delivery") {
+            let offered = vehicle.home_delivery === true;
+            if (vehicle.home_delivery !== true && vehicle.home_delivery !== false && vehicle.host_id) {
+                try {
+                    const hostRes = await fetch(`${supabaseUrl}/rest/v1/hosts?id=eq.${vehicle.host_id}&select=home_delivery`, {
+                        headers: { 'apikey': supabaseKey, 'Authorization': token ? `Bearer ${token}` : '' },
+                    });
+                    if (hostRes.ok) offered = (await hostRes.json())?.[0]?.home_delivery === true;
+                } catch (hostErr) {
+                    console.warn('create-order: host delivery check failed:', hostErr);
+                }
+            }
+            if (offered) handover = "delivery";
+        }
+
+        // 6c. Documents: "digilocker" only when this customer's licence is verified on DigiLocker
+        //     (customer_kyc); otherwise the host checks the originals at handover.
+        let docCheck = "host";
+        if (docAsked === "digilocker") {
+            try {
+                const kycRes = await fetch(`${supabaseUrl}/rest/v1/customer_kyc?user_id=eq.${user.sub}&select=dl_verified`, {
+                    headers: { 'apikey': supabaseKey, 'Authorization': token ? `Bearer ${token}` : '' },
+                });
+                if (kycRes.ok && (await kycRes.json())?.[0]?.dl_verified === true) docCheck = "digilocker";
+            } catch (kycErr) {
+                console.warn('create-order: DigiLocker check failed:', kycErr);
+            }
+        }
+
         // 7. Create Razorpay order with server-calculated amount
         const orderOptions = {
             amount: Math.round(pricing.total * 100), // Razorpay expects amount in paise
@@ -252,7 +285,9 @@ export async function POST(request) {
                 coupon_code: appliedCouponCode || "",
                 offer: offerAmount ? offer.kind : "",
                 offer_amount: offerAmount.toString(),
-                calculated_total: pricing.total.toString()
+                calculated_total: pricing.total.toString(),
+                handover,
+                doc_check: docCheck
             }
         };
 

@@ -1,0 +1,49 @@
+/* The isometric city picture (LocationArt): the pin floats, a ring pulses under it. Its size comes
+   from where it's used (a className passed in). Still for reduced motion. */
+.art {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.artPin {
+  animation: artFloat 3.2s ease-in-out infinite;
+}
+
+.artPulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: artPulse 2.6s ease-out infinite;
+}
+
+@keyframes artFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes artPulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artPin,
+  .artPulse {
+    animation: none;
+  }
+
+  .artPulse {
+    opacity: 0;
+  }
+}

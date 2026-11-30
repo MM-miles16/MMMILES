@@ -1,7 +1,7 @@
 "use client";
 import { isBookableCity } from "@/lib/cities";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { toast } from "react-hot-toast";
@@ -88,6 +88,8 @@ export default function EnhancedCheckoutPage() {
   const carId = searchParams.get("car");
   const pickup = searchParams.get("pickup");
   const returnTime = searchParams.get("return");
+  // How the customer gets the car, chosen on the car page (create-order checks it's offered)
+  const handover = searchParams.get("handover") === "delivery" ? "delivery" : "pickup";
   // Plan parameter is no longer needed - insurance is calculated automatically
 
   const [car, setCar] = useState(null);
@@ -586,7 +588,8 @@ export default function EnhancedCheckoutPage() {
             carId: car.id,
             pickupTime: pickupTimeISO,
             returnTime: returnTimeISO,
-            couponCode: couponInfo?.code
+            couponCode: couponInfo?.code,
+            handover,
           })
         });
 
@@ -695,8 +698,12 @@ export default function EnhancedCheckoutPage() {
   /* -------------------------------------------------------------------------- */
   /*                            COUPON HANDLING                                  */
   /* -------------------------------------------------------------------------- */
-  async function handleApplyCoupon() {
-    if (!couponCode.trim()) {
+  // codeArg: a code to apply directly (the one brought from the car page); otherwise the typed code.
+  // quiet: no "Savings Unlocked!" popup on success (the car page already showed it applied); a code
+  // that doesn't work is still explained.
+  async function handleApplyCoupon(codeArg, { quiet = false } = {}) {
+    const code = typeof codeArg === "string" ? codeArg : couponCode;
+    if (!code.trim()) {
       setCouponFeedback({
         show: true,
         type: 'error',
@@ -715,7 +722,7 @@ export default function EnhancedCheckoutPage() {
         },
         credentials: 'include',
         body: JSON.stringify({
-          code: couponCode,
+          code,
           subtotal: priceSummary.basePrice,
           orderTotal: priceSummary.rentalCost + priceSummary.insuranceCost + priceSummary.convFee + priceSummary.gst + discount
         })
@@ -739,7 +746,7 @@ export default function EnhancedCheckoutPage() {
         setDiscount(data.discount);
         setCouponInfo(data.coupon);
         setCouponFeedback({
-          show: true,
+          show: !quiet,
           type: 'success',
           message: `Hurray! '${data.coupon.code}' Applied`,
           discount: data.discount
@@ -767,6 +774,37 @@ export default function EnhancedCheckoutPage() {
       setApplyingCoupon(false);
     }
   }
+
+  // A coupon applied on the car page arrives as ?coupon=CODE: fill it in and apply it once the trip
+  // is priced (the same check as the Apply button; the server still has the final say)
+  const linkCoupon = searchParams.get("coupon");
+  const linkCouponTried = useRef(false);
+  useEffect(() => {
+    if (!linkCoupon || linkCouponTried.current || !(priceSummary.basePrice > 0)) return;
+    linkCouponTried.current = true;
+    const code = linkCoupon.trim().toUpperCase();
+    setCouponCode(code);
+    handleApplyCoupon(code, { quiet: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkCoupon, priceSummary.basePrice]);
+
+  // The first-trip ₹350 is celebrated once on this device ("You saved ₹350"); after that it is
+  // simply applied, as a line in the price, without a popup every time
+  useEffect(() => {
+    if (offer?.kind !== "welcome" || !(offer.amount > 0)) return;
+    try {
+      if (localStorage.getItem("mm_welcome_offer_seen")) return;
+      localStorage.setItem("mm_welcome_offer_seen", "1");
+    } catch {
+      return; // storage blocked: skip the popup rather than show it on every visit
+    }
+    setCouponFeedback({
+      show: true,
+      type: "success",
+      message: `Your first booking gets ₹${offer.amount} off, applied automatically.`,
+      discount: offer.amount,
+    });
+  }, [offer]);
 
   function handleRemoveCoupon() {
     setDiscount(0);
@@ -1522,7 +1560,12 @@ export default function EnhancedCheckoutPage() {
             ))}
 
             <div className={styles.formGroup}>
-              <label id="delivery-label">Delivery address *</label>
+              <label id="delivery-label">{handover === "delivery" ? "Delivery address *" : "Your address *"}</label>
+              <p className={styles.smallMuted} style={{ margin: "2px 0 8px", fontSize: "12px" }}>
+                {handover === "delivery"
+                  ? "Home delivery: the host brings the car here. Pay the host ₹500 for the first 5 km, then ₹25 for every extra km."
+                  : "You'll pick up the car from the host. Their address is shared after booking."}
+              </p>
               {savedAddresses?.length > 0 && (
                 <div className={styles.addrPick} role="radiogroup" aria-labelledby="delivery-label">
                   {savedAddresses.map((a) => {

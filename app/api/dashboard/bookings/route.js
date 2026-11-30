@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getUserFromRequest } from '../../../../lib/auth.js';
+import { tripCode } from '../../../../lib/tripCodes.js';
 
 // Supabase storage base URL for car images
 const STORAGE_BASE_URL = "/api/sb/storage/v1/object/public/car-images/";
@@ -81,22 +82,37 @@ export async function GET(request) {
       // Use the same helper function as car/[id] page
       const imageUrl = primaryImage ? getFullImageUrl(primaryImage.image_url) : "/images/black.png";
 
-      // Determine display status based on current time:
-      // - "completed" if end_time has passed (trip is finished)
-      // - "upcoming" if end_time is in the future (trip hasn't ended yet)
-      // - "cancelled" stays as is
+      // Display status (filters and counts): "cancelled" stays; a trip the host has ended (return
+      // code) is "completed"; a trip in progress (pickup code entered, not returned) stays
+      // "upcoming" even past its end time; otherwise it's by the clock as before.
+      // stage: "booked" (show the pickup code) → "onTrip" (show the return code) → "done".
+      // trip_started_at / trip_ended_at come from supabase/migrations/20261122_trip_codes.sql; until
+      // it's applied they're missing and every trip reads as not started.
       const endTime = new Date(booking.end_time);
+      const started = Boolean(booking.trip_started_at);
+      const ended = Boolean(booking.trip_ended_at);
       let displayStatus;
-      
+      let stage = null;
+
       if (booking.status === 'cancelled') {
         displayStatus = 'cancelled';
+      } else if (ended) {
+        displayStatus = 'completed';
+        stage = 'done';
+      } else if (started) {
+        displayStatus = 'upcoming';
+        stage = 'onTrip';
       } else if (endTime < now) {
         // End time has passed - booking is completed
         displayStatus = 'completed';
+        stage = 'done';
       } else {
         // End time is in the future - booking is upcoming
         displayStatus = 'upcoming';
+        stage = 'booked';
       }
+      // Only paid bookings get codes, and only the one needed next
+      const paid = Boolean(booking.payment_id) || booking.status === 'confirmed';
 
       return {
         id: booking.id,
@@ -135,6 +151,14 @@ export async function GET(request) {
         // Additional details for the card
         hostName: booking.hosts?.full_name || 'MM Miles Host',
         hostAddress: booking.vehicles?.location_name || 'Contact host for pickup location',
+        carAddress: booking.vehicles?.location_name || null,
+        // pickup at the host's address, or home delivery by the host (bookings.handover; older
+        // bookings and a missing column read as pickup)
+        handover: booking.handover === 'delivery' ? 'delivery' : 'pickup',
+        stage,
+        startedAt: booking.trip_started_at || null,
+        pickupCode: paid && stage === 'booked' ? tripCode(booking.id, 'pickup') : null,
+        returnCode: paid && stage === 'onTrip' ? tripCode(booking.id, 'return') : null,
         registrationNumber: booking.vehicles?.registration_number || 'N/A',
         bookingCode: booking.booking_code || `#${booking.id}`,
         hours: booking.hours || 0,

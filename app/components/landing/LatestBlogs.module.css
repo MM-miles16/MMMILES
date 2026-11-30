@@ -1,0 +1,172 @@
+/* Latest from the blog: centred title and lead, a row of white cards with inset photos, a slim page
+   indicator (short bars, the current one longer) and "View all posts" centred underneath. */
+
+.section.section {
+  padding-block: clamp(40px, 5vw, 72px);
+}
+
+.bar:focus-visible,
+.moreLink:focus-visible,
+.writeLink:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 3px;
+}
+
+/* ── Row of cards ── */
+.track {
+  --gap: 18px;
+  display: flex;
+  gap: var(--gap);
+  margin: 0 0 -24px; /* room for the hover lift and shadow inside the scroller */
+  padding: 6px 0 30px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: none;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  scroll-snap-align: start;
+}
+
+/* ── Page indicator ── */
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 22px;
+}
+
+.bar {
+  width: 14px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #dcdce4;
+  cursor: pointer;
+  transition:
+    width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.3s;
+}
+
+.bar:hover {
+  background: #c4c4cf;
+}
+
+.barOn,
+.barOn:hover {
+  width: 34px;
+  background: var(--mm-midnight);
+}
+
+/* "View all posts" (outlined) and "Write a blog" (filled), centred side by side */
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.moreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px 0 24px;
+  border: 1.5px solid var(--mm-ink);
+  border-radius: var(--mm-radius-pill);
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.moreLink:hover {
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+}
+
+.moreLink svg {
+  transition: transform 0.2s;
+}
+
+.writeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px 0 20px;
+  border: 1.5px solid var(--mm-midnight);
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+  font-family: var(--mm-font);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.writeLink:hover {
+  border-color: var(--mm-midnight-hover);
+  background: var(--mm-midnight-hover);
+}
+
+.moreLink:hover svg {
+  transform: translateX(3px);
+}
+
+/* ── Laptops: three at a time ── */
+@media (max-width: 1200px) {
+  .slide {
+    width: calc((100% - 2 * var(--gap)) / 3);
+  }
+}
+
+/* ── Tablets: two at a time ── */
+@media (max-width: 1000px) {
+  .slide {
+    width: calc((100% - var(--gap)) / 2);
+  }
+}
+
+/* ── Phones: swipe row with the next card peeking ── */
+@media (max-width: 760px) {
+  .track {
+    --gap: 12px;
+    margin-inline: calc(-1 * var(--mm-gutter));
+    padding-inline: var(--mm-gutter);
+    scroll-padding-inline: var(--mm-gutter);
+  }
+
+  .slide {
+    width: 82%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .moreLink,
+  .moreLink svg,
+  .writeLink {
+    transition: none;
+  }
+
+  .moreLink:hover svg {
+    transform: none;
+  }
+}

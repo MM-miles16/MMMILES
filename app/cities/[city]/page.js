@@ -1,20 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cars } from "@/lib/cars";
-import { getActiveCities, getCityBySlug, cityRobots } from "@/lib/cities";
+import { canonicalCity, getActiveCities, getCityBySlug, cityRobots } from "@/lib/cities";
 
-// ── Exact same imports as your app/page.js ────────────────────────────────────
-import Hero from "@/app/components/Hero";
-import HomeContent from "@/app/components/HomeContent";
-import AdvantageSection from "@/app/components/AdvantageSection";
-import OffersSection from "@/app/components/OfferSection";
-import DriveDiscoverSection from "@/app/components/DriveDiscoverSection";
-import BookingSteps from "@/app/components/BookingSteps";
-import GuidePage from "@/app/components/guide";
-import ReviewSlider from "@/app/components/ReviewSlider";
-import ReviewSection from "@/app/components/ReviewSection";
-import BecomeHost from "@/app/components/BecomeHost";
-import FAQSection from "@/app/components/FAQSection";
+import LandingPage from "@/app/components/landing/LandingPage";
+import { getFleetSummary, getHomeFaqs, tripsPhrase } from "@/lib/landing";
+
+// The landing page's design with this city's words; live "from" prices refresh hourly
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return getActiveCities().map((city) => ({ city: city.slug }));
@@ -46,6 +39,11 @@ export default async function CityPage({ params }) {
   const popularCars = cars.filter((c) => c.popular);
   const otherCities = getActiveCities().filter((c) => c.slug !== city.slug);
 
+  // Live fleet ("from" prices) and the FAQs shown on the page (also the FAQ schema)
+  const fleetCity = canonicalCity(city.name);
+  const summary = await getFleetSummary(fleetCity);
+  const faqs = getHomeFaqs(summary, { city: city.name, citySlug: city.slug });
+
   // ── JSON-LD Schemas ──────────────────────────────────────────────────────────
   const schemas = [
     {
@@ -64,15 +62,7 @@ export default async function CityPage({ params }) {
       openingHours: "Mo-Su 00:00-23:59",
       priceRange: "₹₹",
     },
-    {
-      "@context": "https://schema.org", "@type": "FAQPage",
-      mainEntity: [
-        { "@type": "Question", name: `What is the price for self drive car rental in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `Self drive car rental in ${city.name} starts from ₹${city.priceFrom}/day. No security deposit required.` } },
-        { "@type": "Question", name: `Is there a security deposit for car rental in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `No. MM Miles charges zero security deposit. You only pay the rental fee.` } },
-        { "@type": "Question", name: `Does MM Miles offer home delivery in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `Yes. MM Miles delivers to all areas of ${city.name} including ${city.areas.slice(0, 4).map((a) => a.name).join(", ")} and more.` } },
-        { "@type": "Question", name: `Are cars available with unlimited km in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `Yes. All MM Miles self drive cars in ${city.name} include unlimited km.` } },
-      ],
-    },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
       itemListElement: [
@@ -95,7 +85,7 @@ export default async function CityPage({ params }) {
           Position: absolute, width: 1px, height: 1px, overflow: hidden
       ──────────────────────────────────────────────────────────────────────── */}
       <section className="seo-hidden">
-        <h1>Self Drive Car Rental in {city.name} | No Deposit, Unlimited KM | MM Miles</h1>
+        <h2>Self Drive Car Rental in {city.name} | No Deposit, Unlimited KM | MM Miles</h2>
         <p>MM Miles offers self drive car rental in {city.name} starting from ₹{city.priceFrom}/day. Zero security deposit, unlimited km and home delivery across all {city.name} areas.</p>
 
         <h2>Browse Cars by Type in {city.name}</h2>
@@ -155,24 +145,15 @@ export default async function CityPage({ params }) {
         </ul>
       </section>
 
-      {/* ── YOUR HOMEPAGE COMPONENTS — exactly what users see ───────────────────
-          Same components as app/page.js in the exact same order.
-          User lands on /cities/chennai and sees your full homepage UI.
-          URL stays as /cities/chennai — no redirect.
-      ──────────────────────────────────────────────────────────────────────── */}
-      <main>
-        <Hero />
-        <HomeContent city={city.name} />
-        <AdvantageSection />
-        <OffersSection />
-        <DriveDiscoverSection />
-        <BookingSteps />
-        <GuidePage />
-        <ReviewSlider />
-        <ReviewSection />
-        <BecomeHost />
-        <FAQSection />
-      </main>
+      {/* What people see: the landing page, in this city's words */}
+      <LandingPage
+        faqs={faqs}
+        hero={{ kicker: `Doorstep delivery across ${city.name}`, title: `Self-drive car rental in ${city.name},` }}
+        fleetCity={fleetCity}
+        citySlug={city.slug}
+        cityName={city.name}
+        trips={tripsPhrase(city.slug)}
+      />
     </>
   );
 }

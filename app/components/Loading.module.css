@@ -1,66 +1,223 @@
+/* Full-screen loading: white page, loader in the exact centre */
 .fullScreenContainer {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #FEF9F5 0%, #fff8f0 100%);
+  inset: 0;
   z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: var(--mm-bg, #fff);
 }
 
 .inlineContainer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: 100%;
   min-height: 200px;
+  padding: 20px;
 }
 
-.spinner {
+/* Three dots gliding round a soft, rounded triangle: one big deep-lavender dot leads two small
+   lavender ones. Each dot eases into a corner, then sweeps along a curved edge to the next.
+   --s is 85% of the size asked for (the loader was made 15% smaller). */
+.loader {
+  --s: calc(var(--size, 48px) * 0.85);
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  width: var(--s);
+  height: var(--s);
 }
 
-.spinnerRing {
+.dot {
+  --d: calc(var(--s) * 0.2);
   position: absolute;
-  border: 3px solid transparent;
+  top: 50%;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   border-radius: 50%;
-  animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  background: var(--mm-lavender, #c5b5ee);
+  animation: orbit 1.8s linear infinite;
 }
 
-.spinnerRing:nth-child(1) {
-  width: 100%;
-  height: 100%;
-  border-top-color: #bf9860;
-  animation-delay: -0.45s;
+/* the leader */
+.dot:nth-child(1) {
+  --d: calc(var(--s) * 0.34);
+  z-index: 1;
+  background: var(--mm-lavender-deep, #6b57c4);
+  box-shadow: 0 6px 14px -6px rgba(107, 87, 196, 0.7);
 }
 
-.spinnerRing:nth-child(2) {
-  width: 80%;
-  height: 80%;
-  border-top-color: #d4b78a;
-  animation-delay: -0.3s;
+/* a third of a lap behind each other, so the three always sit on the triangle */
+.dot:nth-child(2) {
+  animation-delay: -1.2s;
 }
 
-.spinnerRing:nth-child(3) {
-  width: 60%;
-  height: 60%;
-  border-top-color: #e8d4b8;
-  animation-delay: -0.15s;
+.dot:nth-child(3) {
+  animation-delay: -0.6s;
 }
 
-@keyframes spin {
+@keyframes orbit {
   0% {
-    transform: rotate(0deg);
+    transform: rotate(0deg) translateY(calc(var(--s) * -0.4100));
   }
+
+  2.778% {
+    transform: rotate(3.89deg) translateY(calc(var(--s) * -0.4093));
+  }
+
+  5.556% {
+    transform: rotate(11.11deg) translateY(calc(var(--s) * -0.4047));
+  }
+
+  8.333% {
+    transform: rotate(21deg) translateY(calc(var(--s) * -0.3925));
+  }
+
+  11.111% {
+    transform: rotate(32.89deg) translateY(calc(var(--s) * -0.3730));
+  }
+
+  13.889% {
+    transform: rotate(46.11deg) translateY(calc(var(--s) * -0.3539));
+  }
+
+  16.667% {
+    transform: rotate(60deg) translateY(calc(var(--s) * -0.3458));
+  }
+
+  19.444% {
+    transform: rotate(73.89deg) translateY(calc(var(--s) * -0.3539));
+  }
+
+  22.222% {
+    transform: rotate(87.11deg) translateY(calc(var(--s) * -0.3730));
+  }
+
+  25% {
+    transform: rotate(99deg) translateY(calc(var(--s) * -0.3925));
+  }
+
+  27.778% {
+    transform: rotate(108.89deg) translateY(calc(var(--s) * -0.4047));
+  }
+
+  30.556% {
+    transform: rotate(116.11deg) translateY(calc(var(--s) * -0.4093));
+  }
+
+  33.333% {
+    transform: rotate(120deg) translateY(calc(var(--s) * -0.4100));
+  }
+
+  36.111% {
+    transform: rotate(123.89deg) translateY(calc(var(--s) * -0.4093));
+  }
+
+  38.889% {
+    transform: rotate(131.11deg) translateY(calc(var(--s) * -0.4047));
+  }
+
+  41.667% {
+    transform: rotate(141deg) translateY(calc(var(--s) * -0.3925));
+  }
+
+  44.444% {
+    transform: rotate(152.89deg) translateY(calc(var(--s) * -0.3730));
+  }
+
+  47.222% {
+    transform: rotate(166.11deg) translateY(calc(var(--s) * -0.3539));
+  }
+
+  50% {
+    transform: rotate(180deg) translateY(calc(var(--s) * -0.3458));
+  }
+
+  52.778% {
+    transform: rotate(193.89deg) translateY(calc(var(--s) * -0.3539));
+  }
+
+  55.556% {
+    transform: rotate(207.11deg) translateY(calc(var(--s) * -0.3730));
+  }
+
+  58.333% {
+    transform: rotate(219deg) translateY(calc(var(--s) * -0.3925));
+  }
+
+  61.111% {
+    transform: rotate(228.89deg) translateY(calc(var(--s) * -0.4047));
+  }
+
+  63.889% {
+    transform: rotate(236.11deg) translateY(calc(var(--s) * -0.4093));
+  }
+
+  66.667% {
+    transform: rotate(240deg) translateY(calc(var(--s) * -0.4100));
+  }
+
+  69.444% {
+    transform: rotate(243.89deg) translateY(calc(var(--s) * -0.4093));
+  }
+
+  72.222% {
+    transform: rotate(251.11deg) translateY(calc(var(--s) * -0.4047));
+  }
+
+  75% {
+    transform: rotate(261deg) translateY(calc(var(--s) * -0.3925));
+  }
+
+  77.778% {
+    transform: rotate(272.89deg) translateY(calc(var(--s) * -0.3730));
+  }
+
+  80.556% {
+    transform: rotate(286.11deg) translateY(calc(var(--s) * -0.3539));
+  }
+
+  83.333% {
+    transform: rotate(300deg) translateY(calc(var(--s) * -0.3458));
+  }
+
+  86.111% {
+    transform: rotate(313.89deg) translateY(calc(var(--s) * -0.3539));
+  }
+
+  88.889% {
+    transform: rotate(327.11deg) translateY(calc(var(--s) * -0.3730));
+  }
+
+  91.667% {
+    transform: rotate(339deg) translateY(calc(var(--s) * -0.3925));
+  }
+
+  94.444% {
+    transform: rotate(348.89deg) translateY(calc(var(--s) * -0.4047));
+  }
+
+  97.222% {
+    transform: rotate(356.11deg) translateY(calc(var(--s) * -0.4093));
+  }
+
   100% {
-    transform: rotate(360deg);
+    transform: rotate(360deg) translateY(calc(var(--s) * -0.4100));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+    transform: translateY(calc(var(--s) * -0.41));
+  }
+
+  .dot:nth-child(2) {
+    transform: rotate(240deg) translateY(calc(var(--s) * -0.41));
+  }
+
+  .dot:nth-child(3) {
+    transform: rotate(120deg) translateY(calc(var(--s) * -0.41));
   }
 }

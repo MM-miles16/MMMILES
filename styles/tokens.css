@@ -51,7 +51,7 @@
      stops growing on screens wider than 1920px, so ultra-wide monitors don't stretch forever. */
   --mm-container: 1920px;
   --mm-gutter: 50px;
-  --mm-header-h: 68px;
+  --mm-header-h: 76px; /* the full-width header bar; its 46px buttons leave 15px of air above and below */
   /* Space the fixed header takes on screen (body padding, sticky offsets): the header height,
      scaled where the header is scaled (see the laptop rules below) */
   --mm-header-offset: var(--mm-header-h);
@@ -109,7 +109,7 @@ body {
 @media (max-width: 760px) {
   :root {
     --mm-gutter: clamp(16px, 4vw, 24px); /* app-style phones keep a slim edge */
-    --mm-header-h: 60px;
+    --mm-header-h: 60px; /* a 60px bar with a 42px menu button: 9px of air */
     --mm-radius-lg: 22px;
     --mm-radius-xl: 28px;
 

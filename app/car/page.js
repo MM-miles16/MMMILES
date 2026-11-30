@@ -196,13 +196,6 @@ export default function CarsPage() {
 
       <main style={{ padding: "40px var(--mm-gutter)", maxWidth: "var(--mm-container)", margin: "0 auto" }}>
 
-        {/* ── Breadcrumb ── */}
-        <nav aria-label="breadcrumb" style={{ fontSize: 13, color: "#888", marginBottom: 16 }}>
-          <Link href="/">Home</Link>
-          {" "}&rsaquo;{" "}
-          <span>Self Drive Cars Chennai</span>
-        </nav>
-
         {/* ── H1 ── */}
         <h1>Self Drive Car Rental in Chennai</h1>
 

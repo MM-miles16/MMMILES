@@ -3,17 +3,11 @@ import { notFound } from "next/navigation";
 import { cars, getCarBySlug } from "@/lib/cars";
 import { getActiveCities } from "@/lib/cities";
 
-import Hero from "@/app/components/Hero";
-import HomeContent from "@/app/components/HomeContent";
-import AdvantageSection from "@/app/components/AdvantageSection";
-import OffersSection from "@/app/components/OfferSection";
-import DriveDiscoverSection from "@/app/components/DriveDiscoverSection";
-import BookingSteps from "@/app/components/BookingSteps";
-import GuidePage from "@/app/components/guide";
-import ReviewSlider from "@/app/components/ReviewSlider";
-import ReviewSection from "@/app/components/ReviewSection";
-import BecomeHost from "@/app/components/BecomeHost";
-import FAQSection from "@/app/components/FAQSection";
+import LandingPage from "@/app/components/landing/LandingPage";
+import { getFleetSummary, getHomeFaqs, tripsPhrase } from "@/lib/landing";
+
+// The landing page's design with this car's words (Chennai); prices refresh hourly
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return cars.map((car) => ({ slug: car.slug }));
@@ -44,6 +38,10 @@ export default async function RentPage({ params }) {
   const cities = getActiveCities();
   const relatedCars = cars.filter((c) => c.type === car.type && c.slug !== car.slug).slice(0, 6);
 
+  // Live Chennai fleet ("from" prices) and the FAQs shown on the page (also the FAQ schema)
+  const summary = await getFleetSummary("Chennai");
+  const faqs = getHomeFaqs(summary, { model: { slug: car.slug, name: car.name } });
+
   const schemas = [
     {
       "@context": "https://schema.org", "@type": "Product",
@@ -52,15 +50,7 @@ export default async function RentPage({ params }) {
       brand: { "@type": "Brand", name: "MM Miles" },
       offers: { "@type": "AggregateOffer", lowPrice: car.pricePerHour, highPrice: car.pricePerDay, priceCurrency: "INR", availability: "https://schema.org/InStock" },
     },
-    {
-      "@context": "https://schema.org", "@type": "FAQPage",
-      mainEntity: [
-        { "@type": "Question", name: `What is the price to rent ${car.name}?`, acceptedAnswer: { "@type": "Answer", text: `₹${car.pricePerHour}/hour or ₹${car.pricePerDay}/day. No security deposit required.` } },
-        { "@type": "Question", name: `Is there a security deposit for ${car.name} rental?`, acceptedAnswer: { "@type": "Answer", text: `No. MM Miles charges zero security deposit.` } },
-        { "@type": "Question", name: `Does ${car.name} rental include unlimited km?`, acceptedAnswer: { "@type": "Answer", text: `Yes. All rentals include unlimited km.` } },
-        { "@type": "Question", name: `Can I get ${car.name} home delivered?`, acceptedAnswer: { "@type": "Answer", text: `Yes. We deliver across Chennai, Coimbatore and Bangalore.` } },
-      ],
-    },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   ];
 
   return (
@@ -71,7 +61,7 @@ export default async function RentPage({ params }) {
 
       {/* ── SEO CONTENT — hidden from users via .seo-hidden ──────────────────── */}
       <section className="seo-hidden">
-        <h1>{car.name} Self Drive Rental in Chennai | No Deposit | MM Miles</h1>
+        <h2>{car.name} Self Drive Rental in Chennai | No Deposit | MM Miles</h2>
         <p>Rent {car.name} starting from ₹{car.pricePerHour}/hour or ₹{car.pricePerDay}/day. Zero deposit, unlimited km, fully insured, home delivery. {car.description}</p>
 
         <h2>About {car.name}</h2>
@@ -107,20 +97,17 @@ export default async function RentPage({ params }) {
         </ul>
       </section>
 
-      {/* ── YOUR HOMEPAGE COMPONENTS — exactly what users see ───────────────── */}
-      <main>
-        <Hero />
-        <HomeContent />
-        <AdvantageSection />
-        <OffersSection />
-        <DriveDiscoverSection />
-        <BookingSteps />
-        <GuidePage />
-        <ReviewSlider />
-        <ReviewSection />
-        <BecomeHost />
-        <FAQSection />
-      </main>
+      {/* What people see: the landing page, in this car's words */}
+      <LandingPage
+        faqs={faqs}
+        hero={{
+          kicker: "Doorstep delivery across Chennai",
+          title: `Self-drive ${car.name} in Chennai,`,
+          lead: `${car.description} Zero deposit, insurance included, and rentals from 6 hours to a month.`,
+        }}
+        fleetCity="Chennai"
+        fleetFilter={{ kind: "model", slug: car.slug, name: car.name }}
+      />
     </>
   );
 }

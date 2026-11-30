@@ -7,6 +7,13 @@ body {
   padding-top: var(--mm-header-offset, var(--mm-header-h, 60px));
 }
 
+/* Desktop dashboard: the site header is hidden there (the dashboard has its own top bar) */
+@media (min-width: 1024px) {
+  html:has([data-dashboard-shell]) body {
+    padding-top: 0;
+  }
+}
+
 .seo-hidden {
   position: absolute;
   width: 1px;
@@ -45,4 +52,17 @@ body.hide-nav-footer #global-footer {
 
 body.hide-nav-footer {
   padding-top: 0 !important;
+}
+
+/* Support chat open on a phone or tablet (full screen): the page behind doesn't scroll */
+@media (max-width: 1023px) {
+  html.mm-chat-open,
+  html.mm-chat-open body {
+    overflow: hidden;
+  }
+}
+
+/* Host registration steps: the page's soft tint runs to the bottom of the window */
+html:has([data-reg-flow]) body {
+  background: #fafafc;
 }

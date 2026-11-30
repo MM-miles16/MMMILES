@@ -1,0 +1,2268 @@
+/* Search results in the landing page's design: a search summary bar, a sticky toolbar (car-type
+   chips, Filters, sort), a results heading with active-filter chips, car cards in the homepage
+   fleet style, and a filters drawer (right side on computers, bottom sheet on phones).
+   Cards rise in one after another and lift on hover. Phones use the shared phone type scale. */
+
+.page {
+  min-height: 70vh;
+  padding: clamp(16px, 2vw, 28px) 0 clamp(48px, 6vw, 88px);
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Search summary ── */
+.summary {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-lg);
+  background: var(--mm-bg);
+  box-shadow: var(--mm-shadow-sm);
+}
+
+.summaryPart {
+  --part-bg: var(--mm-bg);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--part-bg);
+  color: var(--mm-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s;
+}
+
+.summaryPart:hover,
+.summaryPart:active {
+  --part-bg: var(--mm-mist);
+}
+
+.summaryPart + .summaryPart {
+  position: relative;
+}
+
+.summaryPart + .summaryPart::before {
+  content: "";
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  left: -4px;
+  width: 1px;
+  background: var(--mm-border);
+}
+
+/* The delivery location row: the address, and "Change location" at the end of the row (the whole
+   row opens the location pop-up) */
+.summaryWhere {
+  flex: 1;
+}
+
+.changeBtn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  margin-left: auto; /* at the end of the row */
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+@media (hover: hover) {
+  .summaryWhere:hover .changeBtn {
+    background: var(--mm-lavender-deep);
+    color: var(--mm-on-dark);
+  }
+}
+
+.changeShort {
+  display: none;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ── Change location pop-up: two choices, then (for manual entry) a field with places ──
+   A small white card, centred. Phones get the same card; while typing it moves to the top of the
+   screen so the keyboard never covers the places. */
+.locOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000; /* above the header, tab bar and chat */
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(22, 22, 29, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: locFade 0.2s ease-out;
+}
+
+.locSheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 48px);
+  padding: 18px 20px 20px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--mm-bg);
+  box-shadow: 0 30px 80px -24px rgba(10, 10, 20, 0.5);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  outline: none;
+  animation: locIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* the search screen: the same card frame as the first screen */
+.locSheetSearch {
+  max-width: 460px;
+  padding: 0;
+  border-radius: 32px;
+}
+
+.locHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.locTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: calc(19px - var(--mm-text-trim));
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.locIconBtn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mm-mist);
+  color: var(--mm-ink);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+@media (hover: hover) {
+  .locIconBtn:hover {
+    background: var(--mm-mist-strong);
+  }
+}
+
+/* 1. Ask. Laptops and tablets: a premium pop-up — the city picture fills the top of the card in a
+   soft lavender light, then the title, one line, the main button and a quiet text button.
+   (Phones: a full page; see the phone rules.) */
+.locSheetAsk {
+  max-width: 460px;
+  padding: 0;
+  border-radius: 32px;
+}
+
+.locAsk {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.locAskClose {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 8px 18px -10px rgba(34, 34, 46, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.locStage {
+  order: -1; /* the picture comes first on laptops */
+  display: grid;
+  place-items: end center;
+  height: 236px;
+  overflow: hidden;
+  border-bottom: 1px solid color-mix(in srgb, var(--mm-lavender-deep) 10%, transparent);
+  background:
+    radial-gradient(70% 80% at 50% 30%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #f4f0fe 0%, #e9e2fc 100%);
+}
+
+.art {
+  display: block;
+  width: 320px;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: -10px;
+}
+
+.locAskBody {
+  padding: 26px 36px 0;
+  text-align: center;
+}
+
+.locAskTitle {
+  margin: 0;
+  font-size: calc(24px - var(--mm-text-trim));
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.locAskText {
+  max-width: 390px;
+  margin: 8px auto 0;
+  color: var(--mm-muted);
+  font-size: calc(12px - var(--mm-text-trim)); /* 2.5px smaller (user, 2026-11-26); phones keep 12px */
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.locAskActions {
+  display: grid;
+  gap: 6px;
+  padding: 24px 36px 26px;
+}
+
+/* smaller than the site's big buttons (user, 2026-11-26) */
+.locAllow {
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  font-size: calc(13px - var(--mm-text-trim));
+}
+
+.locAllow:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.locManual {
+  width: 100%;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--mm-ink);
+  font: 600 calc(13px - var(--mm-text-trim)) var(--mm-font);
+  cursor: pointer;
+  transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .locManual:hover:not(:disabled) {
+    background: var(--mm-mist);
+  }
+}
+
+.locManual:disabled {
+  color: var(--mm-muted);
+  cursor: default;
+}
+
+@keyframes locPage {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* 2. Search — laptops and tablets: the same card as the first screen (a shorter city picture on
+   top with back and close floating on it, the title centred), only as tall as what's in it */
+.locSearch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - 48px);
+}
+
+.locStageSearch {
+  flex: none;
+  height: 150px;
+}
+
+.locStageSearch .art {
+  width: 210px;
+  margin-bottom: -6px;
+}
+
+.locHeadSearch {
+  display: contents;
+}
+
+.locFloatBtn {
+  position: absolute;
+  top: 16px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 8px 18px -10px rgba(34, 34, 46, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.locBackBtn {
+  left: 16px;
+}
+
+.locCloseBtn {
+  right: 16px;
+}
+
+.locSearchTitle {
+  flex: none;
+  padding: 22px 36px 16px;
+  font-size: calc(22px - var(--mm-text-trim));
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.locSearchBody {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 36px 22px;
+}
+
+/* 2. Search: the field */
+.locField {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 8px 0 14px;
+  border: 1px solid color-mix(in srgb, var(--mm-lavender-deep) 45%, transparent);
+  border-radius: 14px;
+  background: var(--mm-bg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mm-lavender) 30%, transparent);
+}
+
+.locFieldIcon {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+.locInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mm-ink);
+  font: 500 calc(15px - var(--mm-text-trim)) var(--mm-font);
+  outline: none;
+}
+
+.locInput::placeholder {
+  color: var(--mm-muted);
+  font-weight: 400;
+}
+
+.locTrail,
+.locClear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.locTrail {
+  color: var(--mm-lavender-deep);
+}
+
+.locClear {
+  border: 0;
+  background: none;
+  color: var(--mm-muted);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .locClear:hover {
+    background: var(--mm-mist);
+    color: var(--mm-ink);
+  }
+}
+
+/* 2. Search: "Use my current location", then the results */
+.locCurrent {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--mm-border);
+  background: none;
+  color: var(--mm-ink);
+  font: 600 calc(15px - var(--mm-text-trim)) var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.locCurrent svg {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+.locCurrentIcon {
+  fill: currentColor;
+}
+
+@media (hover: hover) {
+  .locCurrent:hover:not(:disabled) {
+    color: var(--mm-lavender-deep);
+  }
+}
+
+.locCurrent:disabled {
+  cursor: progress;
+}
+
+.locLabel {
+  flex: none;
+  margin: 16px 0 4px;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.locPlaces {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 0 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.locPlace {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 8px;
+  border-bottom: 1px solid var(--mm-border);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.locPlace:last-child {
+  border-bottom: 0;
+}
+
+.locPlaceOn {
+  border-radius: 12px;
+  background: var(--mm-mist);
+  border-bottom-color: transparent;
+}
+
+.locPlaceSpin {
+  flex: none;
+  margin-left: auto;
+  color: var(--mm-lavender-deep);
+}
+
+.locPlaceText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.locPlaceTitle,
+.locPlaceMeta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.locPlaceTitle {
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.locPlaceMeta {
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+}
+
+.locNote {
+  margin: 0;
+  padding: 16px 4px 2px;
+  color: var(--mm-muted);
+  font-size: calc(13px - var(--mm-text-trim));
+  text-align: center;
+}
+
+@keyframes locFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes locIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.summaryIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.summaryText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.summaryLabel {
+  color: var(--mm-muted);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+.summaryValue {
+  overflow: hidden;
+  color: var(--mm-ink);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Pick-up ┄ trip length ┄ return, like a ticket */
+.summaryWhen {
+  display: grid;
+  flex: 0 1 560px;
+  grid-template-columns: auto minmax(90px, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.whenEnd {
+  justify-items: end;
+  text-align: right;
+}
+
+.whenGap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+}
+
+.whenGap::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 1.5px dashed #d8d4e8;
+}
+
+.duration {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  overflow: hidden;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* a ring in the row's own colour cuts the dashed line around the pill */
+  box-shadow: 0 0 0 5px var(--part-bg);
+  transition: box-shadow 0.2s;
+}
+
+.duration svg {
+  flex: none;
+}
+
+.durShort {
+  display: none;
+}
+
+/* ── Toolbar (sticks under the header while scrolling) ── */
+.toolbar {
+  position: sticky;
+  top: var(--mm-header-h);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 14px calc(-1 * var(--mm-gutter)) 0;
+  padding: 12px var(--mm-gutter);
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: box-shadow 0.25s;
+}
+
+/* stuck under the header: a soft edge so the cars slide under it */
+.toolbarStuck {
+  box-shadow: 0 12px 20px -18px rgba(34, 34, 46, 0.45), 0 1px 0 rgba(34, 34, 46, 0.06);
+}
+
+.types {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Soft edge so a row that scrolls doesn't end on a sliced chip */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.types::-webkit-scrollbar {
+  display: none;
+}
+
+.typeChip {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-bg);
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.typeChip:hover {
+  border-color: var(--mm-ink);
+  color: var(--mm-ink);
+}
+
+.typeChipOn,
+.typeChipOn:hover {
+  border-color: var(--mm-midnight);
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+}
+
+.toolbarEnd {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.filtersBtn,
+.sortPhone,
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.filtersBtn:hover,
+.sortPhone:hover,
+.sort:hover {
+  border-color: var(--mm-ink);
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-lavender-deep);
+  color: #fff;
+  font-size: calc(12px - var(--mm-text-trim));
+}
+
+.sortWrap {
+  position: relative;
+  flex: none;
+}
+
+.sortPhone {
+  display: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.filtersBtn svg,
+.sortPhone svg,
+.sort svg {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+.sortPhone .sortChevron,
+.sort .sortChevron {
+  color: var(--mm-ink-2);
+}
+
+.sortLabel {
+  white-space: nowrap;
+}
+
+.sort .sortChevron {
+  transition: rotate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.sortOpen {
+  border-color: var(--mm-ink);
+}
+
+.sortOpen .sortChevron {
+  rotate: 180deg;
+}
+
+/* The sort menu (computers and tablets): a small white card under the pill, in the landing page's
+   style — rows with a soft grey highlight under the pointer or arrow keys, the chosen order in ink
+   with a purple tick */
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  min-width: 232px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--mm-border);
+  border-radius: 18px;
+  background: var(--mm-bg);
+  box-shadow: var(--mm-shadow-lg);
+  outline: none;
+  transform-origin: top right;
+  animation: menuIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.menuItemActive {
+  background: var(--mm-mist);
+  color: var(--mm-ink);
+}
+
+.menuItemOn {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.menuItemOn svg {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+/* ── Results heading + active filters ── */
+.resultsHead {
+  margin: 18px 0 14px;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(clamp(1.5rem, 2.4vw, 2.1rem) - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.lead {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 6px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(15px - var(--mm-text-trim));
+}
+
+.lead svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--mm-lavender-deep);
+}
+
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/* Applied filters: soft lavender tiles (like the selected options in the Filters panel) with a white
+   × tile that turns purple under the pointer; "Clear all" is a quiet button with a reset arrow */
+.activeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 5px 0 13px;
+  border: 1px solid color-mix(in srgb, var(--mm-lavender-deep) 22%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mm-lavender-soft) 70%, #fff);
+  color: var(--mm-lavender-deep);
+  font-family: var(--mm-font);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.activeX {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--mm-bg);
+  box-shadow: 0 1px 2px rgba(34, 34, 46, 0.08);
+  color: var(--mm-lavender-deep);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.clearAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.clearAll svg {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+@media (hover: hover) {
+  .activeChip:hover {
+    border-color: color-mix(in srgb, var(--mm-lavender-deep) 40%, transparent);
+    background: var(--mm-lavender-soft);
+  }
+
+  .activeChip:hover .activeX {
+    background: var(--mm-lavender-deep);
+    color: var(--mm-on-dark);
+  }
+
+  .clearAll:hover {
+    background: var(--mm-mist);
+    color: var(--mm-ink);
+  }
+}
+
+.activeChip:active,
+.clearAll:active {
+  scale: 0.97;
+}
+
+/* ── Car grid ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #ececf1;
+  border-radius: 22px;
+  background: var(--mm-bg);
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+  transition:
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s,
+    border-color 0.35s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(180deg, #f7f7fa 0%, #eeeef3 100%);
+}
+
+/* soft ground shadow under the car */
+.stage::after {
+  content: "";
+  position: absolute;
+  right: 18%;
+  bottom: 8%;
+  left: 18%;
+  height: 10%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.2) 0%, transparent 70%);
+  filter: blur(4px);
+}
+
+.image {
+  z-index: 1;
+  padding: 10% 6% 6%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  animation: photoIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* the next photo slides in from the side it was swiped from */
+@keyframes photoIn {
+  from {
+    opacity: 0;
+    translate: calc(var(--dir, 0) * 28px) 0;
+  }
+}
+
+.type,
+.rating {
+  position: absolute;
+  top: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: var(--mm-radius-pill);
+  background: rgba(255, 255, 255, 0.92);
+  font-size: calc(12px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.type {
+  left: 12px;
+  color: var(--mm-ink-2);
+}
+
+.rating {
+  right: 12px;
+  color: var(--mm-ink);
+}
+
+.rating svg {
+  color: #f59e0b;
+}
+
+/* photo arrows: show on hover (always on touch screens) */
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--mm-ink);
+  box-shadow: var(--mm-shadow-sm);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.2s;
+}
+
+.arrowPrev {
+  left: 10px;
+}
+
+.arrowNext {
+  right: 10px;
+}
+
+.card:hover .arrow,
+.arrow:focus-visible {
+  opacity: 1;
+}
+
+/* touch screens swipe the photo instead (the bars below show there are more) */
+@media (hover: none) {
+  .arrow {
+    pointer-events: none;
+  }
+
+  .arrow:focus-visible {
+    pointer-events: auto;
+  }
+}
+
+.dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+
+.dots i {
+  width: 6px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(34, 34, 46, 0.2);
+  transition: width 0.25s;
+}
+
+.dots .dotOn {
+  width: 16px;
+  background: var(--mm-midnight);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.name {
+  margin: 0;
+  font-size: calc(18px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* the name's link covers the whole card */
+.cardLink {
+  color: var(--mm-ink);
+  text-decoration: none;
+}
+
+.cardLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 22px;
+}
+
+.cardLink:focus-visible {
+  outline: none;
+}
+
+.cardLink:focus-visible::after {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: -2px;
+}
+
+.year {
+  flex: none;
+  color: var(--mm-muted);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+.specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.specs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mm-ink-2);
+  font-size: calc(13.5px - var(--mm-text-trim));
+}
+
+.specs svg {
+  flex: none;
+  color: var(--mm-muted);
+}
+
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 14px;
+  color: var(--mm-lavender-deep);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #f0f0f4;
+}
+
+.price {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(20px - var(--mm-text-trim));
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* no daily price set for the car yet */
+.priceAsk {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.price span {
+  margin-left: 2px;
+  color: var(--mm-muted);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+/* under the price: "Unlimited km" in purple, or the car's limit ("Limited to 300 km") in grey */
+.km {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0 0;
+  color: var(--mm-lavender-deep);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.km svg {
+  flex: none;
+}
+
+.kmLimited {
+  color: var(--mm-ink-2);
+}
+
+.kmLimited svg {
+  color: var(--mm-muted);
+}
+
+.cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: transparent;
+    box-shadow: var(--mm-shadow-md);
+    translate: 0 -4px;
+  }
+
+  .card:hover .image {
+    scale: 1.05;
+  }
+
+  .card:hover .cta {
+    background: var(--mm-midnight-hover);
+  }
+}
+
+/* ── Loading cards ── */
+.skeleton {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 18px;
+  overflow: hidden;
+  border: 1px solid #ececf1;
+  border-radius: 22px;
+}
+
+.skeletonStage,
+.skeletonLine {
+  display: block;
+  background: linear-gradient(90deg, #f1f1f5 0%, #f8f8fb 50%, #f1f1f5 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeletonStage {
+  aspect-ratio: 16 / 10;
+}
+
+.skeletonLine {
+  width: 70%;
+  height: 16px;
+  margin: 0 18px;
+  border-radius: 8px;
+}
+
+.skeletonShort {
+  width: 40%;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ── Nothing found ── */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: clamp(32px, 5vw, 56px) 20px;
+  border: 1px dashed #d9d5ea;
+  border-radius: var(--mm-radius-lg);
+  background: var(--mm-mist);
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  border-radius: 18px;
+  background: var(--mm-bg);
+  color: var(--mm-lavender-deep);
+  box-shadow: var(--mm-shadow-sm);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: calc(20px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.emptyText {
+  max-width: 420px;
+  margin: 0 0 8px;
+  color: var(--mm-ink-2);
+  font-size: calc(15px - var(--mm-text-trim));
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btnDark,
+.btnLight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: var(--mm-radius-pill);
+  font-family: var(--mm-font);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.btnDark {
+  border: 0;
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+}
+
+.btnDark:hover {
+  background: var(--mm-midnight-hover);
+}
+
+.btnLight {
+  border: 1.5px solid var(--mm-border);
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+}
+
+.btnLight:hover {
+  border-color: var(--mm-ink);
+}
+
+/* ── Filters drawer ── */
+.drawerRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 10000; /* above the header, tab bar and chat */
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.drawerOpen {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 16, 28, 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.drawerOpen .backdrop {
+  opacity: 1;
+}
+
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 420px);
+  background: var(--mm-bg);
+  box-shadow: -30px 0 60px -30px rgba(34, 34, 46, 0.45);
+  transform: translateX(100%);
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.drawerOpen .drawer {
+  transform: none;
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 24px 14px;
+  border-bottom: 1px solid var(--mm-border);
+}
+
+.drawerTitle {
+  margin: 0;
+  font-size: calc(20px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mm-mist);
+  color: var(--mm-ink-2);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.close:hover {
+  transform: rotate(90deg);
+}
+
+.drawerBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 24px 24px;
+}
+
+.group {
+  padding: 20px 0;
+  border-bottom: 1px solid #f0f0f4;
+}
+
+.group:last-child {
+  border-bottom: 0;
+}
+
+.groupTitle {
+  margin: 0 0 14px;
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.optionChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.optionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--mm-border);
+  border-radius: 12px;
+  background: var(--mm-bg);
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.optionChip:hover {
+  border-color: var(--mm-ink);
+  color: var(--mm-ink);
+}
+
+.optionChipOn,
+.optionChipOn:hover {
+  border-color: var(--mm-lavender-deep);
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+/* Price: a dual-handle slider */
+.priceValues {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.range {
+  position: relative;
+  height: 28px;
+}
+
+.rangeTrack {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--mm-border) calc(var(--min) * 1%),
+    var(--mm-lavender-deep) calc(var(--min) * 1%),
+    var(--mm-lavender-deep) calc(var(--max) * 1%),
+    var(--mm-border) calc(var(--max) * 1%)
+  );
+  transform: translateY(-50%);
+}
+
+.range input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range input::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--mm-lavender-deep);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--mm-shadow-sm);
+  cursor: grab;
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--mm-lavender-deep);
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.range input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid rgba(107, 87, 196, 0.35);
+  outline-offset: 2px;
+}
+
+.drawerFoot {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+  padding: 16px 24px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mm-border);
+}
+
+/* the grab bar on a phone's bottom sheet */
+.handle {
+  display: none;
+}
+
+/* Sort sheet: one tap picks an order and closes */
+.sortList {
+  display: grid;
+  padding: 6px 24px calc(18px + env(safe-area-inset-bottom));
+}
+
+.sortOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid #f0f0f4;
+  background: none;
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sortOption:last-child {
+  border-bottom: 0;
+}
+
+.sortOptionOn {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.sortTick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #d6d6de;
+  border-radius: 50%;
+  color: #fff;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.sortOptionOn .sortTick {
+  border-color: var(--mm-lavender-deep);
+  background: var(--mm-lavender-deep);
+}
+
+.summaryPart:focus-visible,
+.locManual:focus-visible,
+.locCurrent:focus-visible,
+.locPlace:focus-visible,
+.locIconBtn:focus-visible,
+.locClear:focus-visible,
+.sortPhone:focus-visible,
+.sortOption:focus-visible,
+.typeChip:focus-visible,
+.filtersBtn:focus-visible,
+.sort:focus-visible,
+.activeChip:focus-visible,
+.clearAll:focus-visible,
+.optionChip:focus-visible,
+.btnDark:focus-visible,
+.btnLight:focus-visible,
+.close:focus-visible,
+.arrow:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* ── Tablets: the trip card stacks, location over the ticket ── */
+@media (max-width: 1000px) {
+  .summary {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+
+  .summaryWhere,
+  .summaryWhen {
+    flex: none;
+  }
+
+  .summaryPart {
+    padding: 14px 20px;
+  }
+
+  /* the two rows follow the card's rounded corners (the card doesn't clip, so the places list can
+     hang below it) */
+  .summaryWhere {
+    border-radius: calc(var(--mm-radius-lg) - 1px) calc(var(--mm-radius-lg) - 1px) 0 0;
+  }
+
+  .summaryWhen {
+    border-radius: 0 0 calc(var(--mm-radius-lg) - 1px) calc(var(--mm-radius-lg) - 1px);
+  }
+
+  .summaryPart + .summaryPart {
+    border-top: 1px solid var(--mm-border);
+  }
+
+  .summaryPart + .summaryPart::before {
+    display: none;
+  }
+}
+
+/* ── Phones (app-style) ── */
+@media (max-width: 760px) {
+  .page {
+    padding-top: 12px;
+  }
+
+  .summary {
+    border-radius: var(--mm-radius-md);
+  }
+
+  .summaryPart {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .summaryIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .summaryLabel {
+    font-size: var(--mm-fs-label);
+  }
+
+  .summaryValue {
+    font-size: var(--mm-fs-title);
+  }
+
+  .summaryWhere {
+    border-radius: calc(var(--mm-radius-md) - 1px) calc(var(--mm-radius-md) - 1px) 0 0;
+  }
+
+  .summaryWhen {
+    border-radius: 0 0 calc(var(--mm-radius-md) - 1px) calc(var(--mm-radius-md) - 1px);
+  }
+
+  .changeBtn {
+    height: 30px;
+    padding: 0 10px;
+    font-size: var(--mm-fs-label);
+  }
+
+  /* the location picker is a full page on phones (the user's reference app design) */
+  .locOverlay {
+    place-items: stretch;
+    padding: 0;
+    background: var(--mm-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .locSheet,
+  .locSheetAsk,
+  .locSheetSearch {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: calc(14px + env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    box-shadow: none;
+    animation-name: locPage;
+  }
+
+  .locHead {
+    margin-bottom: 14px;
+  }
+
+  .locTitle {
+    font-size: calc(var(--mm-fs-title) + 3px);
+  }
+
+  .locIconBtn {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* ask: words at the top, the picture in the middle, the actions at the bottom */
+  .locAsk {
+    height: 100%;
+  }
+
+  .locAskClose {
+    top: 0;
+    right: 0;
+    background: var(--mm-mist);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .locAskBody {
+    padding: 50px 0 0;
+    text-align: left;
+  }
+
+  .locAskTitle {
+    font-size: var(--mm-fs-h2);
+  }
+
+  .locAskText {
+    max-width: none;
+    margin: 8px 0 0;
+  }
+
+  .locStage {
+    order: 0;
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    place-items: center;
+    border: 0;
+    background: none;
+  }
+
+  .art {
+    width: min(100%, 380px);
+    max-height: 100%;
+    margin: 0;
+  }
+
+  .locAskActions {
+    padding: 0;
+    gap: 8px;
+  }
+
+  .locManual {
+    order: -1;
+    height: 40px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .locAllow {
+    height: 48px;
+    font-size: var(--mm-fs-title);
+  }
+
+  .locAskText,
+  .locNote {
+    font-size: var(--mm-fs-body);
+  }
+
+  .locManual,
+  .locCurrent,
+  .locInput,
+  .locPlaceTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .locLabel,
+  .locPlaceMeta {
+    font-size: var(--mm-fs-label);
+  }
+
+  .locField {
+    height: 48px;
+  }
+
+  /* search: a top bar (back, title, close) instead of the picture */
+  .locSearch {
+    height: 100%;
+    max-height: none;
+  }
+
+  .locStageSearch {
+    display: none;
+  }
+
+  .locHeadSearch {
+    display: flex;
+  }
+
+  .locFloatBtn {
+    position: static;
+    background: var(--mm-mist);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .locSearchTitle {
+    flex: 1;
+    padding: 0;
+    font-size: calc(var(--mm-fs-title) + 3px);
+    text-align: left;
+  }
+
+  .locSearchBody {
+    flex: 1;
+    padding: 0;
+  }
+
+  .summaryWhen {
+    grid-template-columns: auto minmax(56px, 1fr) auto;
+    gap: 10px;
+  }
+
+  .duration {
+    gap: 4px;
+    padding: 5px 9px;
+    font-size: var(--mm-fs-label);
+    box-shadow: 0 0 0 4px var(--part-bg);
+  }
+
+  .duration svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* the sticky row is just the sort and Filters, side by side (car type is in the Filters sheet) */
+  .toolbar {
+    margin-top: 6px;
+    padding: 10px var(--mm-gutter);
+  }
+
+  .types,
+  .sortWrap {
+    display: none;
+  }
+
+  .toolbarEnd {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .filtersBtn,
+  .sortPhone {
+    display: inline-flex;
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    font-size: var(--mm-fs-item);
+  }
+
+  .sortPhone .sortLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* very narrow phones: the words matter more than the extras */
+@media (max-width: 350px) {
+  .sortPhone .sortChevron,
+  .duration svg,
+  .durLong,
+  .changeLong {
+    display: none;
+  }
+
+  .durShort,
+  .changeShort {
+    display: inline;
+  }
+}
+
+/* smaller phones: "Recommended" gets a little more of the row than "Filters" */
+@media (max-width: 380px) {
+  .sortPhone {
+    flex-grow: 1.3;
+  }
+}
+
+@media (max-width: 760px) {
+
+  .resultsHead {
+    margin: 12px 0;
+  }
+
+  .title {
+    font-size: var(--mm-fs-h2);
+  }
+
+  .lead {
+    gap: 6px;
+    font-size: var(--mm-fs-body);
+  }
+
+  .lead svg {
+    width: 14px;
+    height: 14px;
+    margin-top: 0.1em;
+  }
+
+  /* applied filters scroll in one line */
+  .active {
+    flex-wrap: nowrap;
+    margin: 0 calc(-1 * var(--mm-gutter)) 14px;
+    padding: 0 var(--mm-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .active::-webkit-scrollbar {
+    display: none;
+  }
+
+  .activeChip,
+  .clearAll {
+    flex: none;
+    font-size: var(--mm-fs-item);
+  }
+
+  .grid {
+    gap: 14px;
+  }
+
+  .card {
+    border-radius: var(--mm-radius-md);
+  }
+
+  .cardLink::after {
+    border-radius: var(--mm-radius-md);
+  }
+
+  .stage {
+    aspect-ratio: 16 / 9;
+  }
+
+  .skeletonStage {
+    aspect-ratio: 16 / 9;
+  }
+
+  .type,
+  .rating {
+    top: 10px;
+  }
+
+  .type {
+    left: 10px;
+  }
+
+  .rating {
+    right: 10px;
+  }
+
+  .body {
+    padding: 14px 16px 16px;
+  }
+
+  .name {
+    font-size: var(--mm-fs-title);
+  }
+
+  .year,
+  .specs li,
+  .where,
+  .km {
+    font-size: var(--mm-fs-item);
+  }
+
+  .specs {
+    margin-top: 8px;
+  }
+
+  .where {
+    margin: 8px 0 12px;
+  }
+
+  .foot {
+    padding-top: 12px;
+  }
+
+  .price {
+    font-size: 18px;
+  }
+
+  .priceAsk {
+    font-size: var(--mm-fs-title);
+  }
+
+  .price span,
+  .type,
+  .rating {
+    font-size: var(--mm-fs-label);
+  }
+
+  .cta {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: var(--mm-fs-item);
+  }
+
+  .emptyTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .emptyText {
+    font-size: var(--mm-fs-body);
+  }
+
+  /* sheets come up from the bottom */
+  .drawer {
+    top: auto;
+    left: 0;
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: 24px 24px 0 0;
+    transform: translateY(100%);
+  }
+
+  .drawerHead {
+    position: relative;
+    padding: 26px 18px 12px;
+    touch-action: none; /* pulling the top bar drags the sheet, not the page */
+  }
+
+  .handle {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    display: block;
+    width: 40px;
+    height: 5px;
+    border-radius: 5px;
+    background: #dcdce3;
+    transform: translateX(-50%);
+  }
+
+  .drawerTitle {
+    font-size: calc(var(--mm-fs-title) + 4px);
+  }
+
+  .drawerBody {
+    padding: 4px 18px 18px;
+  }
+
+  .groupTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .optionChip {
+    height: 38px;
+    font-size: var(--mm-fs-item);
+  }
+
+  .drawerFoot {
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .btnDark,
+  .btnLight {
+    font-size: var(--mm-fs-title);
+  }
+
+  .sortList {
+    padding: 2px 18px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .sortOption {
+    min-height: 54px;
+    font-size: var(--mm-fs-title);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .image,
+  .skeletonStage,
+  .skeletonLine,
+  .menu,
+  .locOverlay,
+  .locSheet {
+    animation: none;
+  }
+
+  .spin {
+    animation-duration: 2.4s;
+  }
+
+  .card,
+  .image,
+  .drawer,
+  .backdrop,
+  .close,
+  .sort .sortChevron,
+  .changeBtn,
+  .locManual,
+  .locPlace {
+    transition: none;
+  }
+
+  .card:hover {
+    translate: none;
+  }
+
+  .card:hover .image {
+    scale: none;
+  }
+}

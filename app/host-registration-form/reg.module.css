@@ -1,0 +1,1219 @@
+/* Host registration flow (RegShell.js, the three steps and the success screen), in the landing
+   page's design. The site header stays on top; under it one big card, split in two: the step's
+   illustration edge to edge on the left, the form on a white right half. Desktop sizes follow the
+   landing scale (… - var(--mm-text-trim)); phones use the shared phone type scale. */
+
+.page {
+  /* laptops show this page at 80% / 90% (ui.homeType); --z undoes that for screen-height sizes */
+  --z: 1;
+  --gap: clamp(16px, 1.8vw, 28px);
+  /* the card's height when it just fits the screen under the header */
+  --fit: calc(100dvh / var(--z) - var(--mm-header-h) - 2 * var(--gap));
+  min-height: calc(100dvh / var(--z) - var(--mm-header-h));
+  background:
+    radial-gradient(1100px 620px at 0% 0%, #f1ecfd 0%, transparent 62%),
+    radial-gradient(900px 560px at 100% 100%, #eaf4fd 0%, transparent 60%),
+    #fafafc;
+  font-family: var(--mm-font);
+  color: var(--mm-ink);
+}
+
+@media (min-width: 1000px) and (max-width: 1439px) and (hover: hover) and (pointer: fine) {
+  .page {
+    --z: 0.8;
+  }
+}
+
+@media (min-width: 1440px) and (max-width: 1599px) and (hover: hover) and (pointer: fine) {
+  .page {
+    --z: 0.9;
+  }
+}
+
+.frame {
+  max-width: var(--mm-container);
+  margin: 0 auto;
+  padding: var(--gap) var(--mm-gutter);
+}
+
+/* the card */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: var(--fit);
+  overflow: clip;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow:
+    0 40px 90px -56px rgba(34, 34, 46, 0.4),
+    0 0 0 1px rgba(34, 34, 46, 0.05);
+}
+
+/* left half: the pictures' own grey (#f6f7f7, sampled from their edges) runs the card's full
+   height; the picture is pinned in view while a long form scrolls */
+.visual {
+  position: relative;
+  background: #f6f7f7;
+}
+
+.visualPin {
+  position: sticky;
+  top: calc(var(--mm-header-h) + var(--gap));
+  height: var(--fit);
+  overflow: hidden;
+  container-type: size;
+}
+
+/* The whole scene at its natural shape (not zoomed to fill the half): as big as fits, standing on
+   the bottom edge, its edges feathered into the grey. The frame shows the picture minus its baked-in
+   label (top 12%, rebuilt by the badge) and minus 3.2% on each side (dark specks in its left
+   corners): 0.936 × 1464 by 0.88 × 1784, an aspect ratio of 0.877. */
+.artFrame {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(100cqw, 100cqh * 0.877);
+  aspect-ratio: 0.877;
+  overflow: hidden;
+  translate: -50% 0;
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 9%),
+    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 9%),
+    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+
+.visual .artImg {
+  inset: auto -3.2% 0 !important;
+  width: 106.4% !important;
+  height: 113.6% !important;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+/* the success screen: the whole card is white (user, 2026-11-25), so the envelope picture (white
+   background) has no edge; no badge, and the welcome note centred under the picture */
+.visualFlat {
+  background: #fff;
+}
+
+.visualFlat .artFrame {
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+  translate: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.visualFlat .artImg {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 16% 9% 24%;
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+.badge {
+  position: absolute;
+  top: clamp(20px, 2.4vw, 32px);
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 8px;
+  border-radius: var(--mm-radius-pill);
+  background: #fff;
+  box-shadow: 0 10px 24px -12px rgba(34, 34, 46, 0.28), 0 0 0 1px rgba(34, 34, 46, 0.04);
+  color: var(--mm-ink-2);
+  font-size: calc(15.5px - var(--mm-text-trim));
+  font-weight: 500;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.badgeCheck {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  box-shadow: 0 4px 10px -3px rgba(22, 163, 74, 0.6);
+}
+
+/* a short reassurance note at the bottom of the picture */
+.note {
+  position: absolute;
+  right: clamp(20px, 2.4vw, 32px);
+  bottom: clamp(20px, 2.4vw, 32px);
+  left: clamp(20px, 2.4vw, 32px);
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  max-width: 460px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px -16px rgba(34, 34, 46, 0.35), 0 0 0 1px rgba(34, 34, 46, 0.04);
+}
+
+.note strong {
+  font-size: calc(15.5px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.note span {
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+  line-height: 1.45;
+}
+
+/* success, computers: the envelope and the welcome note as one group, centred in the white half,
+   the note centred under the picture */
+@media (min-width: 901px) {
+  .visualFlat .visualPin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 2.2vw, 30px);
+    padding: clamp(24px, 3vw, 48px);
+  }
+
+  /* the frame has the picture's own shape (1460 × 936), so it fills it exactly, and its edges are
+     feathered into the white so no off-white rectangle can show */
+  .visualFlat .artFrame {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: min(100%, 540px, 58cqh * 1.56);
+    aspect-ratio: 1460 / 936;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+      linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+      linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+    mask-composite: intersect;
+  }
+
+  .visualFlat .artImg {
+    padding: 0;
+  }
+
+  .visualFlat .note {
+    position: static;
+    justify-items: center;
+    width: min(100%, 440px);
+    text-align: center;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px var(--mm-border),
+      0 18px 36px -24px rgba(34, 34, 46, 0.35);
+  }
+}
+
+/* right half: plain white, the form centred */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(32px, 4vw, 64px) clamp(24px, 4.5vw, 80px);
+}
+
+.card {
+  width: min(100%, 460px);
+}
+
+/* ── Stepper: Profile — Verify — Confirm ── */
+.stepper {
+  display: flex;
+  align-items: center;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--mm-muted);
+  font-size: calc(13.5px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+.stepper li:last-child {
+  flex: none;
+}
+
+/* the line to the next step */
+.stepper li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  margin: 0 6px;
+  border-radius: 2px;
+  background: #e6e6ec;
+}
+
+.stepper li.done::after {
+  background: var(--mm-lavender-deep);
+}
+
+.stepDot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #dcdce4;
+  color: var(--mm-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.done .stepDot {
+  background: var(--mm-lavender-deep);
+  box-shadow: none;
+  color: #fff;
+}
+
+.now .stepDot {
+  background: var(--mm-midnight);
+  box-shadow: 0 0 0 4px rgba(34, 34, 46, 0.1);
+  color: #fff;
+}
+
+.stepper .now {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.stepper .done {
+  color: var(--mm-ink-2);
+}
+
+.stepName {
+  white-space: nowrap;
+}
+
+/* ── Title and one line of context ── */
+.title {
+  margin: 0;
+  font-size: calc(clamp(1.7rem, 2.6vw, 2.15rem) - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 10px 0 28px;
+  color: var(--mm-ink-2);
+  font-size: calc(15.5px - var(--mm-text-trim));
+  line-height: 1.55;
+}
+
+/* ── Fields: soft filled inputs that turn white with a lavender ring while typing ── */
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field > label {
+  color: var(--mm-ink);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  outline: 0;
+  background: #f5f5f8;
+  color: var(--mm-ink);
+  font-family: inherit;
+  font-size: 16px; /* phones use 14px; RegShell stops iPhones zooming into the field */
+  line-height: 1.4;
+  resize: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #a3a3ad;
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: #e2e2ea;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--mm-lavender-deep);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(107, 87, 196, 0.12);
+}
+
+.fieldBad input,
+.fieldBad textarea {
+  border-color: #eab2bc;
+  background: #fff7f8;
+}
+
+.fieldHint,
+.fieldError {
+  margin: 0;
+  font-size: calc(13px - var(--mm-text-trim));
+  line-height: 1.4;
+}
+
+.fieldHint {
+  color: var(--mm-muted);
+}
+
+.fieldError {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #c0304f;
+  font-weight: 500;
+}
+
+.fieldError svg {
+  flex: none;
+}
+
+.readonly {
+  position: relative;
+  display: block;
+}
+
+.readonly svg {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  color: var(--mm-muted);
+  translate: 0 -50%;
+}
+
+.field .readonly input {
+  padding-left: 42px;
+  border-color: transparent;
+  background: #ededf2;
+  color: var(--mm-ink-2);
+}
+
+/* ── Buttons (no arrows) ── */
+.primary,
+.secondary,
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, opacity 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.primary {
+  width: 100%;
+  margin-top: 6px;
+  border: 0;
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+  box-shadow: 0 12px 24px -14px rgba(34, 34, 46, 0.7);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--mm-midnight-hover);
+  transform: translateY(-1px);
+}
+
+.primary:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+  cursor: default;
+}
+
+.secondary,
+.back {
+  border: 1.5px solid var(--mm-border);
+  background: #fff;
+  color: var(--mm-ink);
+}
+
+.secondary:hover,
+.back:hover {
+  border-color: var(--mm-ink);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.actions .primary {
+  flex: 1;
+  width: auto;
+  margin-top: 0;
+}
+
+.fine {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 0;
+  color: var(--mm-muted);
+  font-size: calc(13px - var(--mm-text-trim));
+}
+
+.fine svg {
+  flex: none;
+}
+
+/* ── Step 2: DigiLocker ── */
+.digi {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 20px;
+  background: #f7f6fc;
+  box-shadow: inset 0 0 0 1px #ebe8f8;
+}
+
+.digiDone {
+  background: #f3fbf6;
+  box-shadow: inset 0 0 0 1px #bfe6cd;
+}
+
+.digiTop {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.digiLogo {
+  flex: none;
+  width: 56px;
+  height: auto;
+}
+
+.digiSteps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: digi;
+}
+
+.digiSteps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mm-ink-2);
+  font-size: calc(14.5px - var(--mm-text-trim));
+  counter-increment: digi;
+}
+
+.digiSteps li::before {
+  content: counter(digi);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #dcd5f5;
+  color: var(--mm-lavender-deep);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.digiBtn {
+  height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--mm-lavender-deep);
+  color: #fff;
+  font-family: inherit;
+  font-size: calc(15.5px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.digiBtn:hover:not(:disabled) {
+  background: #5a47b0;
+}
+
+.digiBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.digiWait {
+  margin: -4px 0 0;
+  color: var(--mm-lavender-deep);
+  font-size: calc(13.5px - var(--mm-text-trim));
+  font-weight: 500;
+  text-align: center;
+}
+
+.good {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #1c7a43;
+  font-size: calc(14.5px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.bad {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff4f6;
+  color: #c0304f;
+}
+
+.bad svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.bad > div {
+  display: grid;
+  gap: 4px;
+  font-size: calc(14px - var(--mm-text-trim));
+}
+
+.bad span {
+  color: #7d2236;
+}
+
+.badActions {
+  display: flex;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.badActions button,
+.badActions a {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #c0304f;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ── Step 3: sections, identity, the delivery switch, terms ── */
+.block {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid #efeff4;
+}
+
+.block:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.notice {
+  display: flex;
+  gap: 8px;
+  margin: -6px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff7e8;
+  color: #8a5a00;
+  font-size: calc(13.5px - var(--mm-text-trim));
+  line-height: 1.45;
+}
+
+.notice svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.idList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.idList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #f5f5f8;
+  font-size: calc(14.5px - var(--mm-text-trim));
+}
+
+.idName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.idName svg {
+  color: var(--mm-lavender-deep);
+}
+
+.idOk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1c7a43;
+  font-weight: 600;
+}
+
+.idNo {
+  color: var(--mm-muted);
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #f5f5f8;
+  box-shadow: inset 0 0 0 1.5px transparent;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.option:has(.switchInput:checked) {
+  background: #f7f5ff;
+  box-shadow: inset 0 0 0 1.5px var(--mm-lavender-deep);
+}
+
+.optionIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--mm-lavender-deep);
+}
+
+.optionText {
+  display: grid;
+  gap: 3px;
+}
+
+.optionText strong {
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.optionText span {
+  color: var(--mm-ink-2);
+  font-size: calc(13.5px - var(--mm-text-trim));
+  line-height: 1.45;
+}
+
+.switchInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 99px;
+  background: #d4d4dd;
+  transition: background 0.2s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: translate 0.2s;
+}
+
+.switchInput:checked + .switch {
+  background: var(--mm-lavender-deep);
+}
+
+.switchInput:checked + .switch::after {
+  translate: 18px 0;
+}
+
+.switchInput:focus-visible + .switch {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+.terms {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--mm-ink-2);
+  font-size: calc(14.5px - var(--mm-text-trim));
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.terms input {
+  position: absolute;
+  opacity: 0;
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #c9c9d3;
+  border-radius: 7px;
+  background: #fff;
+  color: transparent;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.terms input:checked + .tick {
+  border-color: var(--mm-midnight);
+  background: var(--mm-midnight);
+  color: #fff;
+}
+
+.terms input:focus-visible + .tick {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+.terms a {
+  color: var(--mm-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.formError {
+  margin: 0;
+  color: #c0304f;
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+.loading {
+  display: grid;
+  gap: 12px;
+}
+
+.loading span {
+  height: 72px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #f1f1f5 0%, #f8f8fb 50%, #f1f1f5 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ── Done (the success screen, in the same card) ── */
+.next {
+  margin-top: 4px;
+}
+
+.nextList {
+  display: grid;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nextList li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 18px;
+}
+
+/* the line joining one step's icon to the next */
+.nextList li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 44px;
+  bottom: 2px;
+  left: 21px;
+  border-left: 2px dashed var(--mm-lavender);
+}
+
+.nextList li:last-child {
+  padding-bottom: 0;
+}
+
+.nextIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.nextList li:first-child .nextIcon {
+  background: var(--mm-midnight);
+  color: #fff;
+}
+
+.nextCopy {
+  display: grid;
+  gap: 2px;
+  padding-top: 3px;
+}
+
+.nextCopy strong {
+  font-size: calc(15.5px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.nextCopy span {
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+  line-height: 1.45;
+}
+
+.doneActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.doneActions .primary {
+  margin-top: 0;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.back:focus-visible,
+.digiBtn:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* ── Tablets and phones: one column, the illustration as a short banner ── */
+@media (max-width: 900px) {
+  .page {
+    min-height: calc(100dvh - var(--mm-header-h));
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    border-radius: 28px;
+  }
+
+  .visual,
+  .visualPin {
+    position: relative;
+    top: auto;
+    height: 230px;
+  }
+
+  /* the picture at a size that shows 60% of its height in the banner (width = banner height ÷ 0.6 ×
+     its 0.82 aspect ratio), centred on the grey with its sides feathered; the house and car stay
+     whole and the baked-in label stays out of view */
+  .artFrame {
+    inset: 0 auto 0 50%;
+    width: 315px;
+    aspect-ratio: auto;
+    translate: -50% 0;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .visual .artImg {
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-position: 50% 54%;
+  }
+
+  .visualFlat .artImg {
+    padding: 16px 14%;
+    object-position: 50% 50%;
+  }
+
+  .badge {
+    top: auto;
+    bottom: 14px;
+  }
+
+  .note {
+    display: none;
+  }
+
+  .panel {
+    display: block;
+    padding: 26px clamp(20px, 5vw, 44px) 32px;
+  }
+
+  .card {
+    width: min(100%, 560px);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .frame {
+    padding-top: 12px;
+    padding-bottom: 20px;
+  }
+
+  .split {
+    border-radius: 24px;
+  }
+
+  .visual,
+  .visualPin {
+    height: 160px;
+  }
+
+  .artFrame {
+    width: 219px;
+  }
+
+  .panel {
+    padding: 18px 16px 20px;
+  }
+
+  .badge {
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    font-size: var(--mm-fs-item);
+  }
+
+  .badgeCheck {
+    width: 22px;
+    height: 22px;
+  }
+
+  .stepper {
+    margin-bottom: 16px;
+  }
+
+  .stepper li {
+    gap: 6px;
+    font-size: var(--mm-fs-label);
+  }
+
+  .stepDot {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  .now .stepDot {
+    box-shadow: 0 0 0 3px rgba(34, 34, 46, 0.1);
+  }
+
+  .title {
+    font-size: calc(var(--mm-fs-h2) - 2px);
+  }
+
+  .lead {
+    margin: 6px 0 16px;
+  }
+
+  /* slimmer fields, closer together */
+  .form {
+    gap: 12px;
+  }
+
+  .field {
+    gap: 5px;
+  }
+
+  .field input,
+  .field textarea {
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: var(--mm-fs-title);
+    line-height: 1.35;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    box-shadow: 0 0 0 3px rgba(107, 87, 196, 0.12);
+  }
+
+  .primary {
+    margin-top: 4px;
+  }
+
+  .actions {
+    margin-top: 4px;
+  }
+
+  .block {
+    gap: 10px;
+    padding-top: 14px;
+  }
+
+  .digi {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .option {
+    gap: 10px;
+    padding: 12px 13px;
+  }
+
+  .idList {
+    gap: 6px;
+  }
+
+  .lead,
+  .digiSteps li,
+  .optionText span,
+  .idList li,
+  .terms,
+  .formError,
+  .bad > div,
+  .good {
+    font-size: var(--mm-fs-body);
+  }
+
+  .blockTitle,
+  .optionText strong {
+    font-size: var(--mm-fs-title);
+  }
+
+  .field > label {
+    font-size: var(--mm-fs-item);
+  }
+
+  .fieldHint,
+  .fieldError,
+  .fine,
+  .notice,
+  .digiWait {
+    font-size: var(--mm-fs-label);
+  }
+
+  .primary,
+  .secondary,
+  .back,
+  .digiBtn {
+    height: 46px;
+    border-radius: 13px;
+    font-size: var(--mm-fs-title);
+  }
+
+  .back {
+    padding: 0 16px;
+  }
+
+  .nextIcon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .nextList li:not(:last-child)::before {
+    top: 38px;
+    left: 18px;
+  }
+
+  .nextCopy strong {
+    font-size: var(--mm-fs-title);
+  }
+
+  .nextCopy span {
+    font-size: var(--mm-fs-body);
+  }
+
+  .doneActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading span {
+    animation: none;
+  }
+}

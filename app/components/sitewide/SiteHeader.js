@@ -1,16 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BadgePercent, ChevronRight, House, Info, KeyRound, LogIn, LogOut, Menu, MessageCircle, X } from "lucide-react";
+import { BadgePercent, ChevronRight, Info, KeyRound, LogIn, LogOut, Menu, MessageCircle, X } from "lucide-react";
 import { getSession, useSession } from "./useSession";
+import BotIcon from "./BotIcon";
+import LogoMotion from "./LogoMotion";
 import styles from "./SiteHeader.module.css";
 
-// Desktop: centred between the logo and the login button
+// Desktop: on the right, just before "Chat with us"
 const PRIMARY_LINKS = [
   { href: "/about", label: "About us" },
-  { href: "/faq", label: "Help" },
   { href: "/host-registration", label: "Become a host" },
   { href: "/#offers", label: "Offers" },
 ];
@@ -67,23 +67,38 @@ export default function SiteHeader() {
     if (["/dashboard", "/profile", "/checkout"].some((p) => pathname.startsWith(p))) router.push("/");
   };
 
-  // Opens the site chat (ChatSupport listens for this event)
-  const openChat = () => {
+  // Opens the site chat (ChatSupport listens for this event). From the desktop header the window
+  // drops down under the button; from the phone menu it opens in its usual place.
+  const openChat = (from) => {
     setMenuOpen(false);
-    window.dispatchEvent(new Event("open-chat"));
+    window.dispatchEvent(new CustomEvent("open-chat", { detail: { from } }));
   };
 
   const isActive = (href) => !href.includes("#") && pathname.startsWith(href);
   const onDashboard = pathname.startsWith("/dashboard");
 
+  // Lets the floating chat bubble step aside on the desktop dashboard (its top bar has the chat button)
+  useEffect(() => {
+    document.body.classList.toggle("on-dashboard", onDashboard);
+    return () => document.body.classList.remove("on-dashboard");
+  }, [onDashboard]);
+
+  // Phones and tablets: chat lives in this bar, so the floating bubble steps aside wherever the
+  // bar is shown (pages without this header keep the bubble)
+  useEffect(() => {
+    document.body.classList.add("header-chat");
+    return () => document.body.classList.remove("header-chat");
+  }, []);
+
   return (
     <header id="global-header" data-mm className={`${styles.header} ${scrolled || menuOpen ? styles.scrolled : ""}`}>
       <div className={styles.inner}>
         <Link href="/" className={styles.logo} aria-label="MM Miles home">
-          <Image src="/brand/logo-midnight.webp" alt="MM Miles" width={108} height={28} priority />
+          <LogoMotion />
         </Link>
 
-        {/* In the dashboard the header is just the logo and a Home button (no site links or menu) */}
+        {/* Dashboard: desktop hides this header (the dashboard has its own sidebar with the logo and a
+            top bar with chat and Home); phones and tablets show just the logo (the tab bar has Home) */}
         {!onDashboard && (
           <nav className={styles.nav} aria-label="Main">
             {PRIMARY_LINKS.map((l) => (
@@ -94,14 +109,18 @@ export default function SiteHeader() {
           </nav>
         )}
 
-        <div className={`${styles.actions} ${onDashboard ? styles.actionsEnd : ""}`}>
-          {onDashboard ? (
-            <Link href="/" className={`${styles.accountBtn} ${styles.homeBtn}`}>
-              <House size={17} strokeWidth={2} aria-hidden="true" />
-              Home
-            </Link>
-          ) : (
+        <div className={styles.actions}>
+          {/* Phones and tablets: chat in the bar, left of the menu button (alone on the right on the
+              dashboard, which has no menu button) */}
+          <button type="button" className={`${styles.iconBtn} ${styles.chatIconBtn}`} onClick={() => openChat("bar")} aria-label="Chat with us">
+            <BotIcon size={28} />
+          </button>
+          {onDashboard ? null : (
             <>
+              <button type="button" className={styles.chatBtn} onClick={() => openChat("header")}>
+                <BotIcon size={22} />
+                Chat with us
+              </button>
               <button type="button" className={styles.accountBtn} onClick={goToAccount}>
                 {isLoggedIn ? "My account" : "Log in"}
               </button>
@@ -148,7 +167,7 @@ export default function SiteHeader() {
             className={styles.sheetLink}
             style={{ "--i": MENU_LINKS.length + 1 }}
             tabIndex={menuOpen ? 0 : -1}
-            onClick={openChat}
+            onClick={() => openChat("menu")}
           >
             <span className={styles.sheetIcon}>
               <MessageCircle size={16} strokeWidth={2} aria-hidden="true" />

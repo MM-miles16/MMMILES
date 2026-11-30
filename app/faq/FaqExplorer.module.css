@@ -1,0 +1,279 @@
+/* FAQ explorer: topic chips, then the landing page's accordion look (white rows that tint lavender
+   when open, a plus that turns into a cross) in two columns. */
+
+.wrap {
+  font-family: var(--mm-font);
+}
+
+/* ── Topic chips ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: clamp(20px, 2.5vw, 28px);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-bg);
+  color: var(--mm-ink-2);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.chip:hover {
+  border-color: var(--mm-ink);
+  color: var(--mm-ink);
+}
+
+.chipCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-mist);
+  color: var(--mm-ink-2);
+  font-size: calc(12px - var(--mm-text-trim));
+}
+
+.chipOn,
+.chipOn:hover {
+  border-color: var(--mm-midnight);
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+}
+
+.chipOn .chipCount {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--mm-on-dark);
+}
+
+/* ── Accordion ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 12px;
+}
+
+.item {
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-md);
+  background: var(--mm-bg);
+  box-shadow: var(--mm-shadow-sm);
+  animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+
+.item:hover {
+  border-color: #e0dcf2;
+}
+
+.item[open] {
+  border-color: transparent;
+  background: var(--mm-lavender-soft);
+}
+
+/* the answer opens smoothly where the browser supports it */
+.item::details-content {
+  height: 0;
+  overflow: hidden;
+  transition:
+    height 0.3s ease,
+    content-visibility 0.3s allow-discrete;
+}
+
+.item[open]::details-content {
+  height: auto;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .item {
+    interpolate-size: allow-keywords;
+  }
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 18px 18px 22px;
+  color: var(--mm-ink);
+  font-size: calc(16.5px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.question:focus-visible {
+  border-radius: var(--mm-radius-md);
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--mm-mist);
+  color: var(--mm-ink);
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.25s,
+    color 0.25s;
+}
+
+.item[open] .icon {
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+  transform: rotate(45deg);
+}
+
+.answer {
+  padding: 0 22px 20px;
+  color: var(--mm-ink-2);
+  font-size: calc(15.5px - var(--mm-text-trim));
+  line-height: 1.65;
+}
+
+.answer p,
+.answer ul {
+  margin: 0;
+}
+
+.answer ul {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.answer li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.answer li::before {
+  content: "";
+  position: absolute;
+  top: 0.8em;
+  left: 2px;
+  width: 9px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--mm-lavender-deep);
+}
+
+.answerLink {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--mm-lavender-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(107, 87, 196, 0.35);
+  text-underline-offset: 3px;
+}
+
+.answerLink:hover {
+  text-decoration-color: currentColor;
+}
+
+.chip:focus-visible,
+.answerLink:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 3px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ── Phones: one column, chips swipe sideways, the shared phone type scale ── */
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: calc(100% + 2 * var(--mm-gutter));
+    margin: 0 calc(-1 * var(--mm-gutter)) 18px;
+    padding: 0 var(--mm-gutter) 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex: none;
+    height: 36px;
+    font-size: var(--mm-fs-item);
+  }
+
+  .question {
+    padding: 15px 14px 15px 16px;
+    font-size: var(--mm-fs-title);
+  }
+
+  .icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .answer {
+    padding: 0 16px 16px;
+    font-size: var(--mm-fs-body);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    animation: none;
+  }
+
+  .item::details-content,
+  .icon {
+    transition: none;
+  }
+}

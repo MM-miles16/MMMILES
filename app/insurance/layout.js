@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Car Rental Insurance Coverage | MM Miles Chennai",
+  title: "Car Rental Insurance Coverage",
   description:
     "All MM Miles self drive cars are fully insured. Learn about our insurance coverage, what is included, deductibles and how you are protected on every trip in Chennai.",
   keywords: [
@@ -12,7 +12,7 @@ export const metadata = {
     canonical: "https://www.mmmiles.com/insurance",
   },
   openGraph: {
-    title: "Car Rental Insurance Coverage | MM Miles Chennai",
+    title: "Car Rental Insurance Coverage",
     description:
       "All MM Miles self drive cars are fully insured. Learn what is covered on every rental.",
     url: "https://www.mmmiles.com/insurance",

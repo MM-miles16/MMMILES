@@ -6,12 +6,13 @@
   color: var(--mm-ink);
 }
 
-/* Every centred section head uses the same description width */
-.headLead {
-  max-width: 600px;
+/* Section descriptions: centred under the title like the landing page's (same width as the head,
+   so short ones stay on one line; long ones wrap into balanced lines). Doubled class so the shared
+   ui.lead margin can't knock it off centre, whatever order the stylesheets load in. */
+.headLead.headLead {
   margin-left: auto;
   margin-right: auto;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 /* Tone helpers shared by stats, values */
@@ -28,29 +29,258 @@
 }
 
 .midnight {
-  background: var(--mm-midnight) url("/landing/topo-dark.svg") right -120px top -90px / 520px auto no-repeat;
+  background: var(--mm-midnight);
   color: var(--mm-on-dark);
 }
 
 /* ───────── Hero ───────── */
+/* Centred title, lead, buttons and a "2,000+ journeys" line; behind it, curved lines fan out from the
+   title to both edges, with glossy badges (animated line icons) floating on them. Kept compact.
+   Phones: the badges become a row above the title. */
 .hero {
-  padding: clamp(24px, 4vw, 56px) 0 clamp(20px, 3vw, 32px);
+  position: relative;
+  padding: clamp(4px, 1vw, 12px) 0 clamp(12px, 2vw, 24px);
+  overflow: hidden;
   background:
-    radial-gradient(60% 70% at 0% 0%, var(--mm-lavender-soft) 0%, transparent 70%),
-    radial-gradient(50% 60% at 100% 10%, var(--mm-sky-soft) 0%, transparent 70%),
+    radial-gradient(42% 52% at 50% 46%, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(60% 70% at 15% 30%, var(--mm-lavender-soft) 0%, transparent 70%),
+    radial-gradient(55% 65% at 88% 40%, var(--mm-sky-soft) 0%, transparent 70%),
     var(--mm-bg);
 }
 
-.heroGrid {
+.heroStage {
+  --k: 0.78; /* badge scale */
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: clamp(28px, 5vw, 72px);
+  place-items: center;
+  min-height: clamp(440px, 32vw, 540px);
+}
+
+.heroLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* the lines fade out before they reach the text in the middle */
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 15%, transparent 33%, transparent 67%, #000 85%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 15%, transparent 33%, transparent 67%, #000 85%, #000 100%);
+}
+
+.heroLines :global(.heroPulse) {
+  stroke-dasharray: 0.05 1;
+  stroke-dashoffset: 0.05;
+  opacity: 0.55;
+  animation: heroPulse 5.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+
+@keyframes heroPulse {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* Glossy badge with a 3D icon */
+.orb {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(var(--s) * 1px * var(--k));
+  height: calc(var(--s) * 1px * var(--k));
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbFloat 6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* ── Animated line icons inside the badges ── */
+.orbIcon {
+  width: 46%;
+  height: 46%;
+  overflow: visible;
+}
+
+.orbDark .orbIcon {
+  color: #fff;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.orbLight .orbIcon {
+  color: var(--mm-midnight);
+}
+
+.orbLavender .orbIcon {
+  color: var(--mm-midnight);
+}
+
+/* Car: drives gently back and forth */
+.animCar {
+  animation: iconCar 2.6s ease-in-out infinite;
+}
+
+@keyframes iconCar {
+  0%,
+  100% {
+    transform: translateX(-3px);
+  }
+
+  50% {
+    transform: translate(3px, -1px);
+  }
+}
+
+/* Key: turns as if starting the car */
+.animKey {
+  animation: iconKey 3.4s ease-in-out infinite;
+}
+
+@keyframes iconKey {
+  0%,
+  35%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  50%,
+  70% {
+    transform: rotate(-40deg);
+  }
+}
+
+/* Rupee: flips like a coin */
+.animCoin {
+  animation: iconCoin 3.8s ease-in-out infinite;
+}
+
+@keyframes iconCoin {
+  0%,
+  50% {
+    transform: perspective(120px) rotateY(0deg);
+  }
+
+  80%,
+  100% {
+    transform: perspective(120px) rotateY(360deg);
+  }
+}
+
+/* Pin: drops and lands with a little squash */
+.animPin {
+  transform-origin: 50% 100%;
+  animation: iconPin 2.4s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+
+@keyframes iconPin {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  30% {
+    transform: translateY(-6px) scale(1);
+  }
+
+  45% {
+    transform: translateY(0) scale(1.08, 0.88);
+  }
+}
+
+/* Headset: a friendly tilt */
+.animHeadset {
+  animation: iconHeadset 3s ease-in-out infinite;
+}
+
+@keyframes iconHeadset {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+/* Shield: the tick draws itself */
+.animShield path:last-child {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  animation: iconTick 3.2s ease-in-out infinite;
+}
+
+@keyframes iconTick {
+  0%,
+  15% {
+    stroke-dashoffset: 12;
+  }
+
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 12;
+  }
+}
+
+.orbDark {
+  border: 3px solid #3a3a4f;
+  background: radial-gradient(circle at 32% 26%, #55556e 0%, #2a2a38 48%, #16161d 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.25),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.45),
+    0 18px 30px -12px rgba(22, 22, 29, 0.55);
+}
+
+.orbLight {
+  border: 3px solid #fff;
+  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #f1f1f6 50%, #d8d8e4 100%);
+  box-shadow:
+    inset 0 -8px 14px rgba(34, 34, 46, 0.12),
+    0 18px 30px -12px rgba(34, 34, 46, 0.35);
+}
+
+.orbLavender {
+  border: 3px solid #e6defb;
+  background: radial-gradient(circle at 32% 26%, #f4f0ff 0%, #c5b5ee 55%, #9c86df 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.6),
+    inset 0 -8px 14px rgba(70, 50, 150, 0.25),
+    0 18px 30px -12px rgba(107, 87, 196, 0.5);
+}
+
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translate(-50%, -50%);
+  }
+
+  50% {
+    transform: translate(-50%, calc(-50% - 8px));
+  }
+}
+
+/* Centre copy */
+.heroCopy {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+  padding: clamp(28px, 4vw, 48px) 0;
+  text-align: center;
+}
+
+.orbRow {
+  display: none;
 }
 
 .heroTitle {
   margin: 0;
-  font-size: calc(clamp(2.3rem, 4.6vw, 3.6rem) + var(--mm-text-plus));
+  font-size: calc(clamp(2rem, 3.2vw, 2.9rem) + var(--mm-text-plus));
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -0.035em;
@@ -62,18 +292,33 @@
 }
 
 .heroLead {
-  max-width: 540px;
-  margin: 22px 0 0;
-  font-size: calc(clamp(1rem, 1.3vw, 1.125rem) + var(--mm-text-plus));
-  line-height: 1.7;
+  max-width: 580px;
+  margin: 16px auto 0;
+  font-size: calc(15px + var(--mm-text-plus));
+  line-height: 1.65;
   color: var(--mm-ink-2);
+  text-wrap: balance;
 }
 
 .heroActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 30px;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* Smaller buttons than the landing default */
+.heroActions :global(a) {
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-size: calc(14px + var(--mm-text-plus));
+}
+
+.heroActions :global(a svg) {
+  width: 16px;
+  height: 16px;
 }
 
 .btnOutline {
@@ -86,743 +331,506 @@
   box-shadow: inset 0 0 0 1.5px var(--mm-ink), var(--mm-shadow-sm);
 }
 
-.cities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 28px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cities li {
+/* "2,000+ journeys and counting" with faces */
+.heroProof {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: var(--mm-radius-pill);
-  background: var(--mm-mist);
+  gap: 10px;
+  margin-top: 18px;
   color: var(--mm-ink-2);
   font-size: calc(13px + var(--mm-text-plus));
-  font-weight: 600;
 }
 
-/* Visual: tilted "self-drive pass" on a pastel map, midnight card peeking behind */
-.heroVisual {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: clamp(440px, 44vw, 560px);
-  padding: 100px 0 64px;
-}
-
-/* the pastel "map" the pass sits on */
-.heroVisual::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 4% 8%;
-  border-radius: var(--mm-radius-xl);
-  background:
-    url("/landing/topo-light.svg") center / 720px auto no-repeat,
-    linear-gradient(150deg, var(--mm-sky) 0%, var(--mm-lavender-soft) 55%, var(--mm-lavender) 100%);
-}
-
-/* dark "7 years" chip, top-right — mirrors the light journeys chip bottom-left */
-.passBack {
-  position: absolute;
-  z-index: 3;
-  top: 14px;
-  right: 10px; /* stays inside the page's side padding even when tilted */
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 20px 12px 12px;
-  border-radius: 20px;
-  background: var(--mm-midnight) url("/landing/topo-dark.svg") left -80px top -60px / 300px auto no-repeat;
-  color: var(--mm-on-dark);
-  box-shadow: var(--mm-shadow-lg);
-  transform: rotate(3deg);
-}
-
-.passBack img {
-  padding: 6px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.passBackText {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.passBack strong {
-  font-size: calc(18px + var(--mm-text-plus));
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.passBackText span {
-  font-size: calc(12.5px + var(--mm-text-plus));
-  color: var(--mm-on-dark-muted);
-}
-
-.heroSpark {
-  position: absolute;
-  z-index: 3;
-  top: 4%;
-  left: 2%;
-  width: clamp(44px, 5vw, 64px);
-  height: auto;
-  animation: bob 6s ease-in-out infinite;
-}
-
-.pass {
-  position: relative;
-  z-index: 2;
-  width: min(100%, 430px);
-  margin-left: 4%;
-  padding: 24px 26px 22px;
-  border-radius: 28px;
-  background: var(--mm-bg);
-  box-shadow: var(--mm-shadow-lg);
-  transform: rotate(-3deg);
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.heroVisual:hover .pass {
-  transform: rotate(-1deg) translateY(-4px);
-}
-
-.passHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.passBrand {
-  font-size: calc(11.5px + var(--mm-text-plus));
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mm-muted);
-}
-
-.passStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  border-radius: var(--mm-radius-pill);
-  background: var(--mm-lavender-soft);
-  color: var(--mm-lavender-deep);
-  font-size: calc(12px + var(--mm-text-plus));
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.route {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  margin: 24px 0 22px;
-}
-
-.route > div {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.route small {
-  font-size: calc(11px + var(--mm-text-plus));
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--mm-muted);
-}
-
-.route strong {
-  margin-top: 4px;
-  font-size: calc(clamp(19px, 2vw, 24px) + var(--mm-text-plus));
-  font-weight: 600;
-  letter-spacing: -0.02em;
+.heroProof strong {
   color: var(--mm-ink);
-}
-
-.route span {
-  margin-top: 2px;
-  font-size: calc(12.5px + var(--mm-text-plus));
-  color: var(--mm-ink-2);
-}
-
-.route .routeEnd {
-  align-items: flex-end;
-  text-align: right;
-}
-
-.routeLine {
-  position: relative;
-  width: clamp(70px, 8vw, 104px);
-  height: 48px;
-}
-
-.routeLine::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  border-top: 2px dashed var(--mm-lavender);
-}
-
-.routeCar {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 44px;
-  height: auto;
-  animation: drive 4s ease-in-out infinite;
-}
-
-.perf {
-  position: relative;
-  margin: 0 -26px 18px;
-  border-top: 2px dashed var(--mm-border);
-}
-
-.passFacts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0;
-}
-
-.passFacts > div {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--mm-mist);
-}
-
-.passFacts dt {
-  font-size: calc(11px + var(--mm-text-plus));
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--mm-muted);
-}
-
-.passFacts dd {
-  margin: 3px 0 0;
-  font-size: calc(15px + var(--mm-text-plus));
-  font-weight: 600;
-  color: var(--mm-ink);
-}
-
-.passFacts .passFactHot {
-  background: var(--mm-midnight);
-}
-
-.passFactHot dt {
-  color: var(--mm-on-dark-muted);
-}
-
-.passFacts .passFactHot dd {
-  font-size: calc(22px + var(--mm-text-plus));
-  line-height: 1.1;
-  color: var(--mm-on-dark);
-}
-
-.passFoot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-top: 18px;
-}
-
-/* decorative barcode */
-.barcode {
-  width: 150px;
-  height: 34px;
-  border-radius: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--mm-ink) 0 2px,
-    transparent 2px 4px,
-    var(--mm-ink) 4px 5px,
-    transparent 5px 8px,
-    var(--mm-ink) 8px 11px,
-    transparent 11px 13px,
-    var(--mm-ink) 13px 14px,
-    transparent 14px 17px
-  );
-  opacity: 0.8;
-}
-
-.passKey {
-  width: 56px;
-  height: auto;
-  margin: -12px -6px -8px 0;
-  transform: rotate(-24deg);
-  filter: drop-shadow(0 8px 10px rgba(34, 34, 46, 0.25));
-}
-
-.chip {
-  position: absolute;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px 12px 12px;
-  border-radius: 18px;
-  background: var(--mm-bg);
-  box-shadow: var(--mm-shadow-md);
-  animation: bob 6s ease-in-out infinite;
-}
-
-.chipPeople {
-  left: 0;
-  bottom: 2%;
-  animation-delay: -3s;
-}
-
-.chipText {
-  display: flex;
-  flex-direction: column;
-  font-size: calc(12.5px + var(--mm-text-plus));
-  line-height: 1.35;
-  color: var(--mm-ink-2);
-}
-
-.chipText strong {
-  font-size: calc(15px + var(--mm-text-plus));
-  font-weight: 600;
-  color: var(--mm-ink);
 }
 
 .faces {
-  display: flex;
+  display: inline-flex;
 }
 
 .faces img {
-  width: 34px;
-  height: 34px;
-  margin-left: -10px;
-  border: 2px solid var(--mm-bg);
+  width: 26px;
+  height: 26px;
+  margin-left: -8px;
+  border: 2px solid #fff;
   border-radius: 50%;
   object-fit: cover;
+  background: var(--mm-mist);
 }
 
 .faces img:first-child {
   margin-left: 0;
 }
 
-@keyframes bob {
+/* Laptops: only the outer badges (the inner ones would come close to the text) */
+@media (max-width: 1400px) {
+  .orbInner {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .heroStage {
+    --k: 0.68;
+  }
+
+  .heroCopy {
+    max-width: 600px;
+  }
+}
+
+/* Tablets and phones: no lines; the badges sit in a row above the title */
+@media (max-width: 900px) {
+  .heroStage {
+    min-height: 0;
+  }
+
+  .heroLines,
+  .heroStage > .orb {
+    display: none;
+  }
+
+  .heroCopy {
+    padding: 28px 0 8px;
+  }
+
+  .orbRow {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .orbRow .orb {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 46px;
+    height: 46px;
+    border-width: 2px;
+    transform: none;
+    animation-name: orbBob;
+  }
+
+  /* a smooth arc: bigger and higher in the middle, smaller and lower at the ends */
+  .orbRow {
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .orbRow .orb:nth-child(1),
+  .orbRow .orb:nth-child(6) {
+    width: 38px;
+    height: 38px;
+    margin-top: 18px;
+  }
+
+  .orbRow .orb:nth-child(2),
+  .orbRow .orb:nth-child(5) {
+    width: 44px;
+    height: 44px;
+    margin-top: 7px;
+  }
+
+  .orbRow .orb:nth-child(3),
+  .orbRow .orb:nth-child(4) {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* Phones: the shared phone type scale */
+@media (max-width: 760px) {
+  .heroCopy {
+    padding-top: 24px;
+  }
+
+  .heroTitle {
+    font-size: var(--mm-fs-h1);
+  }
+
+  .heroLead {
+    margin-top: 14px;
+    font-size: var(--mm-fs-body);
+  }
+
+  .heroActions {
+    margin-top: 22px;
+  }
+
+  /* the two buttons side by side */
+  .heroActions {
+    flex-wrap: nowrap;
+  }
+
+  .heroActions :global(a) {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 12px;
+    font-size: var(--mm-fs-title);
+  }
+
+  .heroProof {
+    font-size: var(--mm-fs-item);
+  }
+
+  .faces img {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@keyframes orbBob {
   0%,
   100% {
     transform: translateY(0);
   }
+
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-5px);
   }
 }
 
-@keyframes drive {
-  0%,
-  100% {
-    transform: translateX(-90%);
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .orbIcon,
+  .stat,
+  .statIconSvg,
+  .animShield path:last-child,
+  .heroLines :global(.heroPulse) {
+    animation: none;
   }
-  50% {
-    transform: translateX(-10%);
+
+  .animShield path:last-child {
+    stroke-dashoffset: 0;
+  }
+
+  .heroLines :global(.heroPulse) {
+    display: none;
   }
 }
 
-
-/* ───────── Stats: instrument cluster ───────── */
+/* ───────── Stats: four separate cards ───────── */
+/* Four white cards side by side: an icon tile on the left (animated line icon), the figure and one
+   short line on the right. Cards rise in one after another; on hover a card lifts, its border turns
+   lavender and the icon tile fills. */
 .statsSection {
-  padding: clamp(20px, 3vw, 32px) 0 0;
+  padding: clamp(8px, 1.5vw, 16px) 0 0;
 }
 
-.cluster {
-  position: relative;
-  overflow: hidden;
-  padding: clamp(22px, 3vw, 34px) clamp(20px, 3vw, 40px) clamp(26px, 3vw, 38px);
-  border-radius: var(--mm-radius-xl);
-  background:
-    radial-gradient(50% 120% at 50% 120%, rgba(197, 181, 238, 0.22) 0%, transparent 70%),
-    var(--mm-midnight) url("/landing/topo-dark.svg") left -200px top -260px / 900px auto no-repeat;
-  color: var(--mm-on-dark);
-  box-shadow: var(--mm-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.clusterHead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 clamp(14px, 2vw, 22px);
-  font-size: calc(12px + var(--mm-text-plus));
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mm-on-dark-muted);
-}
-
-.gauges {
+.stats {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.gauges > li {
+.stat {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  min-width: 0;
-  padding: 0 clamp(10px, 2vw, 24px);
-  text-align: center;
+  gap: 16px;
+  padding: clamp(18px, 1.8vw, 24px);
+  border: 1px solid var(--mm-border);
+  border-radius: var(--mm-radius-lg);
+  background: var(--mm-bg);
+  animation: statIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s,
+    border-color 0.35s;
 }
 
-.gauges > li + li {
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+@keyframes statIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 
-/* dial */
-.dial {
-  display: block;
-  width: 100%;
-  max-width: 200px;
-  height: auto;
+.statIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+  transition:
+    background 0.35s,
+    color 0.35s;
+}
+
+@media (hover: hover) {
+  .stat:hover {
+    transform: translateY(-4px);
+    border-color: var(--mm-lavender);
+    box-shadow: var(--mm-shadow-md);
+  }
+
+  .stat:hover .statIcon {
+    background: var(--mm-lavender-deep);
+    color: #fff;
+  }
+}
+
+.statIconSvg {
+  width: 24px;
+  height: 24px;
   overflow: visible;
 }
 
-.dialTrack,
-.dialFill {
-  fill: none;
-  stroke-width: 10;
-  stroke-linecap: round;
+.statBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 
-.dialTrack {
-  stroke: rgba(255, 255, 255, 0.1);
-}
-
-.dialFill {
-  stroke: var(--accent);
-  filter: drop-shadow(0 0 6px var(--accent));
-}
-
-.tick,
-.tickMajor {
-  stroke: rgba(255, 255, 255, 0.28);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.tickMajor {
-  stroke: rgba(255, 255, 255, 0.55);
-  stroke-width: 3;
-}
-
-.needle {
-  stroke: var(--accent);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
-.hub {
-  fill: var(--mm-midnight);
-  stroke: var(--accent);
-  stroke-width: 4;
-}
-
-.gaugeValue {
-  margin: 10px 0 0;
-  font-size: calc(clamp(1.8rem, 3vw, 2.5rem) + var(--mm-text-plus));
+.statValue {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(clamp(1.75rem, 2.3vw, 2.25rem) + var(--mm-text-plus));
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.gaugeValue span {
-  margin-left: 6px;
-  font-size: calc(14px + var(--mm-text-plus));
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--mm-on-dark-muted);
-}
-
-.gaugeLabel,
-.odoLabel {
-  margin: 8px 0 0;
-  font-size: calc(13.5px + var(--mm-text-plus));
-  line-height: 1.45;
-  color: var(--mm-on-dark-muted);
-}
-
-/* odometer */
-.odo {
-  position: relative;
-  align-self: stretch;
-  justify-content: center;
-}
-
-.odoTag {
-  margin-bottom: 14px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--mm-lavender);
-  font-size: calc(11px + var(--mm-text-plus));
-  font-weight: 700;
-  letter-spacing: 0.2em;
-}
-
-.odoDigits {
-  display: flex;
-  gap: 6px;
+.statLabel {
   margin: 0;
-  padding: 8px;
-  border-radius: 16px;
-  background: #15151d;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
-}
-
-.odoDigit {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: clamp(36px, 3.6vw, 52px);
-  height: clamp(50px, 5vw, 70px);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #2e2e3c 0%, #262633 48%, #1d1d28 52%, #2a2a37 100%);
-  color: var(--mm-on-dark);
-  font-size: calc(clamp(1.7rem, 3vw, 2.5rem) + var(--mm-text-plus));
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-/* the split-flap seam */
-.odoDigit::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-.odoPlus {
-  background: var(--mm-lavender);
-  color: var(--mm-ink);
-}
-
-.odoPlus::after {
-  background: rgba(34, 34, 46, 0.15);
-}
-
-.odoLabel {
-  margin-top: 14px;
+  color: var(--mm-muted);
   font-size: calc(14px + var(--mm-text-plus));
-  font-weight: 500;
-  color: var(--mm-on-dark);
+  line-height: 1.4;
 }
 
-.odoLabel span {
-  font-weight: 400;
-  color: var(--mm-on-dark-muted);
+/* Calendar: pages flip by */
+.animCal {
+  animation: iconCal 3.6s ease-in-out infinite;
 }
 
-/* ───────── Story: sticky chapter cards that stack as you scroll ───────── */
+@keyframes iconCal {
+  0%,
+  60%,
+  100% {
+    transform: rotateX(0deg);
+  }
+
+  75% {
+    transform: perspective(80px) rotateX(-180deg);
+  }
+
+  90% {
+    transform: perspective(80px) rotateX(-360deg);
+  }
+}
+
+/* ───────── Story: sticky chapter cards that stack as you scroll ─────────
+   Compact cards (about 30% shorter than before): one header row (outlined number, kicker,
+   progress), the title and two lines of text on the left; the illustration panel on the right.
+   Each tone is a soft three-stop gradient with a light top edge. */
 .deck {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.chapterCard {
+.deck .chapterCard {
+  --tone-a: #dcf0fd;
+  --tone-b: var(--mm-sky);
+  --tone-c: #a9d6f3;
   position: sticky;
   top: calc(var(--mm-header-offset, 72px) + 20px + var(--i) * 14px);
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 4vw, 56px);
-  min-height: clamp(280px, 30vw, 340px);
-  padding: clamp(26px, 4vw, 52px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: stretch;
+  gap: clamp(18px, 3vw, 44px);
+  padding: clamp(14px, 1.5vw, 20px) clamp(14px, 1.5vw, 20px) clamp(14px, 1.5vw, 20px) clamp(24px, 3vw, 44px);
   overflow: hidden;
   border-radius: var(--mm-radius-xl);
-  box-shadow: 0 -14px 34px -18px rgba(34, 34, 46, 0.28), inset 0 0 0 1px rgba(34, 34, 46, 0.04);
+  background: linear-gradient(135deg, var(--tone-a) 0%, var(--tone-b) 55%, var(--tone-c) 100%);
+  box-shadow:
+    0 -14px 34px -18px rgba(34, 34, 46, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 0 1px rgba(34, 34, 46, 0.04);
+}
+
+.deck .chapterCard.lavender {
+  --tone-a: #ddd3f8;
+  --tone-b: var(--mm-lavender);
+  --tone-c: #ad98e6;
+}
+
+.deck .chapterCard.mist {
+  --tone-a: #fdfdfe;
+  --tone-b: var(--mm-mist);
+  --tone-c: #e6e6ee;
+}
+
+.deck .chapterCard.midnight {
+  --tone-a: #36364c;
+  --tone-b: var(--mm-midnight);
+  --tone-c: #16161e;
+  box-shadow:
+    0 -14px 34px -18px rgba(34, 34, 46, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* a soft light in the top-left corner */
+.chapterCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 46%);
+  pointer-events: none;
+}
+
+.chapterCard.midnight::before {
+  background: radial-gradient(120% 90% at 0% 0%, rgba(197, 181, 238, 0.14) 0%, transparent 46%);
 }
 
 .chapterCopy {
   position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-block: clamp(6px, 1.2vw, 16px);
 }
 
-/* big outlined chapter number */
-/* number + chapter progress on one row */
+/* number, kicker and progress on one row */
 .chapterTop {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.chapterNum {
+  flex: none;
+  font-size: calc(clamp(40px, 3.6vw, 54px) + var(--mm-text-plus));
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(34, 34, 46, 0.3);
+}
+
+.chapterKicker {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-left: 14px;
+  border-left: 1px solid rgba(34, 34, 46, 0.14);
+  font-size: calc(12px + var(--mm-text-plus));
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--mm-lavender-deep);
 }
 
 .progress {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  padding-bottom: 6px;
-}
-
-.progressLabel {
-  font-size: calc(12px + var(--mm-text-plus));
-  font-weight: 600;
-  color: var(--mm-ink-2);
+  flex: none;
+  align-items: center;
+  gap: 10px;
 }
 
 .progressBar {
   display: flex;
-  gap: 5px;
+  gap: 4px;
 }
 
 .progressBar i {
-  width: 26px;
-  height: 5px;
+  width: 14px;
+  height: 4px;
   border-radius: var(--mm-radius-pill);
-  background: rgba(34, 34, 46, 0.12);
+  background: rgba(34, 34, 46, 0.14);
+  transition: width 0.3s ease;
 }
 
 .progressBar i.progressOn {
   background: var(--mm-lavender-deep);
 }
 
+/* the current chapter is a longer segment */
+.progressBar i.progressNow {
+  width: 28px;
+}
+
+.progressLabel {
+  font-size: calc(12px + var(--mm-text-plus));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--mm-ink-2);
+  white-space: nowrap;
+}
+
+.chapterTitle {
+  margin: 0;
+  font-size: calc(clamp(1.3rem, 1.9vw, 1.65rem) + var(--mm-text-plus));
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+.chapterText {
+  max-width: 52ch;
+  margin: 8px 0 0;
+  font-size: calc(14.5px + var(--mm-text-plus));
+  line-height: 1.6;
+  color: var(--mm-ink-2);
+}
+
+/* dark card */
+.chapterCard.midnight .chapterNum {
+  -webkit-text-stroke-color: rgba(255, 255, 255, 0.35);
+}
+
+.chapterCard.midnight .chapterKicker {
+  border-left-color: rgba(255, 255, 255, 0.16);
+  color: var(--mm-lavender);
+}
+
+.chapterCard.midnight .chapterText,
 .chapterCard.midnight .progressLabel {
   color: var(--mm-on-dark-muted);
 }
 
 .chapterCard.midnight .progressBar i {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .chapterCard.midnight .progressBar i.progressOn {
   background: var(--mm-lavender);
 }
 
-/* fact chips */
-.chapterFacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chapterFacts li {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: var(--mm-radius-pill);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), var(--mm-shadow-sm);
-  font-size: calc(13px + var(--mm-text-plus));
-  font-weight: 600;
-  color: var(--mm-ink);
-}
-
-.chapterFacts svg {
-  color: var(--mm-lavender-deep);
-}
-
-.chapterCard.mist .chapterFacts li {
-  background: var(--mm-bg);
-}
-
-.chapterCard.midnight .chapterFacts li {
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  color: var(--mm-on-dark);
-}
-
-.chapterCard.midnight .chapterFacts svg {
-  color: var(--mm-lavender);
-}
-
-.chapterNum {
-  display: block;
-  font-size: calc(clamp(56px, 7vw, 92px) + var(--mm-text-plus));
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.05em;
-  color: transparent;
-  -webkit-text-stroke: 1.6px rgba(34, 34, 46, 0.32);
-}
-
-.chapterKicker {
-  margin: 0 0 8px;
-  font-size: calc(12.5px + var(--mm-text-plus));
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--mm-lavender-deep);
-}
-
-.chapterTitle {
-  margin: 0;
-  font-size: calc(clamp(1.4rem, 2.6vw, 2rem) + var(--mm-text-plus));
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.chapterText {
-  max-width: 46ch;
-  margin: 12px 0 0;
-  font-size: calc(15.5px + var(--mm-text-plus));
-  line-height: 1.7;
-  color: var(--mm-ink-2);
-}
-
-.chapterCard.midnight .chapterNum {
-  -webkit-text-stroke-color: rgba(255, 255, 255, 0.35);
-}
-
-.chapterCard.midnight .chapterKicker {
-  color: var(--mm-lavender);
-}
-
-.chapterCard.midnight .chapterText {
-  color: var(--mm-on-dark-muted);
-}
-
+/* the illustration panel: a frosted blueprint, full card height */
 .chapterArt {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   height: 100%;
-  min-height: 280px;
+  min-height: clamp(232px, 20vw, 262px);
   overflow: hidden;
-  border-radius: var(--mm-radius-lg);
-  /* faint blueprint grid */
+  border-radius: calc(var(--mm-radius-xl) - 14px);
   background:
     linear-gradient(rgba(34, 34, 46, 0.045) 1px, transparent 1px) 0 0 / 22px 22px,
     linear-gradient(90deg, rgba(34, 34, 46, 0.045) 1px, transparent 1px) 0 0 / 22px 22px,
     rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 10px 30px -18px rgba(34, 34, 46, 0.35);
 }
 
 .chapterCard.midnight .chapterArt {
@@ -1022,6 +1030,23 @@
   animation-delay: calc(var(--r) * 0.22s);
 }
 
+@keyframes rowIn {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  8%,
+  86% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
 .billRow i {
   width: 30px;
   height: 6px;
@@ -1056,7 +1081,7 @@
 }
 
 .chapterArt > svg {
-  width: min(100%, 300px);
+  width: min(100%, 236px);
   height: auto;
   overflow: visible;
 }
@@ -1098,6 +1123,47 @@
 
 .saWave2 {
   animation-delay: 0.15s;
+}
+
+/* Call ripples around the MM Miles logo */
+.saRipple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: callRipple 2.4s ease-out infinite;
+}
+
+.saRipple2 {
+  animation-delay: 1.2s;
+}
+
+@keyframes callRipple {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+/* The answer button pulses */
+.saAnswer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: answerPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes answerPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.12);
+  }
 }
 
 @keyframes wave {
@@ -1259,7 +1325,10 @@
   }
 }
 
-/* ───────── Values bento ───────── */
+/* ───────── Values: five promises ───────── */
+/* Desktop: a bento (the dark "price" card spans 2×2, four tinted cards beside it). Phones: the dark
+   card, then the four promises as one grouped white list. Icons are lucide line icons in tiles, each
+   with a small motion (animReceipt, animWallet, animSparkle, animHeadset, animTimer). */
 .valuesSection {
   padding-top: 0;
 }
@@ -1267,8 +1336,13 @@
 .bento {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(220px, auto);
-  gap: 20px;
+  grid-auto-rows: minmax(165px, auto);
+  gap: 15px;
+}
+
+/* the four smaller cards sit straight in the bento grid on desktop */
+.valueList {
+  display: contents;
 }
 
 .value {
@@ -1276,255 +1350,93 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 28px;
+  padding: 21px;
   border-radius: var(--mm-radius-lg);
 }
 
-.valueArt {
-  display: block;
-  width: 76px;
-  height: 76px;
-  margin-bottom: 16px;
-  filter: drop-shadow(0 8px 10px rgba(34, 34, 46, 0.14));
+.toneSky {
+  --value-icon: #1f6fa8;
+  background: var(--mm-sky);
 }
 
-/* ── animated value icons ── */
-.viCoin {
-  animation: coinPop 2.8s ease-in-out infinite;
+.toneLavender {
+  --value-icon: var(--mm-lavender-deep);
+  background: var(--mm-lavender);
 }
 
-@keyframes coinPop {
-  0%,
-  100% {
-    transform: translateY(12px);
-  }
-  35%,
-  55% {
-    transform: translateY(-6px);
-  }
+.toneMist {
+  --value-icon: var(--mm-lavender-deep);
+  background: var(--mm-mist);
 }
 
-.viCarBody {
-  animation: carBob 1.6s ease-in-out infinite;
+.valueIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: auto;
+  border-radius: 14px;
+  background: var(--mm-bg);
+  color: var(--value-icon, var(--mm-lavender-deep));
+  box-shadow: var(--mm-shadow-sm);
 }
 
-@keyframes carBob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-1.5px);
-  }
+.valueIconSvg {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
 }
 
-.viSpark {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: twinkle 2.4s ease-in-out infinite;
-}
-
-.viSpark2 {
-  animation-delay: -0.8s;
-}
-
-.viSpark3 {
-  animation-delay: -1.6s;
-}
-
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.35) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1) rotate(45deg);
-  }
-}
-
-.viBubble {
-  transform-box: fill-box;
-  transform-origin: 30% 100%;
-  animation: bubble 3s ease-in-out infinite;
-}
-
-@keyframes bubble {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
-.viBar {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: talk 0.8s ease-in-out infinite alternate;
-}
-
-.viBar2 {
-  animation-delay: -0.3s;
-}
-
-.viBar3 {
-  animation-delay: -0.55s;
-}
-
-@keyframes talk {
-  from {
-    transform: scaleY(0.35);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-.viHand {
-  transform-box: view-box;
-  transform-origin: 32px 37px;
-  animation: sweep 4s linear infinite;
-}
-
-@keyframes sweep {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.viRing {
-  stroke-dashoffset: 100;
-  animation: ringFill 4s linear infinite;
-}
-
-@keyframes ringFill {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.viButton {
-  transform-box: view-box;
-  transform-origin: 50.5px 14.5px;
-  animation: press 4s ease-in-out infinite;
-}
-
-@keyframes press {
-  0%,
-  6%,
-  100% {
-    transform: translate(0, 0);
-  }
-  3% {
-    transform: translate(-1.6px, 1.6px);
-  }
-}
-
-/* receipt: rows print, total fills, check draws */
-.viRow {
-  transform-box: fill-box;
-  transform-origin: left center;
-  animation: rowIn 5s ease-out infinite both;
-  animation-delay: calc(var(--row) * 0.22s);
-}
-
-@keyframes rowIn {
-  0% {
-    opacity: 0;
-    transform: scaleX(0);
-  }
-  8%,
-  86% {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-  94%,
-  100% {
-    opacity: 0;
-    transform: scaleX(1);
-  }
-}
-
-.viBadge {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: badgePop 5s ease-out infinite both;
-  animation-delay: 1.2s;
-}
-
-@keyframes badgePop {
-  0% {
-    transform: scale(0);
-  }
-  6% {
-    transform: scale(1.15);
-  }
-  10%,
-  86% {
-    transform: scale(1);
-  }
-  94%,
-  100% {
-    transform: scale(0);
-  }
-}
-
-.viCheck {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  animation: drawCheck 5s ease-out infinite both;
-  animation-delay: 1.35s;
-}
-
-@keyframes drawCheck {
-  0% {
-    stroke-dashoffset: 100;
-  }
-  8%,
-  100% {
-    stroke-dashoffset: 0;
-  }
+.valueBody {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
 }
 
 .valueTitle {
   margin: 0;
-  font-size: calc(19px + var(--mm-text-plus));
+  font-size: calc(14px + var(--mm-text-plus));
   font-weight: 600;
   line-height: 1.3;
 }
 
 .valueText {
-  margin: 8px 0 0;
-  font-size: calc(15px + var(--mm-text-plus));
+  margin: 0;
+  font-size: max(12px, calc(11px + var(--mm-text-plus)));
   line-height: 1.6;
   color: var(--mm-ink-2);
 }
 
+/* the dark "price" card */
 .valueBig {
   grid-column: span 2;
   grid-row: span 2;
   justify-content: flex-end;
-  padding: clamp(28px, 3.5vw, 44px);
-  background: var(--mm-midnight) url("/landing/topo-dark.svg") left -120px top -80px / 720px auto no-repeat;
+  padding: clamp(21px, 2.6vw, 33px);
+  background: var(--mm-midnight);
   color: var(--mm-on-dark);
 }
 
-.valueBigArt {
-  position: absolute;
-  top: clamp(20px, 3vw, 40px);
-  right: clamp(20px, 3vw, 40px);
-  width: clamp(110px, 13vw, 170px);
-  height: auto;
-  transform: rotate(-6deg);
-  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.35));
+.valueBigHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: auto;
+  padding-bottom: 24px;
+}
+
+.valueBig .valueIcon {
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--mm-lavender);
+  box-shadow: none;
 }
 
 .valueKicker {
-  margin: 0 0 12px;
-  font-size: calc(13px + var(--mm-text-plus));
+  margin: 0;
+  font-size: max(11px, calc(10px + var(--mm-text-plus)));
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1532,9 +1444,9 @@
 }
 
 .valueBigTitle {
-  max-width: 460px;
+  max-width: 345px;
   margin: 0;
-  font-size: calc(clamp(24px, 2.6vw, 32px) + var(--mm-text-plus));
+  font-size: calc(clamp(18px, 1.95vw, 24px) + var(--mm-text-plus));
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -1542,9 +1454,9 @@
 }
 
 .valueBigText {
-  max-width: 460px;
-  margin: 12px 0 0;
-  font-size: calc(16px + var(--mm-text-plus));
+  max-width: 345px;
+  margin: 9px 0 0;
+  font-size: calc(12px + var(--mm-text-plus));
   line-height: 1.65;
   color: var(--mm-on-dark-muted);
 }
@@ -1552,8 +1464,8 @@
 .checks {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 24px 0 0;
+  gap: 6px;
+  margin: 18px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1562,15 +1474,214 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 5px 12px 5px 5px;
   border-radius: var(--mm-radius-pill);
-  background: rgba(255, 255, 255, 0.1);
-  font-size: calc(13px + var(--mm-text-plus));
+  background: rgba(255, 255, 255, 0.08);
+  font-size: max(11px, calc(10px + var(--mm-text-plus)));
   font-weight: 500;
 }
 
-.checks svg {
-  color: var(--mm-lavender);
+.checkMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--mm-lavender);
+  color: var(--mm-midnight);
+}
+
+/* Tablets and up: the three checks fill the right side of the dark card as a framed checklist */
+@media (min-width: 561px) {
+  .valueBig {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: clamp(20px, 2.6vw, 36px);
+  }
+
+  .valueBigHead {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .valueBigTitle {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .valueBigText {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .checks {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    grid-column: 2;
+    grid-row: 1 / 5;
+    align-self: end;
+    gap: 0;
+    margin: 0;
+    padding: 4px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--mm-radius-md);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .checks li {
+    gap: 10px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    background: none;
+    font-size: calc(12px + var(--mm-text-plus));
+  }
+
+  .checks li:last-child {
+    border-bottom: 0;
+  }
+}
+
+/* ── promise icon motions ── */
+/* Receipt: its three lines print one after another (lucide order: bottom, top, middle line, outline) */
+.animReceipt path:not(:last-child) {
+  stroke-dasharray: 10;
+  stroke-dashoffset: 10;
+  animation: receiptLine 3.6s ease-in-out infinite;
+}
+
+.animReceipt path:nth-child(2) {
+  animation-delay: 0s;
+}
+
+.animReceipt path:nth-child(3) {
+  animation-delay: 0.25s;
+}
+
+.animReceipt path:nth-child(1) {
+  animation-delay: 0.5s;
+}
+
+@keyframes receiptLine {
+  0%,
+  10% {
+    stroke-dashoffset: 10;
+  }
+
+  30%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 10;
+  }
+}
+
+/* Wallet: a little shake, as if shown empty */
+.animWallet {
+  transform-origin: 30% 90%;
+  animation: iconWallet 3.4s ease-in-out infinite;
+}
+
+@keyframes iconWallet {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  65% {
+    transform: rotate(-9deg);
+  }
+
+  75% {
+    transform: rotate(6deg);
+  }
+
+  85% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* Sparkles: the big star breathes, the small ones twinkle */
+.animSparkle path:first-child {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  animation: sparkleMain 2.8s ease-in-out infinite;
+}
+
+.animSparkle path:nth-child(2),
+.animSparkle path:nth-child(3) {
+  transform-box: view-box;
+  transform-origin: 20px 4px;
+  animation: sparkleSmall 2.8s ease-in-out infinite;
+}
+
+.animSparkle circle {
+  transform-box: view-box;
+  transform-origin: 4px 20px;
+  animation: sparkleSmall 2.8s ease-in-out infinite;
+  animation-delay: -1.4s;
+}
+
+@keyframes sparkleMain {
+  0%,
+  100% {
+    transform: scale(0.88) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(1.04) rotate(12deg);
+  }
+}
+
+@keyframes sparkleSmall {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.4);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Timer: the hand sweeps round */
+.animTimer line:nth-of-type(2) {
+  transform-box: view-box;
+  transform-origin: 12px 14px;
+  animation: timerHand 4s linear infinite;
+}
+
+@keyframes timerHand {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animReceipt path,
+  .animWallet,
+  .animSparkle path,
+  .animSparkle circle,
+  .animTimer line {
+    animation: none;
+  }
+
+  .animReceipt path:not(:last-child) {
+    stroke-dashoffset: 0;
+  }
+
+  .animSparkle path,
+  .animSparkle circle {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ───────── Trips strip ───────── */
@@ -1646,16 +1757,6 @@
 .purposeTile:hover {
   transform: translateY(-4px);
   box-shadow: var(--mm-shadow-md);
-}
-
-/* faint contour texture */
-.purposeTile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("/landing/topo-light.svg") right -120px bottom -140px / 620px auto no-repeat;
-  opacity: 0.7;
-  pointer-events: none;
 }
 
 .purposeTile > * {
@@ -1757,9 +1858,11 @@
   transform: translate(-50%, -50%);
 }
 
-.purposeBadge img {
-  width: 48px;
-  height: auto;
+/* a purple infinity line icon (the 3D emoji was removed, 2026-11-25) */
+.purposeBadge svg {
+  width: 40px;
+  height: 40px;
+  color: var(--mm-lavender-deep);
   animation: bob 6s ease-in-out infinite;
 }
 
@@ -1836,7 +1939,7 @@
   border-radius: 50%;
   background:
     radial-gradient(circle at 50% 30%, rgba(197, 181, 238, 0.28) 0%, transparent 60%),
-    var(--mm-midnight) url("/landing/topo-dark.svg") center / 360px auto no-repeat;
+    var(--mm-midnight);
   color: var(--mm-on-dark);
   box-shadow: var(--mm-shadow-lg);
   transform: translate(-50%, -50%);
@@ -1858,92 +1961,84 @@
   }
 }
 
-.hubCar {
-  width: 74%;
-  height: auto;
-  margin-top: 6%;
-  overflow: visible;
+/* The logo: white, with a lavender shine sweeping across, floating gently */
+.hubLogoWrap {
+  position: relative;
+  z-index: 1;
+  width: 38%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 8px 18px rgba(197, 181, 238, 0.35));
+  animation: logoFloat 4.5s ease-in-out infinite;
 }
 
-/* off-roader animation */
-.suv {
+.hubLogo {
   display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(110deg, #fff 0%, #fff 40%, #c5b5ee 47%, #f4f0ff 50%, #c5b5ee 53%, #fff 60%, #fff 100%);
+  background-size: 260% 100%;
+  -webkit-mask: url("/brand/favicon-mark.png") center / contain no-repeat;
+  mask: url("/brand/favicon-mark.png") center / contain no-repeat;
+  animation: logoShine 3.4s ease-in-out infinite;
 }
 
-.suvBody {
-  animation: suspension 0.9s ease-in-out infinite;
+@keyframes logoShine {
+  0% {
+    background-position: 120% 0;
+  }
+
+  55%,
+  100% {
+    background-position: -20% 0;
+  }
 }
 
-.suvWheel {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: wheelSpin 0.6s linear infinite;
-}
-
-.suvRoad {
-  stroke: rgba(255, 255, 255, 0.35);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-dasharray: 16 12;
-  animation: roadRun 0.6s linear infinite;
-}
-
-.suvSpeed line {
-  stroke: rgba(197, 181, 238, 0.85);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  animation: speedLine 0.9s ease-out infinite;
-}
-
-.suvSpeed line:nth-child(2) {
-  animation-delay: -0.3s;
-}
-
-.suvSpeed line:nth-child(3) {
-  animation-delay: -0.6s;
-}
-
-@keyframes suspension {
+@keyframes logoFloat {
   0%,
   100% {
     transform: translateY(0);
   }
+
   50% {
-    transform: translateY(-2px);
+    transform: translateY(-4px);
   }
 }
 
-@keyframes wheelSpin {
-  to {
-    transform: rotate(360deg);
-  }
+/* Pulses going out from the hub toward the goals */
+.hubPulse {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(197, 181, 238, 0.7);
+  border-radius: 50%;
+  opacity: 0;
+  animation: hubPulse 3.2s ease-out infinite;
 }
 
-@keyframes roadRun {
-  to {
-    stroke-dashoffset: 28;
-  }
+.hubPulse2 {
+  animation-delay: 1.6s;
 }
 
-@keyframes speedLine {
+@keyframes hubPulse {
   0% {
-    opacity: 0;
-    transform: translateX(10px);
+    opacity: 0.7;
+    transform: scale(1);
   }
-  30% {
-    opacity: 1;
-  }
+
   100% {
     opacity: 0;
-    transform: translateX(-12px);
+    transform: scale(1.45);
   }
 }
 
 .hubText {
-  font-size: calc(clamp(13px, 1.4vw, 16px) + var(--mm-text-plus));
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  font-size: calc(clamp(14px, 1.5vw, 18px) + var(--mm-text-plus));
   font-weight: 600;
   letter-spacing: -0.01em;
 }
+
 
 /* goal nodes: tile centred on its point, text under the tile */
 .nodes {
@@ -2085,297 +2180,16 @@
   border: 0;
 }
 
-/* ───────── Contact: business card + find us ───────── */
+/* ───────── Contact: the shared contact block (components/contact) ───────── */
 .contactSection {
   padding-top: 0;
 }
 
-.contactGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: stretch;
-}
-
-/* the business card */
-.bizCard {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(26px, 3.6vw, 44px);
-  border-radius: var(--mm-radius-xl);
-  background:
-    radial-gradient(60% 50% at 100% 0%, rgba(197, 181, 238, 0.2) 0%, transparent 70%),
-    var(--mm-midnight) url("/landing/topo-dark.svg") right -180px top -140px / 760px auto no-repeat;
-  color: var(--mm-on-dark);
-  box-shadow: var(--mm-shadow-lg);
-}
-
-.bizHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.bizLogo {
-  width: 124px;
-  height: auto;
-}
-
-.bizTag {
-  padding: 6px 14px;
-  border-radius: var(--mm-radius-pill);
-  background: rgba(197, 181, 238, 0.16);
-  color: var(--mm-lavender);
-  font-size: calc(12.5px + var(--mm-text-plus));
-  font-weight: 600;
-}
-
-.bizList {
-  margin: 0;
-}
-
-.bizRow {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-  padding: 18px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.bizRow dt {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: calc(12.5px + var(--mm-text-plus));
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mm-on-dark-muted);
-}
-
-.bizIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--mm-lavender);
-}
-
-.bizRow dd {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-height: 38px;
-  justify-content: center;
-  margin: 0;
-}
-
-.bizValue {
-  font-size: calc(16.5px + var(--mm-text-plus));
-  font-weight: 600;
-  color: var(--mm-on-dark);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-a.bizValue:hover {
-  color: var(--mm-lavender);
-}
-
-.bizNote {
-  font-size: calc(13px + var(--mm-text-plus));
-  color: var(--mm-on-dark-muted);
-}
-
-.bizAddress {
-  font-size: calc(14.5px + var(--mm-text-plus));
-  font-style: normal;
-  line-height: 1.6;
-  color: var(--mm-on-dark);
-}
-
-.bizActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 26px;
-}
-
-.btnWhatsapp {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--mm-on-dark);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
-}
-
-.btnWhatsapp:hover {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-/* right column */
-.findCol {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.findCard {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow: hidden;
-  border-radius: var(--mm-radius-xl);
-  background: var(--mm-mist);
-}
-
-.officeMap {
-  position: relative;
-  flex: 1;
-  min-height: 200px;
-  overflow: hidden;
-  background:
-    url("/landing/topo-light.svg") center / 640px auto no-repeat,
-    linear-gradient(160deg, var(--mm-sky-soft) 0%, var(--mm-lavender-soft) 100%);
-}
-
-/* two white "roads" crossing under the label */
-.officeMap::before,
-.officeMap::after {
-  content: "";
-  position: absolute;
-  background: var(--mm-bg);
-  box-shadow: 0 0 0 1px rgba(34, 34, 46, 0.05);
-}
-
-.officeMap::before {
-  left: -10%;
-  right: -10%;
-  top: 56%;
-  height: 16px;
-  transform: rotate(-9deg);
-}
-
-.officeMap::after {
-  top: -10%;
-  bottom: -10%;
-  left: 44%;
-  width: 12px;
-  transform: rotate(14deg);
-}
-
-.mapLabel {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  top: 50%;
-  padding: 12px 20px;
-  border-radius: var(--mm-radius-pill);
-  background: var(--mm-midnight);
-  color: var(--mm-on-dark);
-  box-shadow: var(--mm-shadow-lg);
-  font-size: calc(14px + var(--mm-text-plus));
-  font-weight: 600;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-}
-
-.findBody {
-  padding: clamp(22px, 3vw, 32px);
-}
-
-.findTitle {
-  margin: 0;
-  font-size: calc(clamp(20px, 2vw, 24px) + var(--mm-text-plus));
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.findText {
-  margin: 8px 0 0;
-  font-size: calc(14.5px + var(--mm-text-plus));
-  line-height: 1.6;
-  color: var(--mm-ink-2);
-}
-
-.findActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.socialCard {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  padding: 20px clamp(22px, 3vw, 32px);
-  border-radius: var(--mm-radius-lg);
-  background: var(--mm-lavender-soft);
-}
-
-.socialTitle {
-  margin: 0;
-  font-size: calc(15px + var(--mm-text-plus));
-  font-weight: 600;
-}
-
-.socialLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.socialLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 18px;
-  border-radius: var(--mm-radius-pill);
-  background: var(--mm-bg);
-  color: var(--mm-ink);
-  font-size: calc(14px + var(--mm-text-plus));
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: var(--mm-shadow-sm);
-  transition: transform 0.25s, box-shadow 0.25s;
-}
-
-.socialLink:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--mm-shadow-md);
-}
-
-.socialLink:focus-visible,
-.bizValue:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
 /* ───────── Tablet ───────── */
 @media (max-width: 1080px) {
-  /* odometer on top, three gauges below */
-  .gauges {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 26px;
-  }
-
-  .gauges > li.odo {
-    grid-column: 1 / -1;
-    order: -1;
-    padding-bottom: 26px;
-    border-left: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  /* stats: two by two */
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .bento {
@@ -2385,7 +2199,6 @@ a.bizValue:hover {
 
   .valueBig {
     grid-row: auto;
-    min-height: 400px;
   }
 
   .trips {
@@ -2402,10 +2215,12 @@ a.bizValue:hover {
   }
 }
 
-/* ───────── Goals: hub on top, goals in a centred grid ───────── */
+/* ───────── Goals on phones: a slim logo banner, then the five goals as one tidy list ───────── */
 @media (max-width: 760px) {
   .orbit {
-    --icon: 88px;
+    --icon: 56px;
+    display: grid;
+    gap: 12px;
     width: 100%;
     aspect-ratio: auto;
   }
@@ -2414,39 +2229,86 @@ a.bizValue:hover {
     display: none;
   }
 
+  /* the hub becomes a dark banner: logo on the left, the name beside it */
   .hub {
     position: relative;
     left: auto;
     top: auto;
-    width: 168px;
-    margin: 14px auto 40px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 0;
+    width: 100%;
+    aspect-ratio: auto;
+    padding: 16px 18px;
+    border-radius: var(--mm-radius-lg);
     transform: none;
   }
 
+  .hub::before,
+  .hubPulse {
+    display: none;
+  }
+
+  .hubLogoWrap {
+    width: 48px;
+  }
+
+  .hubText {
+    margin: 0;
+    font-size: calc(var(--mm-fs-title) + 2px);
+  }
+
+  /* goals: one white card, a row per goal (small tile, then title and line) */
   .nodes {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 28px 18px;
+    display: grid;
+    padding: 4px 16px;
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius-lg);
+    background: var(--mm-bg);
+    box-shadow: var(--mm-shadow-sm);
   }
 
   .node {
     position: static;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: var(--icon) minmax(0, 1fr);
     align-items: center;
-    width: calc(50% - 9px);
+    gap: 14px;
+    width: auto;
+    padding: 12px 0;
     transform: none;
+  }
+
+  .node + .node {
+    border-top: 1px solid var(--mm-border);
+  }
+
+  .sdgTile {
+    border-radius: 14px;
+    box-shadow: none;
   }
 
   .nodeText {
     position: static;
     width: auto;
-    margin-top: 12px;
+    max-width: none;
+    padding: 0;
+    background: none;
+    text-align: left;
     transform: none;
   }
 
-  /* too small to read at this size — the short title sits right under the tile */
+  .nodeTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .nodeLine {
+    font-size: var(--mm-fs-item);
+  }
+
+  /* only the number reads at this size; the pictogram fills the rest */
   .sdgTitle {
     display: none;
   }
@@ -2456,42 +2318,22 @@ a.bizValue:hover {
   }
 }
 
-@media (max-width: 900px) {
-  .heroGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .heroVisual {
-    max-width: 560px;
-    margin: 8px auto 0;
-    width: 100%;
-  }
-
-  .contactGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .officeMap {
-    flex: none;
-    min-height: 180px;
-  }
-}
-
 /* ───────── Mission & vision stack; the badge sits on the horizontal seam ───────── */
 @media (max-width: 760px) {
   /* story cards: illustration on top, copy below, tighter stack */
-  .chapterCard {
+  .deck .chapterCard {
     top: calc(var(--mm-header-offset, 60px) + 12px + var(--i) * 10px);
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: 14px;
     min-height: 0;
-    padding: 18px 18px 24px;
+    padding: 12px 12px 18px;
   }
 
   .chapterArt {
     order: -1;
     min-height: 0;
-    height: 240px;
+    height: 206px;
+    border-radius: calc(var(--mm-radius-xl) - 10px);
   }
 
   .float {
@@ -2524,7 +2366,7 @@ a.bizValue:hover {
 
   .chapterArt > svg {
     width: auto;
-    height: 150px;
+    height: 112px;
   }
 
   .chapterCopy {
@@ -2532,15 +2374,28 @@ a.bizValue:hover {
   }
 
   .chapterTop {
-    margin-bottom: 12px;
+    gap: 10px;
+    margin-bottom: 8px;
   }
 
   .chapterNum {
-    font-size: calc(44px + var(--mm-text-plus));
+    font-size: 34px;
+  }
+
+  .chapterKicker {
+    padding-left: 10px;
+  }
+
+  .progressBar i {
+    width: 10px;
+  }
+
+  .progressBar i.progressNow {
+    width: 20px;
   }
 
   .chapterText {
-    font-size: calc(14.5px + var(--mm-text-plus));
+    margin-top: 6px;
   }
 
   .purposeGrid {
@@ -2561,186 +2416,165 @@ a.bizValue:hover {
     height: 72px;
   }
 
-  .purposeBadge img {
-    width: 40px;
+  .purposeBadge svg {
+    width: 34px;
+    height: 34px;
   }
 }
 
 /* ───────── Phone ───────── */
 @media (max-width: 560px) {
-  /* business card rows stack: label above value */
-  .bizRow {
-    grid-template-columns: minmax(0, 1fr);
+
+  .stats {
     gap: 10px;
-    padding: 16px 0;
   }
 
-  .bizActions :global(a),
-  .findActions :global(a) {
-    flex: 1 1 100%;
+  /* phones: two by two, icon above the figure */
+  .stat {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--mm-radius-md);
   }
 
-  .heroActions :global(a) {
-    flex: 1 1 100%;
-  }
-
-  .heroVisual {
-    min-height: 0;
-    padding: 64px 0 76px;
-  }
-
-  .heroVisual::before {
-    inset: 0;
-  }
-
-  .pass {
-    width: calc(100% - 28px);
-    margin-left: 0;
-    padding: 20px 18px 18px;
-    border-radius: 22px;
-  }
-
-  .perf {
-    margin: 0 -18px 16px;
-  }
-
-  .passBrand {
-    font-size: calc(10.5px + var(--mm-text-plus));
-    letter-spacing: 0.06em;
-  }
-
-  .route {
-    margin: 18px 0;
-  }
-
-  .routeLine {
-    width: 52px;
-  }
-
-  .routeCar {
-    width: 36px;
-  }
-
-  .passFacts dd {
-    font-size: calc(13.5px + var(--mm-text-plus));
-  }
-
-  .barcode {
-    width: 110px;
-    height: 28px;
-  }
-
-  .passKey {
-    width: 46px;
-  }
-
-  .passBack {
-    top: 12px;
-    right: 8px;
-    gap: 10px;
-    padding: 9px 14px 9px 9px;
-    border-radius: 16px;
-  }
-
-  .passBack img {
-    width: 34px;
-    height: 34px;
-    padding: 4px;
-    border-radius: 10px;
-  }
-
-  .passBack strong {
-    font-size: calc(15px + var(--mm-text-plus));
-  }
-
-  .passBackText span {
-    font-size: calc(11px + var(--mm-text-plus));
-  }
-
-  .heroSpark {
-    top: 14px;
-    left: 14px;
+  .statIcon {
     width: 40px;
+    height: 40px;
+    border-radius: 12px;
   }
 
-  .chip {
-    left: 10px;
-    bottom: 10px;
-    padding: 10px 12px 10px 10px;
-    gap: 10px;
+  .statIconSvg {
+    width: 19px;
+    height: 19px;
   }
 
-  .chipText {
-    font-size: calc(11.5px + var(--mm-text-plus));
+  .statValue {
+    font-size: var(--mm-fs-h1);
   }
 
-  .chipText strong {
-    font-size: calc(13.5px + var(--mm-text-plus));
+  .statLabel {
+    font-size: var(--mm-fs-label);
   }
 
-  .faces img {
-    width: 28px;
-    height: 28px;
-  }
-
-  .faces img:nth-child(n + 4) {
-    display: none;
-  }
-
-  .gauges > li {
-    padding: 0 6px;
-  }
-
-  .gaugeValue {
-    margin-top: 6px;
-    font-size: calc(1.35rem + var(--mm-text-plus));
-  }
-
-  .gaugeValue span {
-    margin-left: 3px;
-    font-size: calc(11px + var(--mm-text-plus));
-  }
-
-  .gaugeLabel {
-    font-size: calc(11.5px + var(--mm-text-plus));
-  }
-
-  .odoDigit {
-    width: 46px;
-    height: 62px;
-  }
-
+  /* promises: the dark price card, then one grouped list */
   .bento {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: 12px;
   }
 
-  .value {
-    padding: 22px;
-  }
-
-  /* room for the check-mark above the text */
   .value.valueBig {
-    grid-column: auto;
-    min-height: 0;
-    padding-top: 150px;
+    justify-content: flex-start;
+    padding: 20px;
   }
 
-  .valueArt {
-    width: 50px;
-    height: 50px;
-    margin-bottom: 14px;
+  .valueBigHead {
+    margin-bottom: 0;
+    padding-bottom: 16px;
   }
 
-  /* trips become a swipeable row */
+  .valueBig .valueIcon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .valueKicker {
+    font-size: var(--mm-fs-label);
+  }
+
+  .valueBigText {
+    margin-top: 8px;
+    font-size: var(--mm-fs-body);
+  }
+
+  /* the three checks become a tidy list */
+  .checks {
+    flex-direction: column;
+    gap: 0;
+    margin-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .checks li {
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    background: none;
+    font-size: var(--mm-fs-item);
+  }
+
+  .checks li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .valueList {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--mm-border);
+    border-radius: var(--mm-radius-lg);
+    background: var(--mm-bg);
+  }
+
+  .valueList .value {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    overflow: visible;
+    padding: 16px 18px;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .valueList .value + .value {
+    border-top: 1px solid var(--mm-border);
+  }
+
+  .valueList .valueIcon {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border-radius: 13px;
+    background: var(--mm-lavender-soft);
+    color: var(--mm-lavender-deep);
+    box-shadow: none;
+  }
+
+  .valueIconSvg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .valueList .valueBody {
+    gap: 3px;
+    margin-top: 0;
+  }
+
+  .valueTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .valueText {
+    font-size: var(--mm-fs-body);
+    line-height: 1.55;
+  }
+
+  /* trips become a swipeable row: smaller cards, about two in view, the edge fades to hint at more */
   .trips {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--mm-gutter);
     margin: 0 calc(-1 * var(--mm-gutter));
     padding: 0 var(--mm-gutter) 6px;
     scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 86%, transparent 100%);
   }
 
   .trips::-webkit-scrollbar {
@@ -2748,22 +2582,25 @@ a.bizValue:hover {
   }
 
   .trip {
-    flex: 0 0 62%;
+    flex: 0 0 42%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--mm-radius-md);
     scroll-snap-align: start;
+  }
+
+  .trip:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .tripName {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
   }
 
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* value icons rest in their finished state */
-  .viCheck {
-    stroke-dashoffset: 0;
-  }
-
-  .viRing {
-    stroke-dashoffset: 30;
-  }
-
   /* story illustrations rest in their "done" frame */
   .saDoor {
     transform: translateY(-62px);
@@ -2782,6 +2619,8 @@ a.bizValue:hover {
   .billRow,
   .saRing,
   .saWave,
+  .saRipple,
+  .saAnswer,
   .saDrive,
   .saSpeed,
   .saDoor,
@@ -2789,62 +2628,31 @@ a.bizValue:hover {
   .saField rect,
   .saPrice,
   .saBooked,
-  .viCoin,
-  .viCarBody,
-  .viSpark,
-  .viBubble,
-  .viBar,
-  .viHand,
-  .viRing,
-  .viButton,
-  .viRow,
-  .viBadge,
-  .viCheck,
   .purposeBadge img,
-  .chip,
-  .heroSpark,
-  .routeCar,
   .orbitLine,
   .hub::before,
-  .hubCar,
-  .suvBody,
-  .suvWheel,
-  .suvRoad,
-  .suvSpeed line,
+  .hubLogoWrap,
+  .hubLogo,
+  .hubPulse,
   .sdgTile {
     animation: none;
   }
 
-  .tripImg,
-  .pass {
+  .tripImg {
     transition: none;
   }
 
   .trip:hover .tripImg {
     transform: none;
   }
-
-  .heroVisual:hover .pass {
-    transform: rotate(-3deg);
-  }
 }
 
 /* Phones: the shared type scale (styles/tokens.css) */
 @media (max-width: 760px) {
-  .passBrand,
   .billRow,
   .float,
   .floatText span {
     font-size: var(--mm-fs-label);
-  }
-
-  .bizNote,
-  .bizTag {
-    font-size: var(--mm-fs-body);
-  }
-
-  .bizValue {
-    font-size: var(--mm-fs-title);
   }
 
   .tripName {

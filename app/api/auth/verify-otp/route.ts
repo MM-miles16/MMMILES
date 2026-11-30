@@ -147,6 +147,9 @@ export async function POST(req: Request) {
       token, // Keep token in body for client backward compatibility
       user_id: user.id,
       phone: user.phone,
+      // First login with this number (told only after the code is verified, so the login page
+      // can't be used to check whether someone else's number is registered)
+      isNew: isFirstTimeLogin,
       message: "OTP verified successfully",
     });
 

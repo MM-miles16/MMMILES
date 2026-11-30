@@ -723,15 +723,6 @@
   min-height: 60vh;
 }
 
-.spinner {
-  width: 34px;
-  height: 34px;
-  border: 3px solid var(--mm-mist-strong);
-  border-top-color: var(--mm-midnight);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
 /* ── Profile ── */
 .notice {
   display: flex;
@@ -1639,7 +1630,6 @@ textarea.input {
 @media (prefers-reduced-motion: reduce) {
   .view,
   .shimmer,
-  .spinner,
   .sheet,
   .sheetBackdrop {
     animation-duration: 0.01ms;
@@ -1730,20 +1720,35 @@ textarea.input {
   min-width: 0;
 }
 
+/* Back (phones, inside a section): a grey pill on its own line, big enough to hit with a thumb */
+.backRow {
+  flex: 0 0 100%;
+  margin: -2px 0 0;
+}
+
 .back {
   display: inline-flex;
-  flex: 0 0 100%;
   align-items: center;
-  gap: 2px;
-  margin: -4px 0 2px -6px;
-  padding: 6px 6px;
+  gap: 6px;
+  height: 38px;
+  padding: 0 16px 0 12px;
   border: 0;
-  background: none;
-  color: var(--mm-lavender-deep);
+  border-radius: var(--mm-radius-pill);
+  background: #efeff3;
+  color: var(--mm-ink);
   font-family: var(--mm-font);
-  font-size: calc(15px - var(--mm-text-trim));
+  font-size: calc(var(--mm-fs-title, calc(13px - var(--mm-text-trim))) - 1.5px);
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.back:hover {
+  background: #e6e6ec;
+}
+
+.back:active {
+  background: #dedee6;
 }
 
 .subhead {
@@ -2381,12 +2386,6 @@ textarea.input {
   line-height: 1.55;
 }
 
-.addrLandmark {
-  margin: 0;
-  color: var(--mm-muted);
-  font-size: calc(14px - var(--mm-text-trim));
-}
-
 .addrActions {
   display: flex;
   flex-wrap: wrap;
@@ -2490,6 +2489,23 @@ textarea.input {
   gap: 1px;
   color: var(--mm-ink);
   font-size: calc(15px - var(--mm-text-trim));
+}
+
+/* Your hosting (hosts): the home-delivery switch inside its card */
+.hostSwitch {
+  margin-top: 12px;
+}
+
+.hostHelp {
+  margin: 18px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+}
+
+.hostHelp a {
+  color: var(--mm-lavender-deep);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 /* Refer & earn */
@@ -4447,5 +4463,664 @@ textarea.input {
 
   .perk .btn {
     width: 100%;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   App frame (desktop and laptop, 1024px+): full screen — a white sidebar the full height of the
+   screen (logo, sections, you, log out) and a soft grey work area with a top bar
+   (greeting, date, chat, updates, home, you). The site header is hidden here.
+   Phones and tablets keep the account menu layout (.shell is transparent).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.shell {
+  display: contents;
+}
+
+.topbar,
+.sideLogo,
+.sideUser {
+  display: none;
+}
+
+/* Full-height sizes: laptops show the dashboard at 80–90%, which shrinks vh too */
+.page {
+  --dash-vh: 100vh;
+}
+
+@media (min-width: 1000px) and (max-width: 1439px) and (hover: hover) and (pointer: fine) {
+  .page {
+    --dash-vh: calc(100vh / 0.8);
+  }
+}
+
+@media (min-width: 1440px) and (max-width: 1599px) and (hover: hover) and (pointer: fine) {
+  .page {
+    --dash-vh: calc(100vh / 0.9);
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    display: block;
+    min-height: var(--dash-vh);
+    padding: 0;
+    background: #f7f7fa;
+  }
+
+  .shell {
+    --side-w: 272px;
+    display: grid;
+    grid-template-columns: var(--side-w) minmax(0, 1fr);
+    align-items: start;
+    min-height: var(--dash-vh);
+    overflow: clip;
+    background: linear-gradient(to right, #fff calc(var(--side-w) - 1px), #ececf1 calc(var(--side-w) - 1px), #ececf1 var(--side-w), #f7f7fa var(--side-w));
+  }
+
+  /* Sidebar */
+  .side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: var(--dash-vh);
+    padding: 26px 18px 18px;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .sideLogo {
+    display: inline-flex;
+    align-self: flex-start;
+    margin: 0 0 26px;
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
+
+  .sideLogo img {
+    width: auto;
+    height: 30px;
+  }
+
+  .sideLogo:focus-visible {
+    outline: 2px solid var(--mm-lavender-deep);
+    outline-offset: 2px;
+  }
+
+  .nav {
+    flex: 1;
+    align-content: start;
+    min-height: 0;
+    margin: 0 -6px;
+    padding: 0 6px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navGroup + .navGroup {
+    margin-top: 14px;
+  }
+
+  .side .navItem:hover:not(.navActive) {
+    background: var(--mm-mist);
+  }
+
+  /* Selected section: a solid lavender pill, like the brand accent */
+  .navActive,
+  .navActive:hover {
+    border-color: transparent;
+    background: var(--mm-lavender);
+    color: var(--mm-ink);
+    font-weight: 600;
+    box-shadow: 0 12px 24px -18px rgba(107, 87, 196, 0.8);
+  }
+
+  .navActive .navIcon {
+    color: var(--mm-lavender-deep);
+    box-shadow: none;
+  }
+
+  /* Log out, alone at the foot of the sidebar */
+  .sideUser {
+    display: block;
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--mm-border);
+  }
+
+  /* Log out: a quiet centred button (icon + text); hover only greys it, no red */
+  .sideLogout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 42px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: none;
+    color: var(--mm-muted);
+    font-family: var(--mm-font);
+    font-size: calc(15px - var(--mm-text-trim));
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+
+  .sideLogout:hover {
+    background: #f3f3f6;
+    color: var(--mm-ink);
+  }
+
+  .sideLogout:active {
+    background: #ececf1;
+  }
+
+  .sideLogout:focus-visible {
+    outline: 2px solid var(--mm-lavender-deep);
+    outline-offset: 2px;
+  }
+
+  /* Work area */
+  .main {
+    padding: 0 var(--mm-gutter) 48px;
+  }
+
+  /* The top bar stays at the top while the section scrolls under it (user, 2026-11-29). It runs
+     the full width of the work area so nothing shows beside it; the line under it keeps to the
+     content width, and a soft shadow fades in once the page has scrolled. */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0 calc(-1 * var(--mm-gutter)) 30px;
+    padding: 26px var(--mm-gutter) 22px;
+    background:
+      linear-gradient(#e8e8ee, #e8e8ee) bottom center / calc(100% - 2 * var(--mm-gutter)) 1px no-repeat,
+      #f7f7fa;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .topbar {
+      animation: topbarLift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 60px;
+    }
+  }
+
+  @keyframes topbarLift {
+    from {
+      box-shadow: 0 14px 28px -24px rgba(34, 34, 46, 0);
+    }
+    to {
+      box-shadow: 0 14px 28px -24px rgba(34, 34, 46, 0.45);
+    }
+  }
+
+  .topText {
+    min-width: 0;
+  }
+
+  .topHello {
+    margin: 0;
+    color: var(--mm-ink);
+    font-size: calc(21px - var(--mm-text-trim));
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .topDate {
+    margin: 3px 0 0;
+    color: var(--mm-muted);
+    font-size: max(calc(11px + var(--mm-text-plus)), calc(14px - var(--mm-text-trim)));
+  }
+
+  .topActions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .topChat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 18px;
+    border: 1px solid #e6dffa;
+    border-radius: 14px;
+    background: #f7f4fe;
+    color: var(--mm-lavender-deep);
+    font-family: var(--mm-font);
+    font-size: calc(15px - var(--mm-text-trim));
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
+  }
+
+  .topChat:hover {
+    border-color: #d6cbf6;
+    background: var(--mm-lavender-soft);
+  }
+
+  .topIcon {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid #e6e6ec;
+    border-radius: 14px;
+    background: var(--mm-bg);
+    color: var(--mm-ink-2);
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      background 0.2s;
+  }
+
+  .topIcon:hover {
+    border-color: #d6cbf6;
+    color: var(--mm-lavender-deep);
+  }
+
+  .topIconOn,
+  .topIconOn:hover {
+    border-color: #d6cbf6;
+    background: var(--mm-lavender-soft);
+    color: var(--mm-lavender-deep);
+  }
+
+  /* Small label under icon-only buttons */
+  .topIcon::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 5;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--mm-midnight);
+    color: var(--mm-on-dark);
+    font-family: var(--mm-font);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -4px);
+    pointer-events: none;
+    transition:
+      opacity 0.15s,
+      transform 0.15s;
+  }
+
+  .topIcon:hover::after,
+  .topIcon:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .topUser {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 4px;
+    padding: 4px 16px 4px 4px;
+    border: 1px solid #e6e6ec;
+    border-radius: var(--mm-radius-pill);
+    background: var(--mm-bg);
+    color: inherit;
+    font-family: var(--mm-font);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .topUser:hover {
+    border-color: #d6cbf6;
+  }
+
+  .topChat:focus-visible,
+  .topIcon:focus-visible,
+  .topUser:focus-visible {
+    outline: 2px solid var(--mm-lavender-deep);
+    outline-offset: 2px;
+  }
+
+  .topAvatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--mm-lavender-soft) 0%, var(--mm-sky-soft) 100%);
+    color: var(--mm-lavender-deep);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .topUserText {
+    color: var(--mm-ink);
+    font-size: calc(15px - var(--mm-text-trim));
+    font-weight: 600;
+  }
+
+  /* Profile is the open section */
+  .topUserOn,
+  .topUserOn:hover {
+    border-color: #d6cbf6;
+    background: var(--mm-lavender-soft);
+  }
+
+  .topUserOn .topAvatar {
+    background: var(--mm-bg);
+  }
+
+  /* Section titles sit under the top bar, a step smaller */
+  .main .title {
+    font-size: calc(30px - var(--mm-text-trim));
+  }
+}
+
+/* Shorter screens (most laptops): a tighter menu so every section fits */
+@media (min-width: 1024px) and (max-height: 960px) {
+  .sideLogo {
+    margin-bottom: 18px;
+  }
+
+  .side .navItem {
+    height: 42px;
+  }
+
+  .navGroup + .navGroup {
+    margin-top: 10px;
+  }
+
+  .sideUser {
+    padding-top: 10px;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .topIcon::after {
+    transition: none;
+  }
+}
+
+/* ── My trips: handover codes ──
+   Pickup code (lavender) before the trip, return code (green) during it: tell it to the host, who
+   enters it to start / end the trip. */
+.chipOnTrip {
+  background: #e6f6ec;
+  color: #1c7a43;
+}
+
+.tripCode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--mm-lavender);
+  border-radius: 16px;
+  background: #faf8ff;
+}
+
+.tripCodeReturn {
+  border-color: #9fd8b5;
+  background: #f1faf4;
+}
+
+.tripCodeIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.tripCodeReturn .tripCodeIcon {
+  background: #e6f6ec;
+  color: #1c7a43;
+}
+
+.tripCodeText {
+  min-width: 0;
+}
+
+.tripCodeTitle {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.tripCodeHelp {
+  margin: 2px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(13px - var(--mm-text-trim));
+  line-height: 1.45;
+}
+
+.tripCodeDigits {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+
+.tripCodeDigits span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 50px;
+  border-radius: 12px;
+  background: var(--mm-bg);
+  box-shadow: inset 0 0 0 1.5px var(--mm-border);
+  color: var(--mm-ink);
+  font-size: calc(24px - var(--mm-text-trim));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* phones: the digits get their own row, big and centred */
+@media (max-width: 760px) {
+  .tripCode {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .tripCodeTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .tripCodeHelp {
+    font-size: var(--mm-fs-label);
+  }
+
+  .tripCodeDigits {
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tripCodeDigits span {
+    width: 52px;
+    height: 58px;
+    font-size: 28px;
+  }
+}
+
+
+/* Host view: every status chip is plain grey, no colour (the attribute is set on <body> by the
+   dashboard while the host view is open, so pop-ups match too) */
+:global(body[data-host-view]) .chip,
+:global(body[data-admin-view]) .chip {
+  height: 34px; /* 3px more room on every side */
+  padding: 0 15px;
+  background: #efeff3;
+  color: var(--mm-ink-2);
+}
+
+:global(body[data-host-view]) .cardHead .chip,
+:global(body[data-admin-view]) .cardHead .chip {
+  height: 30px;
+  padding: 0 13px;
+}
+
+:global(body[data-host-view]) .chipMuted,
+:global(body[data-admin-view]) .chipMuted {
+  color: var(--mm-muted);
+}
+
+/* ── A note that opens with "View more" (MoreText; the clamp is phones only) ── */
+.moreText {
+  margin: 0;
+}
+
+.moreBtn {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: text-decoration-color 0.2s;
+}
+
+.moreBtn:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ══ Phones: each section opens with an app bar (round back button, 18px title, action on the
+   right, the lead under it) and no text anywhere is bigger than 18px ══ */
+@media (max-width: 760px) {
+  .page,
+  .sheetRoot {
+    --mm-fs-display: 18px;
+    --mm-fs-h1: 18px;
+    --mm-fs-h2: 18px;
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title action"
+      "lead lead";
+    align-items: center;
+    gap: 6px 12px;
+    margin-bottom: 16px;
+  }
+
+  .headBack {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back title action"
+      "lead lead lead";
+  }
+
+  .headText {
+    display: contents;
+  }
+
+  .backRow {
+    grid-area: back;
+    margin: 0;
+  }
+
+  .back {
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .backText {
+    display: none;
+  }
+
+  .head .title {
+    grid-area: title;
+    overflow: hidden;
+    font-size: 18px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .head .lead {
+    grid-area: lead;
+    margin: 0;
+    color: var(--mm-muted);
+    font-size: var(--mm-fs-body);
+    line-height: 1.5;
+  }
+
+  .headAction {
+    display: flex;
+    grid-area: action;
+  }
+
+  .head .btn {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--mm-radius-pill);
+    font-size: var(--mm-fs-item);
+  }
+
+  .tileValue,
+  .statValue,
+  .profileName,
+  .avatarLg,
+  .refTitle {
+    font-size: 18px;
+  }
+
+  .moreText {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .moreTextOpen {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+    line-clamp: none;
+  }
+
+  .moreBtn {
+    font-size: var(--mm-fs-label);
   }
 }

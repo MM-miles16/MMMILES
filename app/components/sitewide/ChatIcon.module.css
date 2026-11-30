@@ -1,0 +1,96 @@
+/* Lines type in one after the other, then the bubble wiggles */
+.icon {
+  flex: none;
+  overflow: visible;
+  transform-origin: 30% 85%;
+  animation: chatWiggle 3.6s ease-in-out infinite;
+}
+
+.line1,
+.line2 {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.line1 {
+  animation: chatType1 3.6s ease-in-out infinite;
+}
+
+.line2 {
+  animation: chatType2 3.6s ease-in-out infinite;
+}
+
+:global(button):hover > .icon,
+:global(button):hover > .icon .line1,
+:global(button):hover > .icon .line2 {
+  animation-duration: 1.8s;
+}
+
+@keyframes chatType1 {
+  0%,
+  8% {
+    stroke-dashoffset: 1;
+  }
+
+  28%,
+  86% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes chatType2 {
+  0%,
+  30% {
+    stroke-dashoffset: 1;
+  }
+
+  48%,
+  86% {
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes chatWiggle {
+  0%,
+  56%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  62% {
+    transform: rotate(-9deg) scale(1.06);
+  }
+
+  68% {
+    transform: rotate(7deg) scale(1.06);
+  }
+
+  74% {
+    transform: rotate(-3deg) scale(1);
+  }
+
+  80% {
+    transform: rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon,
+  .line1,
+  .line2 {
+    animation: none;
+  }
+
+  .line1,
+  .line2 {
+    stroke-dashoffset: 0;
+  }
+}

@@ -25,7 +25,7 @@ export async function GET(request) {
     }
 
     const SELECT =
-      "id,make,model,city,vehicle_type,fuel_type,transmission_type,seating_capacity,base_daily_rate,trending,vehicle_images(image_url,is_primary)";
+      "id,make,model,city,vehicle_type,fuel_type,transmission_type,seating_capacity,base_daily_rate,trending,range_km_limit,vehicle_images(image_url,is_primary)";
     const query = async (filters) => {
       const url = new URL(`${SUPABASE_URL}/rest/v1/vehicles`);
       for (const [k, v] of Object.entries(filters)) url.searchParams.set(k, v);
@@ -64,6 +64,8 @@ export async function GET(request) {
         transmission: v.transmission_type,
         seats: v.seating_capacity,
         pricePerDay: v.base_daily_rate,
+        // km the trip includes: null = unlimited
+        kmLimit: Number(v.range_km_limit?.range_km_limit) || null,
         trending: Boolean(v.trending),
         showcase: Boolean(v.showcase),
         image: path ? (path.startsWith("http") ? path : `${IMAGE_BASE}${path}`) : null,

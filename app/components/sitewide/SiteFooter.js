@@ -99,7 +99,6 @@ export default function SiteFooter({ directory }) {
 
         <div className={styles.bottom}>
           <p>© {new Date().getFullYear()} MM Miles. All rights reserved.</p>
-          <p>Open 24×7 · Chennai, Tamil Nadu</p>
         </div>
       </div>
     </footer>

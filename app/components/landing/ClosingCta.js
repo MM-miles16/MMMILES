@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Check, MapPin } from "lucide-react";
+import { Check, Headset, MapPin, ShieldCheck } from "lucide-react";
 import HostMap from "./HostMap";
 import ui from "./ui.module.css";
 import styles from "./ClosingCta.module.css";
@@ -56,7 +56,9 @@ export default function ClosingCta() {
                 <Tag n="02">24/7 host support</Tag>
                 <span className={styles.supportRow}>
                   <span className={styles.note}>A dedicated team on call or WhatsApp, day or night</span>
-                  <Image src="/landing/3d/headphone.webp" alt="" width={120} height={120} className={styles.supportArt} />
+                  <span className={styles.supportArt} aria-hidden="true">
+                    <Headset strokeWidth={1.9} />
+                  </span>
                 </span>
               </span>
             </span>
@@ -83,7 +85,9 @@ export default function ClosingCta() {
             <span className={`${styles.card} ${styles.white} ${styles.otp}`}>
               <Tag n="04">OTP pickup &amp; drop</Tag>
               <span className={styles.shieldWrap}>
-                <Image src="/landing/3d/shield.webp" alt="" width={160} height={160} className={styles.shield} />
+                <span className={styles.shield} aria-hidden="true">
+                  <ShieldCheck strokeWidth={1.6} />
+                </span>
                 <span className={styles.badge}>
                   <Check size={13} strokeWidth={3} aria-hidden="true" /> OTP verified
                 </span>

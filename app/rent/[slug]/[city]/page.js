@@ -1,19 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cars, getCarBySlug } from "@/lib/cars";
-import { getActiveCities, getCityBySlug, cityRobots } from "@/lib/cities";
+import { canonicalCity, getActiveCities, getCityBySlug, cityRobots } from "@/lib/cities";
 
-import Hero from "@/app/components/Hero";
-import HomeContent from "@/app/components/HomeContent";
-import AdvantageSection from "@/app/components/AdvantageSection";
-import OffersSection from "@/app/components/OfferSection";
-import DriveDiscoverSection from "@/app/components/DriveDiscoverSection";
-import BookingSteps from "@/app/components/BookingSteps";
-import GuidePage from "@/app/components/guide";
-import ReviewSlider from "@/app/components/ReviewSlider";
-import ReviewSection from "@/app/components/ReviewSection";
-import BecomeHost from "@/app/components/BecomeHost";
-import FAQSection from "@/app/components/FAQSection";
+import LandingPage from "@/app/components/landing/LandingPage";
+import { getFleetSummary, getHomeFaqs, tripsPhrase } from "@/lib/landing";
+
+// The landing page's design with this car's words; prices refresh hourly
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const params = [];
@@ -52,6 +46,11 @@ export default async function CarCityPage({ params }) {
   const otherCities = getActiveCities().filter((c) => c.slug !== city.slug);
   const relatedCars = cars.filter((c) => c.type === car.type && c.slug !== car.slug).slice(0, 5);
 
+  // Live fleet ("from" prices) and the FAQs shown on the page (also the FAQ schema)
+  const fleetCity = canonicalCity(city.name);
+  const summary = await getFleetSummary(fleetCity);
+  const faqs = getHomeFaqs(summary, { city: city.name, citySlug: city.slug, model: { slug: car.slug, name: car.name } });
+
   const schemas = [
     {
       "@context": "https://schema.org", "@type": "Product",
@@ -66,15 +65,7 @@ export default async function CarCityPage({ params }) {
         seller: { "@type": "Organization", name: "MM Miles" },
       },
     },
-    {
-      "@context": "https://schema.org", "@type": "FAQPage",
-      mainEntity: [
-        { "@type": "Question", name: `What is the price to rent ${car.name} in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `₹${car.pricePerHour}/hour or ₹${car.pricePerDay}/day. No security deposit required.` } },
-        { "@type": "Question", name: `Is there a security deposit for ${car.name} in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `No. MM Miles charges zero security deposit in ${city.name}.` } },
-        { "@type": "Question", name: `Does MM Miles offer home delivery of ${car.name} in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `Yes. We deliver ${car.name} to your doorstep across all areas of ${city.name}.` } },
-        { "@type": "Question", name: `Is ${car.name} rental unlimited km in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `Yes. All rentals in ${city.name} include unlimited km.` } },
-      ],
-    },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
       itemListElement: [
@@ -93,7 +84,7 @@ export default async function CarCityPage({ params }) {
 
       {/* ── SEO CONTENT — hidden from users via .seo-hidden ──────────────────── */}
       <section className="seo-hidden">
-        <h1>{car.name} Rental in {city.name} | Self Drive | No Deposit</h1>
+        <h2>{car.name} Rental in {city.name} | Self Drive | No Deposit</h2>
         <p>Rent {car.name} in {city.name} starting from ₹{car.pricePerHour}/hour or ₹{car.pricePerDay}/day. Zero deposit, unlimited km, home delivery across all {city.name} areas. Fully insured.</p>
 
         <h2>Why Rent {car.name} from MM Miles in {city.name}?</h2>
@@ -150,20 +141,20 @@ export default async function CarCityPage({ params }) {
         )}
       </section>
 
-      {/* ── YOUR HOMEPAGE COMPONENTS — exactly what users see ───────────────── */}
-      <main>
-        <Hero />
-        <HomeContent city={city.name} />
-        <AdvantageSection />
-        <OffersSection />
-        <DriveDiscoverSection />
-        <BookingSteps />
-        <GuidePage />
-        <ReviewSlider />
-        <ReviewSection />
-        <BecomeHost />
-        <FAQSection />
-      </main>
+      {/* What people see: the landing page, in this car's words */}
+      <LandingPage
+        faqs={faqs}
+        hero={{
+          kicker: `Doorstep delivery across ${city.name}`,
+          title: `Self-drive ${car.name} in ${city.name},`,
+          lead: `${car.description} Zero deposit, insurance included, and rentals from 6 hours to a month.`,
+        }}
+        fleetCity={fleetCity}
+        fleetFilter={{ kind: "model", slug: car.slug, name: car.name }}
+        citySlug={city.slug}
+        cityName={city.name}
+        trips={tripsPhrase(city.slug)}
+      />
     </>
   );
 }

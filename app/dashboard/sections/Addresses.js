@@ -1,12 +1,13 @@
 "use client";
 // Saved addresses for home delivery, in the "review card" panel look: one panel per address (label,
-// default tag, address, landmark; edit, set default, delete with a confirm step) and an "Add address"
+// default tag, address; edit, set default, delete with a confirm step; no landmark field, user
+// 2026-11-27) and an "Add address"
 // panel. Adding or editing opens a popup right here, with "Use my current location" to fill the
 // address in. Checkout lists these to choose from, starting with the default.
 // Before saved addresses are switched on (no table yet), the panel shows the profile address and the
 // same popup saves to the profile instead, which is what checkout uses for delivery.
 import { useEffect, useState } from "react";
-import { BriefcaseBusiness, ChevronRight, CircleAlert, CircleCheck, House, Landmark, LocateFixed, MapPin, Pencil, Plus, RotateCcw, Star, Trash2, Truck } from "lucide-react";
+import { BriefcaseBusiness, ChevronRight, CircleAlert, CircleCheck, House, LocateFixed, MapPin, Pencil, Plus, RotateCcw, Star, Trash2, Truck } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { makeAuthenticatedRequest } from "../../../lib/customSupabaseClient";
 import { deliveryText } from "../../../lib/addressText";
@@ -20,7 +21,7 @@ const LABELS = [
   { id: "Other", Icon: MapPin },
 ];
 const iconFor = (label) => (/^home$/i.test(label) ? House : /^work$/i.test(label) ? BriefcaseBusiness : MapPin);
-const BLANK = { id: null, preset: "Home", custom: "", address: "", landmark: "", isDefault: false };
+const BLANK = { id: null, preset: "Home", custom: "", address: "", isDefault: false };
 
 /* ---------- the add / edit popup ---------- */
 
@@ -195,24 +196,6 @@ function AddressSheet({ form, setForm, mode, firstAddress, saving, onSave, onClo
             )}
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="ad-landmark">
-              Landmark <span className={styles.fieldOptional}>(optional)</span>
-            </label>
-            <span className={styles.control}>
-              <Landmark className={styles.controlIcon} size={18} strokeWidth={2} aria-hidden="true" />
-              <input
-                id="ad-landmark"
-                className={`${styles.input} ${styles.withIcon}`}
-                maxLength={120}
-                value={form.landmark}
-                onChange={(e) => update({ landmark: e.target.value })}
-                placeholder="Near a temple, school, metro station"
-              />
-            </span>
-            <span className={styles.fieldHint}>Helps our driver find you quickly.</span>
-          </div>
-
           {saved && !firstAddress && (
             <label className={styles.switchRow}>
               <input type="checkbox" checked={form.isDefault} onChange={(e) => update({ isDefault: e.target.checked })} />
@@ -245,7 +228,7 @@ export default function Addresses({ onBack, profile, onProfileSaved }) {
     if (mode === "profile") return setForm({ ...BLANK, address: profileAddress, editing: Boolean(profileAddress) });
     if (!a) return setForm({ ...BLANK, isDefault: list.length === 0 });
     const preset = ["Home", "Work"].find((p) => p.toLowerCase() === a.label.toLowerCase()) || "Other";
-    setForm({ id: a.id, preset, custom: preset === "Other" ? a.label : "", address: a.address, landmark: a.landmark, isDefault: a.isDefault });
+    setForm({ id: a.id, preset, custom: preset === "Other" ? a.label : "", address: a.address, isDefault: a.isDefault });
   };
 
   // Saved addresses go to the dashboard API; before that exists, to the profile (used by checkout)
@@ -254,13 +237,13 @@ export default function Addresses({ onBack, profile, onProfileSaved }) {
     try {
       if (mode === "saved") {
         const label = form.preset === "Other" ? form.custom.trim() : form.preset;
-        const body = { label, address: form.address.trim(), landmark: form.landmark.trim(), isDefault: form.isDefault || list.length === 0 };
+        const body = { label, address: form.address.trim(), isDefault: form.isDefault || list.length === 0 };
         api.replace(form.id ? await send(`/api/dashboard/addresses/${form.id}`, "PATCH", body) : await send("/api/dashboard/addresses", "POST", body));
         toast.success(form.id ? "Address updated" : "Address saved");
       } else {
         const me = readToken();
         if (!me?.sub) throw new Error("Please log in again to save your address.");
-        const address = deliveryText(form.address, form.landmark);
+        const address = deliveryText(form.address);
         const existing = await makeAuthenticatedRequest("GET", `customers?user_id=eq.${me.sub}&select=id`);
         const opts = { headers: { "Content-Type": "application/json", Prefer: "return=minimal" } };
         if (existing?.length) await makeAuthenticatedRequest("PATCH", `customers?user_id=eq.${me.sub}`, { ...opts, body: JSON.stringify({ address }) });
@@ -375,7 +358,6 @@ export default function Addresses({ onBack, profile, onProfileSaved }) {
               }
             >
               {a.address}
-              {a.landmark && <span className={styles.cardSub}>Near {a.landmark}</span>}
             </Card>
           ))}
 

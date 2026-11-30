@@ -1,13 +1,23 @@
 "use client";
-
+// Host registration done, in the same card as the steps (every step ticked, the envelope picture on
+// the left): a short welcome, what happens next as a small timeline, and the host panel. Only for a
+// host who has just registered (otherwise back to the right step); Back from here always goes Home,
+// never into a finished DigiLocker step.
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import styles from "../HostRegistration.module.css";
+import { CarFront, LayoutDashboard, Wallet } from "lucide-react";
+import RegShell from "../RegShell";
+import styles from "../reg.module.css";
+
+const NEXT = [
+  { Icon: LayoutDashboard, title: "Open the host panel", text: "Your cars, bookings and payouts in one place." },
+  { Icon: CarFront, title: "List your car", text: "Add it with photos and the dates it's free." },
+  { Icon: Wallet, title: "Go live and start earning", text: "Bookings come in, payouts within 7 days." },
+];
 
 export default function RegistrationSuccess() {
   const router = useRouter();
-  const [hostName, setHostName] = useState("Host");
+  const [hostName, setHostName] = useState("");
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
@@ -30,64 +40,46 @@ export default function RegistrationSuccess() {
       }
     };
     checkRegistration();
-    // OAuth creates several browser history entries. After completion, Back
-    // always returns to Home rather than reopening a completed KYC step.
     window.history.pushState({ hostRegistrationComplete: true }, "", window.location.href);
     window.addEventListener("popstate", sendBackToHome);
-    if (typeof window !== "undefined") {
-      const name = sessionStorage.getItem("registered_host_name");
-      if (name) {
-        setHostName(name);
-      }
-    }
+    setHostName((sessionStorage.getItem("registered_host_name") || "").trim().split(" ")[0]);
     return () => window.removeEventListener("popstate", sendBackToHome);
   }, [router]);
 
   if (checking) return null;
 
   return (
-    <section className={styles.hregSuccessSection}>
-      <div className={styles.hregSuccessCard}>
-        <Image
-          src="/success-mail.webp"
-          alt="Success"
-          width={280}
-          height={190}
-          priority
-          className={styles.hregSuccessImage}
-        />
-
-        <h1 className={styles.hregSuccessH1}>
-          Congratulations
-        </h1>
-
-        <h3 className={styles.hregSuccessH3}>
-          Congratulations {hostName}! Your host account setup is complete.
-        </h3>
-
-        <div className={styles.hregSuccessButtons}>
-          <button
-            className={styles.hregExploreBtn}
-            onClick={() => window.location.assign("https://host-dashboard.mmmiles.com")}
-          >
-            HOST PANEL
-          </button>
-
-          <button
-            className={styles.hregDownloadBtn}
-          >
-            DOWNLOAD APP
-          </button>
-        </div>
-
-        <p className={styles.hregSuccessText}>
-          You can log in to the Host Panel, list your car in your
-          location, and start earning with MMMiles today.
-          
-          Download the app and take full control of your
-          car hosting experience.
-        </p>
+    <RegShell
+      step={4}
+      titleId="done-title"
+      title={hostName ? `You're a host now, ${hostName}!` : "You're a host now!"}
+      lead="Your host account is ready. List your car in the host panel and start earning with MM Miles."
+    >
+      <div className={styles.next}>
+        <h2 className={styles.blockTitle}>What happens next</h2>
+        <ol className={styles.nextList}>
+          {NEXT.map(({ Icon, title, text }) => (
+            <li key={title}>
+              <span className={styles.nextIcon} aria-hidden="true">
+                <Icon size={20} strokeWidth={1.8} />
+              </span>
+              <span className={styles.nextCopy}>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
-    </section>
+
+      <div className={styles.doneActions}>
+        <a href="/dashboard?tab=hosting" className={styles.primary}>
+          Open host panel
+        </a>
+        <button type="button" className={styles.secondary} onClick={() => window.location.replace("/")}>
+          Back to home
+        </button>
+      </div>
+    </RegShell>
   );
 }

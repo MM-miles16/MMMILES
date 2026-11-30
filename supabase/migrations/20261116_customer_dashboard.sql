@@ -56,8 +56,9 @@ create unique index if not exists customer_addresses_one_default
   on public.customer_addresses (user_id) where is_default;
 alter table public.customer_addresses enable row level security;
 
--- 4. Referrals: you and your friend each get a ₹200 coupon once your friend completes their
---    first trip. A friend joins through mmmiles.com/?ref=CODE and counts only on a first login.
+-- 4. Referrals: the inviter gets a ₹200 coupon as soon as a friend joins through
+--    mmmiles.com/?ref=CODE (counted only on the friend's first login); the friend gets the usual
+--    ₹350 off their first trip.
 create table if not exists public.referral_codes (
   user_id uuid primary key references public.users(id) on delete cascade,
   code text not null unique check (code ~ '^[A-Z0-9]{6,12}$'),

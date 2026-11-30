@@ -1,0 +1,95 @@
+/* The chatbot icon (BotIcon.js): midnight robot, white face screen, deep-lavender antenna tip */
+.bot {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.ink,
+.tail {
+  fill: var(--mm-midnight, #22222e);
+}
+
+.tail {
+  stroke: var(--mm-midnight, #22222e);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.visor {
+  fill: #fff;
+}
+
+/* eyes blink now and then */
+.eye {
+  fill: var(--mm-midnight, #22222e);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  95% {
+    transform: scaleY(0.15);
+  }
+}
+
+/* the antenna tip glows softly */
+.tip {
+  fill: var(--mm-lavender-deep, #6b57c4);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 2.2s ease-in-out infinite;
+}
+
+@keyframes glow {
+  50% {
+    fill: #9a87ea;
+    transform: scale(1.22);
+  }
+}
+
+/* a little "hi" tilt every few seconds */
+.head {
+  transform-box: view-box;
+  transform-origin: 16px 27px;
+  animation: hi 5.4s ease-in-out infinite;
+}
+
+@keyframes hi {
+  0%,
+  72%,
+  100% {
+    transform: none;
+  }
+
+  78% {
+    transform: rotate(-9deg);
+  }
+
+  84% {
+    transform: rotate(7deg);
+  }
+
+  90% {
+    transform: rotate(-3deg);
+  }
+
+  95% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eye,
+  .tip,
+  .head {
+    animation: none;
+  }
+}

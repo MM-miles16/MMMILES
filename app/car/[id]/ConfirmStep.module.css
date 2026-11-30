@@ -1,0 +1,634 @@
+/* "Confirm and pay" inside the car page's booking card (ConfirmStep.js): a back arrow and title,
+   the trip, your details, documents, price, terms and Pay. Phones use the shared phone type scale. */
+
+/* head, a middle that scrolls inside the card on computers (the card has a max height there), and
+   Pay at the foot. Phones and tablets: the card simply grows. */
+.step {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  animation: stepIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-inline: calc(-1 * var(--card-pad, 22px));
+  padding-inline: var(--card-pad, 22px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(22, 22, 29, 0.18) transparent;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mm-mist);
+  color: var(--mm-ink);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.back:hover:not(:disabled) {
+  background: var(--mm-lavender-soft);
+}
+
+.back:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.title {
+  margin: 0;
+  font-size: calc(17px - var(--mm-text-trim));
+  font-weight: 600;
+  outline: none;
+}
+
+/* the trip: dates and pickup / delivery, with Change */
+.trip {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 12px 70px 12px 14px;
+  border: 1px solid var(--mm-border);
+  border-radius: 16px;
+  background: var(--mm-mist);
+}
+
+.trip .link {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+}
+
+.trip .line {
+  align-items: flex-start;
+  margin: 0;
+}
+
+.trip .line svg {
+  margin-top: 0.15em;
+}
+
+.block {
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f0f4;
+}
+
+.line span {
+  min-width: 0;
+}
+
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+}
+
+.line svg {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.blockTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.blockHead .blockTitle {
+  margin-bottom: 0;
+}
+
+.blockTitle svg {
+  color: var(--mm-lavender-deep);
+}
+
+.link {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--mm-lavender-deep);
+  font-family: var(--mm-font);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.summary {
+  display: grid;
+  gap: 2px;
+  margin: 10px 0 0;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+}
+
+.summary strong {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--mm-ink-2);
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--mm-border);
+  border-radius: 13px;
+  outline: 0;
+  background: var(--mm-bg);
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: 16px; /* no zoom-in on iPhones */
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.field input:focus {
+  border-color: var(--mm-lavender-deep);
+  box-shadow: 0 0 0 4px rgba(107, 87, 196, 0.14);
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--mm-muted);
+  font-size: calc(13px - var(--mm-text-trim));
+  line-height: 1.45;
+}
+
+.form .hint {
+  margin: 0;
+}
+
+.good,
+.bad {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: calc(13px - var(--mm-text-trim));
+  line-height: 1.45;
+}
+
+.good {
+  background: #e6f6ec;
+  color: #1c7a43;
+}
+
+.bad {
+  background: #fff1f3;
+  color: #b4233f;
+}
+
+/* documents: two choices */
+.options {
+  display: grid;
+  gap: 8px;
+}
+
+.option {
+  border: 1.5px solid var(--mm-border);
+  border-radius: 16px;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+/* Edit: the card that comes back fades in (the picked one stays still) */
+@media (prefers-reduced-motion: no-preference) {
+  .optionsReveal .option:not(.optionOn) {
+    animation: stepIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+.optionOn {
+  border-color: var(--mm-lavender-deep);
+  background: #faf8ff;
+}
+
+/* Once one is picked only that card shows (Edit brings the other back, fading in) */
+.optionsSet .optionOn .optionMain {
+  cursor: default;
+}
+
+.docsHead {
+  margin-bottom: 10px;
+}
+
+.linkHidden {
+  visibility: hidden;
+}
+
+.optionMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.optionIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.optionBody {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionName {
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.optionText {
+  color: var(--mm-ink-2);
+  font-size: calc(13px - var(--mm-text-trim));
+  line-height: 1.4;
+}
+
+.optionTag,
+.optionGo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-size: calc(13px - var(--mm-text-trim));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.optionTag {
+  color: #1c7a43;
+}
+
+.optionGo {
+  padding: 6px 12px;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+}
+
+/* price */
+.lines {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+}
+
+.lines dd {
+  margin: 0;
+  color: var(--mm-ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.lines .saving dt,
+.lines .saving dd {
+  color: #1c7a43;
+  font-weight: 600;
+}
+
+.lines .total {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px dashed #e2e2ea;
+}
+
+.total dt,
+.total dd {
+  color: var(--mm-ink);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 700;
+}
+
+/* terms */
+.terms {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0;
+  color: var(--mm-ink-2);
+  font-size: calc(14px - var(--mm-text-trim));
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.terms input {
+  position: absolute;
+  opacity: 0;
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 1.5px solid #c9c9d3;
+  border-radius: 7px;
+  background: var(--mm-bg);
+  color: transparent;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.terms input:checked + .tick {
+  border-color: var(--mm-midnight);
+  background: var(--mm-midnight);
+  color: #fff;
+}
+
+.terms input:focus-visible + .tick {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+.terms a {
+  color: var(--mm-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Pay */
+.foot {
+  flex: none;
+  margin: 0 calc(-1 * var(--card-pad, 22px));
+  padding: 14px var(--card-pad, 22px) 0;
+  border-top: 1px solid var(--mm-border);
+}
+
+.problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0 0 10px;
+  color: #b4233f;
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.problem svg {
+  flex: none;
+  margin-top: 0.12em;
+}
+
+.busy {
+  margin: 0 0 10px;
+  color: var(--mm-lavender-deep);
+  font-size: calc(14px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.payBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 54px;
+  border: 0;
+  border-radius: var(--mm-radius-pill);
+  background: var(--mm-midnight);
+  color: var(--mm-on-dark);
+  font-family: var(--mm-font);
+  font-size: calc(17px - var(--mm-text-trim));
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--mm-shadow-pill);
+  transition: background 0.2s;
+}
+
+.payBtn:hover:not(:disabled) {
+  background: var(--mm-midnight-hover);
+}
+
+.payBtn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.secure {
+  margin: 8px 0 0;
+  color: var(--mm-muted);
+  font-size: calc(12px - var(--mm-text-trim));
+  text-align: center;
+}
+
+/* loading: three soft bars */
+.loading {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+}
+
+.loading span {
+  height: 64px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #f1f1f5 0%, #f8f8fb 50%, #f1f1f5 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* done / failed */
+.done {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px 4px 4px;
+  text-align: center;
+  animation: stepIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.doneIcon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.doneIconWarn {
+  background: #fff1f3;
+  color: #b4233f;
+}
+
+.doneTitle {
+  margin: 0;
+  outline: none;
+  font-size: calc(20px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
+.doneText {
+  margin: 0 0 12px;
+  color: var(--mm-ink-2);
+  font-size: calc(15px - var(--mm-text-trim));
+  line-height: 1.5;
+}
+
+.back:focus-visible,
+.link:focus-visible,
+.optionMain:focus-visible,
+.payBtn:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* Phones */
+@media (max-width: 760px) {
+  .title {
+    font-size: calc(var(--mm-fs-title) + 2px);
+  }
+
+  .trip {
+    padding: 10px 64px 10px 12px;
+  }
+
+  .blockTitle,
+  .optionName,
+  .doneTitle {
+    font-size: var(--mm-fs-title);
+  }
+
+  .line,
+  .summary,
+  .lines div,
+  .terms,
+  .problem,
+  .busy,
+  .doneText {
+    font-size: var(--mm-fs-body);
+  }
+
+  .total dt,
+  .total dd {
+    font-size: var(--mm-fs-title);
+  }
+
+  .field,
+  .hint,
+  .good,
+  .bad,
+  .optionText,
+  .optionTag,
+  .optionGo,
+  .link,
+  .secure {
+    font-size: var(--mm-fs-label);
+  }
+
+  .row2 {
+    grid-template-columns: 1fr;
+  }
+
+  .payBtn {
+    height: 52px;
+    font-size: var(--mm-fs-title);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .done,
+  .loading span {
+    animation: none;
+  }
+}

@@ -17,7 +17,11 @@ function base64URLEncode(buffer: Buffer) {
 export async function GET(request: Request) {
   // Renters verify from the dashboard (?for=renter); hosts from the host registration form
   const forRenter = new URL(request.url).searchParams.get("for") === "renter";
-  const back = forRenter ? "/dashboard?tab=documents" : "/host-registration-form/verify-profile";
+  // Renters may come back to the page they started from (e.g. the car page's "Confirm and pay"):
+  // a path on this site only, never another site
+  const asked = new URL(request.url).searchParams.get("back") || "";
+  const renterBack = /^\/(?![\/\\])/.test(asked) ? asked : "/dashboard?tab=documents";
+  const back = forRenter ? renterBack : "/host-registration-form/verify-profile";
   const fail = (message: string) =>
     NextResponse.redirect(new URL(`${back}${back.includes("?") ? "&" : "?"}status=failed&error=${encodeURIComponent(message)}`, request.url), 302);
 
@@ -81,6 +85,8 @@ export async function GET(request: Request) {
     response.cookies.set("digilocker_code_verifier", codeVerifier, cookieOptions);
     // Tells the shared callback where this verification belongs
     response.cookies.set("digilocker_purpose", forRenter ? "renter" : "host", cookieOptions);
+    // Where the renter goes afterwards (read by the callback)
+    if (forRenter) response.cookies.set("digilocker_back", encodeURIComponent(renterBack), cookieOptions);
 
     return response;
   } catch (error) {

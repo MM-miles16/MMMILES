@@ -63,7 +63,7 @@
 }
 
 .links a:hover {
-  color: var(--mm-on-dark);
+  color: var(--mm-lavender);
 }
 
 .links a:focus-visible {

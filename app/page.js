@@ -1,14 +1,4 @@
-import { CityProvider } from "./context/CityContext";
-import FleetSection from "./components/FleetSection";
-import LandingHero from "./components/landing/LandingHero";
-import HowItWorks from "./components/landing/HowItWorks";
-import WhyMMMiles from "./components/landing/WhyMMMiles";
-import Offers from "./components/landing/Offers";
-import RoadTrips from "./components/landing/RoadTrips";
-import Testimonials from "./components/landing/Testimonials";
-import Faq from "./components/landing/Faq";
-import ClosingCta from "./components/landing/ClosingCta";
-import ui from "./components/landing/ui.module.css";
+import LandingPage from "./components/landing/LandingPage";
 import { getFleetSummary, getHomeFaqs } from "@/lib/landing";
 
 // Live "from" prices and fleet links are refreshed hourly
@@ -193,20 +183,8 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <main className={ui.homeType} data-mm>
-        {/* Hero search and fleet share the selected city and dates */}
-        <CityProvider>
-          <LandingHero summary={summary} />
-          <FleetSection />
-        </CityProvider>
-        <HowItWorks />
-        <WhyMMMiles />
-        <Offers />
-        <RoadTrips />
-        <Testimonials />
-        <Faq faqs={faqs} />
-        <ClosingCta />
-      </main>
+      {/* The landing page's sections (shared with the city, area, car-type and car-model pages) */}
+      <LandingPage faqs={faqs} />
     </>
   );
 }

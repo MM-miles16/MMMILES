@@ -1,33 +1,34 @@
 "use client";
-
+// Host registration, step 3 of 3: check the details, choose home delivery, accept the terms and
+// submit (/api/host/register). Needs the DigiLocker check from step 2; without it, it sends you back.
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import styles from "../HostRegistration.module.css";
+import { ArrowLeft, BadgeCheck, Check, IdCard, Info, Lock, Truck } from "lucide-react";
+import RegShell, { Field } from "../RegShell";
+import styles from "../reg.module.css";
+
+const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((e || "").trim());
 
 export default function ConfirmationPage() {
   const router = useRouter();
-
-  const [kycData, setKycData] = useState(null);
+  const [kyc, setKyc] = useState(null);
   const [loading, setLoading] = useState(true);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  // Hosts who can bring the car to the customer: the car page then offers "Home delivery"
+  const [homeDelivery, setHomeDelivery] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-
-  // Input states from localStorage
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
 
   useEffect(() => {
-    // 1. Retrieve initial form inputs from localStorage
-    if (typeof window !== "undefined") {
-      setFullName(localStorage.getItem("hreg_full_name") || "");
-      setEmail(localStorage.getItem("hreg_email") || "");
-      setAddress(localStorage.getItem("hreg_address") || "");
-    }
+    setFullName(localStorage.getItem("hreg_full_name") || "");
+    setEmail(localStorage.getItem("hreg_email") || "");
+    setAddress(localStorage.getItem("hreg_address") || "");
 
-    // 2. Fetch verified identity documents from server-side database
+    // The verified documents (server side); straight here without verifying → back to step 2
     fetch("/api/host/kyc")
       .then((res) => {
         if (!res.ok) throw new Error("Failed to contact KYC API");
@@ -35,187 +36,175 @@ export default function ConfirmationPage() {
       })
       .then((data) => {
         if (data.verified && data.kyc) {
-          setKycData(data.kyc);
+          setKyc(data.kyc);
           setFullName(data.kyc.declared_name || "");
         } else {
-          // Edge Case: If user bypassed /verify-profile and visited this page directly, redirect back
-          console.warn("Direct access detected: user has not completed KYC verification.");
           router.push("/host-registration-form/verify-profile?status=failed&error=Please complete DigiLocker verification first");
         }
         setLoading(false);
       })
       .catch((err) => {
         console.error("Failed to retrieve host KYC data:", err);
-        setError("Could not retrieve government records. Please verify again.");
+        setError("We couldn't load your verification. Please verify again.");
         setLoading(false);
       });
   }, [router]);
 
-  const handleSubmit = async () => {
-    if (!termsAccepted || submitting) return;
+  const submit = async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+    if (!emailOk(email)) return setError("Please check your email address.");
+    if (address.trim().length < 6) return setError("Please enter your address.");
+    if (!termsAccepted) return setError("Please accept the Terms and Privacy Policy to continue.");
     setSubmitting(true);
     setError("");
-
     try {
       const response = await fetch("/api/host/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          fullName: fullName,
-          email,
-          address,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName, email: email.trim(), address: address.trim(), homeDelivery }),
       });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Failed to submit host registration.");
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Failed to submit host registration.");
-      }
-
-      // Success: clear temporary inputs. The preceding history entry becomes
-      // Home so Back never exposes a completed KYC/OAuth step.
+      // Done: clear the saved answers. The entry before becomes Home, so Back never reopens a
+      // finished DigiLocker step.
       localStorage.removeItem("hreg_full_name");
       localStorage.removeItem("hreg_email");
       localStorage.removeItem("hreg_address");
-
-      // Set user's name in session storage to greet them on the success page
       sessionStorage.setItem("registered_host_name", fullName || "Host");
       window.history.replaceState(null, "", "/");
       router.push("/host-registration-form/success");
     } catch (err) {
       console.error("Submission error:", err);
-      setError(err.message || "Failed to complete registration. Please try again.");
+      setError(err.message || "We couldn't complete your registration. Please try again.");
       setSubmitting(false);
     }
   };
 
+  const nameDiffers = kyc?.aadhaar_name && fullName && fullName.toLowerCase() !== kyc.aadhaar_name.toLowerCase();
+
   return (
-    <div className={styles.hregpage}>
-      <section className={styles.hregSection}>
-        <div className={styles.hregContainer}>
-          {/* LEFT IMAGE */}
-          <div className={styles.hregLeftCard}>
-            <Image
-              src="/Best-car-hosting-registration3.webp"
-              alt="Registration"
-              fill
-              priority
-              className={styles.hregPreviewImage}
-            />
-          </div>
-
-          {/* RIGHT CARD */}
-          <div className={styles.hregRightCard}>
-            <div className={styles.hregHeader}>
-              <div className={styles.hregIconBox}>
-                <Image
-                  src="/verify-profile-icon.svg"
-                  alt="Confirmation"
-                  width={28}
-                  height={28}
-                />
-              </div>
-              <div>
-                <h2>Confirmation</h2>
-                <p>Check your Details</p>
-              </div>
-            </div>
-
-            {loading ? (
-              <div style={{ padding: "40px 0", textAlign: "center", color: "#666" }}>
-                Fetching verified government records...
-              </div>
-            ) : (
-              <>
-                <div className={styles.hregField}>
-                  <label>Full Name</label>
-                  <input
-                    type="text"
-                    value={fullName}
-                    readOnly
-                    aria-readonly="true"
-                  />
-                  {kycData?.aadhaar_name && fullName.toLowerCase() !== kycData.aadhaar_name.toLowerCase() && (
-                    <span style={{ fontSize: "11px", color: "#ff8c00", fontWeight: "600" }}>
-                      Your DigiLocker verified name is: <strong>{kycData.aadhaar_name}</strong>. Your host profile will use the name you entered.
-                    </span>
-                  )}
-                </div>
-
-                <div className={styles.hregField}>
-                  <label>Email ID</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Confirm your email"
-                  />
-                </div>
-
-                <div className={styles.hregField}>
-                  <label>Address</label>
-                  <input
-                    type="text"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Confirm your address"
-                  />
-                </div>
-
-                <div style={{ margin: "20px 0", borderTop: "1px dashed #ccc", paddingTop: "15px" }}>
-                  <p style={{ fontSize: "12px", color: "#666", fontWeight: "bold", marginBottom: "8px" }}>
-                    Verified Government Identity (Read-Only)
-                  </p>
-                  
-                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{ fontSize: "12px", display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "#777" }}>PAN status:</span>
-                      <span style={{ fontWeight: "600", color: "#28a745" }}>{kycData?.pan_number ? "✅ Verified" : "Not Provided"}</span>
-                    </div>
-                    <div style={{ fontSize: "12px", display: "flex", justifyContent: "space-between" }}>
-                      <span style={{ color: "#777" }}>DL status:</span>
-                      <span style={{ fontWeight: "600", color: "#28a745" }}>{kycData?.driving_licence ? "✅ Verified" : "Not Provided"}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={styles.hregTermsRow}>
-                  <input
-                    type="checkbox"
-                    id="terms"
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                  />
-                  <label htmlFor="terms">
-                    By creating an account, you agree to our Policy.
-                  </label>
-                </div>
-
-                {error && (
-                  <p style={{ color: "#d9534f", fontSize: "13px", fontWeight: "600", marginBottom: "15px" }}>
-                    {error}
-                  </p>
-                )}
-
-                <button
-                  className={styles.hregVerifyBtn}
-                  onClick={handleSubmit}
-                  disabled={!termsAccepted || submitting}
-                  style={{
-                    opacity: termsAccepted && !submitting ? 1 : 0.5,
-                    cursor: termsAccepted && !submitting ? "pointer" : "not-allowed",
-                  }}
-                >
-                  {submitting ? "Submitting..." : "Verify & Submit"}
-                </button>
-              </>
-            )}
-          </div>
+    <RegShell step={3} title="Review and submit" lead="Check your details, choose how you hand over your car, and you're done.">
+      {loading ? (
+        <div className={styles.loading} aria-busy="true" aria-label="Loading your verification">
+          <span />
+          <span />
+          <span />
         </div>
-      </section>
-    </div>
+      ) : (
+        <form className={styles.form} onSubmit={submit} noValidate>
+          {/* Your details */}
+          <section className={styles.block} aria-labelledby="sec-details">
+            <h2 id="sec-details" className={styles.blockTitle}>
+              Your details
+            </h2>
+            <Field id="fullName" label="Full name" hint={nameDiffers ? null : "From your profile. It can't be changed here."}>
+              <span className={styles.readonly}>
+                <Lock size={15} strokeWidth={2.2} aria-hidden="true" />
+                <input id="fullName" value={fullName} readOnly aria-readonly="true" />
+              </span>
+            </Field>
+            {nameDiffers && (
+              <p className={styles.notice}>
+                <Info size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span>
+                  Your DigiLocker name is <strong>{kyc.aadhaar_name}</strong>. Your host profile will use the name you entered.
+                </span>
+              </p>
+            )}
+            <Field id="email" label="Email">
+              <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            </Field>
+            <Field id="address" label="Address">
+              <textarea id="address" rows={2} value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
+            </Field>
+          </section>
+
+          {/* Verified identity */}
+          <section className={styles.block} aria-labelledby="sec-identity">
+            <h2 id="sec-identity" className={styles.blockTitle}>
+              Verified identity
+            </h2>
+            <ul className={styles.idList}>
+              {[
+                ["PAN", kyc?.pan_number],
+                ["Driving licence", kyc?.driving_licence],
+              ].map(([label, ok]) => (
+                <li key={label}>
+                  <span className={styles.idName}>
+                    <IdCard size={17} strokeWidth={2} aria-hidden="true" />
+                    {label}
+                  </span>
+                  {ok ? (
+                    <span className={styles.idOk}>
+                      <BadgeCheck size={16} strokeWidth={2.2} aria-hidden="true" />
+                      Verified
+                    </span>
+                  ) : (
+                    <span className={styles.idNo}>Not shared</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* Hosting options */}
+          <section className={styles.block} aria-labelledby="sec-options">
+            <h2 id="sec-options" className={styles.blockTitle}>
+              How you hand over your car
+            </h2>
+            <label className={styles.option}>
+              <span className={styles.optionIcon} aria-hidden="true">
+                <Truck size={18} strokeWidth={2} />
+              </span>
+              <span className={styles.optionText}>
+                <strong>I can deliver my car</strong>
+                <span>
+                  Customers can choose home delivery. They pay you directly: ₹500 for the first 5 km, then ₹25 for every extra km.
+                  Pickup from your address is always on.
+                </span>
+              </span>
+              <input type="checkbox" role="switch" className={styles.switchInput} checked={homeDelivery} onChange={(e) => setHomeDelivery(e.target.checked)} />
+              <span className={styles.switch} aria-hidden="true" />
+            </label>
+          </section>
+
+          <label className={styles.terms}>
+            <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} />
+            <span className={styles.tick} aria-hidden="true">
+              <Check size={13} strokeWidth={3} />
+            </span>
+            <span>
+              I agree to the{" "}
+              <a href="/terms" target="_blank" rel="noopener noreferrer">
+                Terms
+              </a>{" "}
+              and{" "}
+              <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                Privacy Policy
+              </a>
+              .
+            </span>
+          </label>
+
+          {error && (
+            <p className={styles.formError} role="alert">
+              {error}
+            </p>
+          )}
+
+          <div className={styles.actions}>
+            <Link href="/host-registration-form/verify-profile" className={styles.back}>
+              <ArrowLeft size={17} strokeWidth={2.2} aria-hidden="true" />
+              Back
+            </Link>
+            <button type="submit" className={styles.primary} disabled={submitting}>
+              {submitting ? "Submitting…" : "Submit registration"}
+            </button>
+          </div>
+        </form>
+      )}
+    </RegShell>
   );
 }

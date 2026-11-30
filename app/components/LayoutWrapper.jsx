@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import SiteHeader from "./sitewide/SiteHeader";
 import SiteFooter from "./sitewide/SiteFooter";
 import MobileTabBar from "./sitewide/MobileTabBar";
+import SmoothScroll from "./sitewide/SmoothScroll";
 
 export default function LayoutWrapper({ children, directory }) {
 
@@ -21,23 +22,22 @@ export default function LayoutWrapper({ children, directory }) {
     }
   }, [pathname]);
 
-  const hideNavbar =
-    pathname.startsWith("/host-registration") ||
-    pathname.startsWith("/host-registration-form");
-
-  const hideFooter =
-
-    pathname.startsWith("/dashboard");
+  // No footer on the dashboard, the login screen or the host registration steps (focused,
+  // single-task pages)
+  const hideFooter = pathname.startsWith("/dashboard") || pathname.startsWith("/login") || pathname.startsWith("/host-registration-form");
 
   return (
     <>
-      {!hideNavbar && <SiteHeader />}
+      <SiteHeader />
 
       {children}
 
       {!hideFooter && <SiteFooter directory={directory} />}
 
       <MobileTabBar />
+
+      {/* computers: wheel and trackpad scrolling glides and eases to a stop */}
+      <SmoothScroll />
     </>
   );
 }

@@ -1,6 +1,6 @@
 /* Our Fleet — a car marketplace grid. One toolbar row, right-aligned: "All-in prices" info
    and the dates button. Then uniform cards: the photo on a soft stage, name, three specs (seats, gearbox,
-   fuel), the all-in price with the friends split, and a Book button.
+   fuel), the all-in price with "Unlimited km" (or the car's km limit) under it, and a Book button.
    Wide screens: 4 per row, laptops 3, tablets 2 (by the section's own width). Phones (app-style):
    scrolling chips and a list of compact horizontal cards, each one tappable.
    Light motion: cards lift and the car eases forward on hover.
@@ -313,6 +313,14 @@
   letter-spacing: -0.01em;
 }
 
+/* no daily price set for the car yet */
+.priceAsk {
+  margin: 0;
+  color: var(--mm-ink);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+}
+
 .price span {
   margin-left: 2px;
   color: var(--mm-muted);
@@ -320,12 +328,27 @@
   font-weight: 500;
 }
 
-/* "₹905 each for 4" — the friends-split line */
-.split {
-  margin: 2px 0 0;
+/* under the price: "Unlimited km" in purple, or the car's limit ("Limited to 300 km") in grey */
+.km {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0 0;
   color: var(--mm-lavender-deep);
   font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
   font-weight: 600;
+}
+
+.km svg {
+  flex: none;
+}
+
+.kmLimited {
+  color: var(--mm-ink-2);
+}
+
+.kmLimited svg {
+  color: var(--mm-muted);
 }
 
 .cta {
@@ -566,12 +589,13 @@
     padding-top: 10px;
   }
 
-  .price {
+  .price,
+  .priceAsk {
     font-size: var(--mm-fs-title);
   }
 
   .price span,
-  .split {
+  .km {
     font-size: var(--mm-fs-label);
   }
 

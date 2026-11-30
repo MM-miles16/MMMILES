@@ -235,6 +235,27 @@ export async function POST(request) {
       console.error('Warning: Failed to log coupon usage or increment used counter', couponUsageErr);
     }
 
+    // 5.6 Pickup or home delivery (from the order notes): saved on the booking. A separate update, so a
+    //     missing bookings.handover column only logs a warning and never affects the booking.
+    const handover = rzpOrder?.notes?.handover === "delivery" ? "delivery" : "pickup";
+    // Documents: verified on DigiLocker, or the host checks the originals at handover
+    const docCheck = rzpOrder?.notes?.doc_check === "digilocker" ? "digilocker" : "host";
+    try {
+      const handoverRes = await fetch(`${supabaseUrl}/rest/v1/bookings?id=eq.${booking_id}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': supabaseKey,
+          'Authorization': token ? `Bearer ${token}` : '',
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ handover, doc_check: docCheck })
+      });
+      if (!handoverRes.ok) console.warn('Handover not saved on booking:', await handoverRes.text());
+    } catch (handoverErr) {
+      console.warn('Handover not saved on booking:', handoverErr);
+    }
+
     // 6. Trigger cleanup of any expired locks
     try {
       await fetch(`${supabaseUrl}/rest/v1/rpc/cleanup_expired_locks`, {
@@ -253,7 +274,7 @@ export async function POST(request) {
     try {
       // A. Fetch Customer Details
       const customerResponse = await fetch(
-        `${supabaseUrl}/rest/v1/customers?user_id=eq.${user.sub}&select=first_name,last_name,phone`,
+        `${supabaseUrl}/rest/v1/customers?user_id=eq.${user.sub}&select=first_name,last_name,phone,address`,
         {
           headers: {
              'apikey': supabaseKey,
@@ -362,6 +383,8 @@ export async function POST(request) {
 🚘 *Car:* \`${vehicle.make} ${vehicle.model}\`
 🔢 *Reg No:* \`${vehicle.registration_number}\`
 📍 *Car Address:* \`${vehicle.location_name || vehicle.city}\`
+🪪 *Documents:* \`${docCheck === 'digilocker' ? 'Verified on DigiLocker' : 'Host checks original DL + Aadhaar at handover'}\`
+${handover === 'delivery' ? `🚚 *Handover:* \`Home delivery by the host (customer pays the host: ₹500 up to 5 km, then ₹25/km)\`\n🏠 *Deliver to:* \`${customer.address || 'Ask the customer'}\`` : `🔑 *Handover:* \`Customer picks up at the car address\``}
 
 *Pricing Breakdown*
 ⏳ *Duration:* \`${durationStr}\`
@@ -404,7 +427,7 @@ ${discountVal > 0 ? `🎫 *Discount:* \`-₹${discountVal}\`\n` : ''}💰 *Total
             // Set up the exact 5 parameters requested by the user's template
             const waParams = [
               customerName,
-              `${vehicle.make} ${vehicle.model} | Pickup: ${startTime} | Return: ${endTime}`,
+              `${vehicle.make} ${vehicle.model} | Pickup: ${startTime} | Return: ${endTime} | ${handover === 'delivery' ? 'Home delivery by the host' : 'Pick up from the host'}`,
               booking_id.toString(),
               "MMMiles",
               "MMMiles"

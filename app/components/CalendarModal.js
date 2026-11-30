@@ -9,6 +9,8 @@
 // Rules (unchanged): pickup can't be in the past, trips are 6 hours to 29 days. Dates past the 29-day
 // limit and return times under 6 hours are disabled up front, so there are no error pop-ups to hit.
 // Same props as before: isOpen, onClose, onApply(start, end), initialPickupDate, initialReturnDate.
+// Also used for host pauses (2026-11-30), with words that fit (labels), a shorter minimum (minHours)
+// and zIndex to open above a dashboard pop-up. Trips keep the defaults.
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -30,6 +32,20 @@ import {
 import styles from "./CalendarModal.module.css";
 
 const MIN_HOURS = 6;
+// The words for a trip (the default); a pause passes its own
+const TRIP_LABELS = {
+  start: "Pickup",
+  end: "Return",
+  startTime: "Pickup time",
+  endTime: "Return time",
+  chooseStart: "Choose your pickup date",
+  chooseEnd: "Now choose your return date",
+  past: "That pickup time has passed, pick a later one",
+  tooShort: "Trips need to be at least 6 hours",
+  title: "When do you need the car?",
+  rule: "Trips from 6 hours to 29 days",
+  length: "Trip length",
+};
 const MAX_DAYS = 29;
 const MONTHS_AHEAD = 6; // how far ahead people can book
 const HOUR_MS = 60 * 60 * 1000;
@@ -150,7 +166,9 @@ function TimeGrid({ label, value, onChange, isDisabled }) {
 
 const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 860px)").matches;
 
-export default function CalendarModal({ isOpen, onClose, onApply, initialPickupDate, initialReturnDate }) {
+export default function CalendarModal({ isOpen, onClose, onApply, initialPickupDate, initialReturnDate, labels = TRIP_LABELS, minHours = MIN_HOURS, zIndex }) {
+  const MIN = minHours;
+  const L = { ...TRIP_LABELS, ...labels };
   const [mounted, setMounted] = useState(false);
   const [pickup, setPickup] = useState(null);
   const [ret, setRet] = useState(null);
@@ -223,12 +241,12 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
   };
 
   const pickupHourDisabled = (h) => Boolean(pickup && isSameDay(pickup, today) && h <= now.getHours());
-  const returnHourDisabled = (h) => Boolean(start && ret && at(ret, h) - start < MIN_HOURS * HOUR_MS);
+  const returnHourDisabled = (h) => Boolean(start && ret && at(ret, h) - start < MIN * HOUR_MS);
 
   const choosePickupHour = (h) => {
     setPickupHour(h);
     // keep a same-day return at least 6 hours later when it can be
-    if (ret && isSameDay(ret, pickup) && returnHour - h < MIN_HOURS && h + MIN_HOURS <= 23) setReturnHour(h + MIN_HOURS);
+    if (ret && isSameDay(ret, pickup) && returnHour - h < MIN && h + MIN <= 23) setReturnHour(h + MIN);
   };
 
   const toTimes = (tab = "pickup") => {
@@ -255,7 +273,7 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
       setStep("return");
     } else {
       setRet(day);
-      if (isSameDay(day, pickup) && returnHour - pickupHour < MIN_HOURS) setReturnHour(Math.min(23, pickupHour + MIN_HOURS));
+      if (isSameDay(day, pickup) && returnHour - pickupHour < MIN) setReturnHour(Math.min(23, pickupHour + MIN));
     }
     setHover(null);
   };
@@ -290,10 +308,10 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
   // What to tell the person next, and whether they can continue
   let status;
   let valid = false;
-  if (!pickup) status = "Choose your pickup date";
-  else if (!ret) status = "Now choose your return date";
-  else if (start < now) status = "That pickup time has passed, pick a later one";
-  else if (end - start < MIN_HOURS * HOUR_MS) status = "Trips need to be at least 6 hours";
+  if (!pickup) status = L.chooseStart;
+  else if (!ret) status = L.chooseEnd;
+  else if (start < now) status = L.past;
+  else if (end - start < MIN * HOUR_MS) status = L.tooShort;
   else {
     valid = true;
     status = durationLabel(end - start);
@@ -363,10 +381,10 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
   );
 
   const pickupRow = (
-    <TimeRow label="Pickup time" value={pickupHour} onChange={choosePickupHour} isDisabled={pickupHourDisabled} />
+    <TimeRow label={L.startTime} value={pickupHour} onChange={choosePickupHour} isDisabled={pickupHourDisabled} />
   );
   const returnRow = (
-    <TimeRow label="Return time" value={returnHour} onChange={setReturnHour} isDisabled={returnHourDisabled} />
+    <TimeRow label={L.endTime} value={returnHour} onChange={setReturnHour} isDisabled={returnHourDisabled} />
   );
 
   const card = (which) => {
@@ -376,7 +394,7 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
     return (
       <div className={`${styles.card} ${step === which ? styles.cardOn : ""}`}>
         <button type="button" className={styles.cardHead} onClick={() => toDates(which)} aria-pressed={step === which}>
-          <span className={styles.cardLabel}>{isPickup ? "Pickup" : "Return"}</span>
+          <span className={styles.cardLabel}>{isPickup ? L.start : L.end}</span>
           <span className={styles.cardDate} key={day ? day.toISOString() : "empty"}>
             {day ? format(day, "EEE, d MMM") : "Add date"}
           </span>
@@ -392,7 +410,7 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
       <p className={`${styles.status} ${valid ? styles.statusOk : ""}`} key={status} aria-live="polite">
         {valid ? (
           <>
-            Trip length <b>{status}</b>
+            {L.length} <b>{status}</b>
           </>
         ) : (
           status
@@ -405,7 +423,7 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
   );
 
   return createPortal(
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} onClick={onClose} style={zIndex ? { zIndex } : undefined}>
       <div
         className={styles.modal}
         role="dialog"
@@ -423,12 +441,12 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
             )}
             <div>
               <h2 id="calendar-title" className={styles.title}>
-                {phase === "times" ? "Choose your times" : "When do you need the car?"}
+                {phase === "times" ? "Choose your times" : L.title}
               </h2>
               <p className={styles.sub}>
                 {phase === "times" && pickup && ret
                   ? `${format(pickup, "EEE d MMM")} → ${format(ret, "EEE d MMM")}`
-                  : "Trips from 6 hours to 29 days"}
+                  : L.rule}
               </p>
             </div>
           </div>
@@ -521,8 +539,8 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
             <div className={styles.seg} role="tablist" aria-label="Which time">
               <span className={styles.segThumb} data-side={timeTab} aria-hidden="true" />
               {[
-                ["pickup", "Pickup time", pickupHour],
-                ["return", "Return time", returnHour],
+                ["pickup", L.startTime, pickupHour],
+                ["return", L.endTime, returnHour],
               ].map(([id, label, hour]) => (
                 <button
                   key={id}
@@ -538,9 +556,9 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
               ))}
             </div>
             {timeTab === "pickup" ? (
-              <TimeGrid key="pickup" label="Pickup time" value={pickupHour} onChange={pickPickupTime} isDisabled={pickupHourDisabled} />
+              <TimeGrid key="pickup" label={L.startTime} value={pickupHour} onChange={pickPickupTime} isDisabled={pickupHourDisabled} />
             ) : (
-              <TimeGrid key="return" label="Return time" value={returnHour} onChange={setReturnHour} isDisabled={returnHourDisabled} />
+              <TimeGrid key="return" label={L.endTime} value={returnHour} onChange={setReturnHour} isDisabled={returnHourDisabled} />
             )}
           </section>
         )}
@@ -551,9 +569,9 @@ export default function CalendarModal({ isOpen, onClose, onApply, initialPickupD
             <button type="button" className={styles.timesLink} onClick={() => toTimes("pickup")}>
               <Clock size={15} className={styles.timesIcon} aria-hidden="true" />
               <span className={styles.timesText}>
-                Pickup <b>{hourLabel(pickupHour)}</b>
+                {L.start} <b>{hourLabel(pickupHour)}</b>
                 <i className={styles.timesSep} aria-hidden="true" />
-                Return <b>{hourLabel(returnHour)}</b>
+                {L.end} <b>{hourLabel(returnHour)}</b>
               </span>
               <span className={styles.timesEdit}>Change</span>
             </button>

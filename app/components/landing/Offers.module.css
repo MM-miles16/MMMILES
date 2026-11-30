@@ -2,7 +2,7 @@
    long-trip discounts as highway milestones that grow with the saving, and the 6-hour minimum
    on a clock dial. Laptops and up: welcome card left, long + short trips stacked right.
    Tablets: welcome card on top, the other two side by side (text above the visual).
-   Phones: stacked app-style cards.
+   Phones: a bento, the welcome card full width on top and the two trip tiles side by side.
    Light motion: the badge ring turns slowly, a glint crosses the plate on hover, and the
    milestones rise / the dial sweeps as they scroll into view (browsers without scroll
    timelines, and reduced motion, just show the finished state). */
@@ -96,6 +96,11 @@
   font-weight: 600;
 }
 
+/* phones only: a shorter label in the two small tiles */
+.titleShort {
+  display: none;
+}
+
 .title {
   max-width: 320px;
   margin: 8px 0 0;
@@ -115,7 +120,8 @@
   column-gap: 20px;
 }
 
-/* ── Welcome card: Midnight ── */
+/* ── Welcome card: light (user, 2026-11-26: "dont want this black theme, i want it in some light
+   theme"): a soft lavender-to-white gradient with a sky glow, ink text and purple accents ── */
 .hero {
   grid-row: span 2;
   display: flex;
@@ -124,15 +130,16 @@
   justify-content: center;
   padding: clamp(24px, 3vw, 40px);
   background:
-    radial-gradient(110% 80% at 0% 0%, rgba(197, 181, 238, 0.22), transparent 55%),
-    radial-gradient(70% 60% at 100% 100%, rgba(195, 229, 250, 0.1), transparent 60%),
-    var(--mm-midnight);
-  color: var(--mm-on-dark);
+    radial-gradient(110% 80% at 0% 0%, rgba(255, 255, 255, 0.95), transparent 55%),
+    radial-gradient(70% 70% at 100% 100%, rgba(195, 229, 250, 0.6), transparent 60%),
+    linear-gradient(135deg, #f4f0ff 0%, var(--mm-lavender-soft) 50%, #e3dafb 100%);
+  box-shadow: inset 0 0 0 1px rgba(107, 87, 196, 0.12);
+  color: var(--mm-ink);
 }
 
 .hero .tag {
-  background: rgba(197, 181, 238, 0.16);
-  color: var(--mm-lavender);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--mm-lavender-deep);
 }
 
 .amount {
@@ -150,14 +157,14 @@
 }
 
 .amount span {
-  color: var(--mm-lavender);
+  color: var(--mm-lavender-deep);
   font-size: calc(clamp(20px, 3.8cqi, 26px) - var(--mm-text-trim));
   font-weight: 600;
 }
 
 .heroTitle {
   margin: 10px 0 0;
-  color: var(--mm-on-dark);
+  color: var(--mm-ink);
   font-family: var(--mm-font);
   font-size: calc(clamp(17px, 3.3cqi, 21px) - var(--mm-text-trim));
   font-weight: 600;
@@ -171,21 +178,21 @@
   gap: 8px;
   margin: 22px 0 0;
   padding: 10px 16px;
-  border: 1px solid rgba(197, 181, 238, 0.35);
-  border-radius: var(--mm-radius-pill);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--mm-on-dark);
+  border: 1px solid rgba(107, 87, 196, 0.22);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--mm-ink);
   font-size: calc(15px - var(--mm-text-trim));
   font-weight: 600;
 }
 
 .auto svg {
-  color: var(--mm-lavender);
+  color: #1c7a43;
 }
 
 .fine {
   margin: 14px 0 0;
-  color: var(--mm-on-dark-muted);
+  color: var(--mm-ink-2);
   font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
   line-height: 1.5;
 }
@@ -200,8 +207,8 @@
 }
 
 .badgeDisc {
-  fill: rgba(197, 181, 238, 0.1);
-  stroke: rgba(197, 181, 238, 0.22);
+  fill: rgba(255, 255, 255, 0.75);
+  stroke: rgba(107, 87, 196, 0.22);
   stroke-width: 1;
 }
 
@@ -211,7 +218,7 @@
 }
 
 .ring text {
-  fill: var(--mm-lavender);
+  fill: var(--mm-lavender-deep);
   font-family: var(--mm-font);
   font-size: 9.5px;
   font-weight: 600;
@@ -219,13 +226,13 @@
 
 .wheel {
   fill: none;
-  stroke: var(--mm-lavender);
+  stroke: var(--mm-lavender-deep);
   stroke-width: 4.5;
   stroke-linecap: round;
 }
 
 .wheel .wheelHub {
-  fill: var(--mm-lavender);
+  fill: var(--mm-lavender-deep);
   stroke: none;
 }
 
@@ -615,38 +622,86 @@
   }
 }
 
-/* ── Phones: stacked app-style cards ── */
+/* ── Phones: a bento (user, 2026-11-26: "one card top and 2 cards next"). The welcome offer runs
+   full width on top; long and short trips sit side by side as two tiles of the same height, each
+   a tag, one big figure, a short line, and its little visual on the bottom edge. (The tablet rules
+   above already give the hero the full row and the tiles two columns.) ── */
 @media (max-width: 760px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
   .card {
-    padding: 18px;
+    padding: 16px;
     border-radius: 22px;
-  }
-
-  .hero {
-    padding: 20px;
   }
 
   .card:active {
     scale: 0.99;
   }
 
+  /* Welcome card */
+  .hero {
+    padding: 20px;
+  }
+
+  .auto {
+    margin-top: 16px;
+    padding: 8px 14px;
+  }
+
+  .fine {
+    margin-top: 10px;
+  }
+
+  .badge {
+    top: 16px;
+    right: 16px;
+    width: 80px;
+  }
+
+  /* The two tiles, redesigned for phones (user, 2026-11-26: "redesign it from new"; then no icons):
+     just one big figure and a one-line label, centred in the tile. No tags, icons, milestones or
+     dial here. */
+  .split {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 112px;
+  }
+
+  .split .tag,
+  .stones,
+  .dial,
+  .titleLong {
+    display: none;
+  }
+
+  .amountSm {
+    flex-wrap: wrap;
+    gap: 2px 5px;
+    margin-top: 0;
+  }
+
+  .amountSm b {
+    font-size: calc(33px - var(--mm-text-trim));
+  }
+
+  .amountSm small,
+  .amountSm span {
+    font-size: var(--mm-fs-label);
+  }
+
   .title {
-    font-size: calc(14px - var(--mm-text-trim));
+    margin-top: 4px;
+    color: var(--mm-ink);
+    font-size: var(--mm-fs-item);
+    font-weight: 600;
   }
 
-  /* The dial is compact enough to sit beside the text */
-  .short {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  .short .dial {
-    width: 88px;
+  .titleShort {
+    display: inline;
   }
 }
 

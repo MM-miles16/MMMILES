@@ -312,7 +312,7 @@
 /* ===== RIGHT COLUMN / Summary card ===== */
 .rightCol { 
     position: sticky; 
-    top:36px; 
+    top: calc(var(--mm-header-offset, 76px) + 20px); /* clear the fixed header */ 
     align-self:start; 
     display:flex; 
     flex-direction:column; 

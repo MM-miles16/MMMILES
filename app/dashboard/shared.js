@@ -1,9 +1,9 @@
 "use client";
 // Shared pieces for the dashboard sections: auth headers, data loading, formatting, the section
 // heading, the sheet (centred card on desktop, bottom sheet on phones) and common states.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatINR } from "@/lib/tripPrice";
 import styles from "./dashboard.module.css";
@@ -65,35 +65,9 @@ export async function send(url, method, body) {
   return json;
 }
 
-// MM Miles on Google (the Business Profile's "write a review" link, also used on the landing page)
-export const GOOGLE_REVIEW_URL = "https://g.page/r/Cf04Wx5P5v3vEAE/review";
-
-// Copies right away, inside the click, before a new tab takes focus (the async clipboard API
-// fails once the page loses focus). Returns true when the text is on the clipboard.
-export function copyNow(text) {
-  if (!text) return false;
-  const back = document.activeElement;
-  let ok = false;
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none";
-    document.body.appendChild(ta);
-    ta.select();
-    ta.setSelectionRange(0, text.length);
-    ok = document.execCommand("copy");
-    ta.remove();
-  } catch {
-    ok = false;
-  }
-  back?.focus?.({ preventScroll: true });
-  if (!ok && navigator.clipboard) {
-    navigator.clipboard.writeText(text).catch(() => {});
-    ok = true;
-  }
-  return ok;
-}
+// MM Miles on Google Maps and the copy helper live in lib/googleReview.js (the landing page's
+// "Write a blog" uses them too)
+export { GOOGLE_REVIEW_URL, copyNow } from "@/lib/googleReview";
 
 export async function copyText(text, label = "Copied") {
   try {
@@ -140,14 +114,16 @@ export const initials = (first, last) => `${(first || "").trim()[0] || ""}${(las
 
 /* ---------- section heading ---------- */
 
-export function Head({ title, lead, action, onBack }) {
+export function Head({ title, lead, action, onBack, backLabel = "Account" }) {
   return (
-    <header className={styles.head}>
+    <header className={`${styles.head} ${onBack ? styles.headBack : ""}`}>
       {onBack && (
-        <button type="button" className={styles.back} onClick={onBack}>
-          <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" />
-          Account
-        </button>
+        <div className={styles.backRow}>
+          <button type="button" className={styles.back} onClick={onBack} aria-label={`Back to ${backLabel}`}>
+            <ArrowLeft size={18} strokeWidth={2.2} aria-hidden="true" />
+            <span className={styles.backText}>Back</span>
+          </button>
+        </div>
       )}
       <div className={styles.headText}>
         <h1 id="dash-title" className={styles.title}>
@@ -155,8 +131,40 @@ export function Head({ title, lead, action, onBack }) {
         </h1>
         {lead && <p className={styles.lead}>{lead}</p>}
       </div>
-      {action}
+      {action && <div className={styles.headAction}>{action}</div>}
     </header>
+  );
+}
+
+/* ---------- a note that opens with "View more" on phones ---------- */
+
+// The box (className) holds the text; on phones the text shows two lines and "View more" opens the
+// rest. The button only appears when the text is actually cut short.
+export function MoreText({ className = "", children }) {
+  const text = useRef(null);
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(false);
+  useEffect(() => {
+    const el = text.current;
+    if (!el || open) return;
+    const check = () => setCut(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const watch = new ResizeObserver(check);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [open, children]);
+  return (
+    <div className={className}>
+      <p ref={text} id={id} className={`${styles.moreText} ${open ? styles.moreTextOpen : ""}`}>
+        {children}
+      </p>
+      {(cut || open) && (
+        <button type="button" className={styles.moreBtn} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          {open ? "View less" : "View more"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -240,7 +248,7 @@ export function SkeletonRows({ count = 3, height = 84 }) {
 
 /* ---------- sheet: centred card on desktop, bottom sheet on phones ---------- */
 
-export function Sheet({ open, onClose, title, lead, children, footer, onSubmit, wide = false }) {
+export function Sheet({ open, onClose, title, lead, children, footer, onSubmit, wide = false, className = "" }) {
   const panelRef = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -280,7 +288,7 @@ export function Sheet({ open, onClose, title, lead, children, footer, onSubmit, 
       <div className={styles.sheetBackdrop} onClick={onClose} aria-hidden="true" />
       <Tag
         ref={panelRef}
-        className={`${styles.sheet} ${wide ? styles.sheetWide : ""}`}
+        className={`${styles.sheet} ${wide ? styles.sheetWide : ""} ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sheet-title"
@@ -308,7 +316,11 @@ export function Sheet({ open, onClose, title, lead, children, footer, onSubmit, 
         <div className={styles.sheetBody} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 2)}>
           {children}
         </div>
-        {footer && <div className={styles.sheetFoot}>{footer}</div>}
+        {footer && (
+          <div className={styles.sheetFoot} data-sheet-foot="">
+            {footer}
+          </div>
+        )}
       </Tag>
     </div>,
     document.body

@@ -238,12 +238,22 @@
   gap: 12px;
 }
 
+/* purple line icon in a soft lavender tile (no 3D emoji, 2026-11-25) */
 .supportArt {
+  display: grid;
   flex: none;
+  place-items: center;
   width: 46px;
-  height: auto;
+  height: 46px;
   margin-left: auto;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.18));
+  border-radius: 14px;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
+}
+
+.supportArt svg {
+  width: 24px;
+  height: 24px;
 }
 
 /* 03 A real host, on soft concentric rings */
@@ -322,10 +332,21 @@
   padding: 6px 0 14px;
 }
 
+/* a big purple shield-check in a lavender tile; the "OTP verified" badge sits over its foot */
 .shield {
+  display: grid;
+  place-items: center;
   width: clamp(84px, 7vw, 108px);
-  height: auto;
-  filter: drop-shadow(0 16px 18px rgba(34, 34, 46, 0.22));
+  aspect-ratio: 1;
+  border-radius: 30%;
+  background: linear-gradient(150deg, var(--mm-lavender-soft), #e2d9fb);
+  color: var(--mm-lavender-deep);
+  box-shadow: 0 16px 28px -16px rgba(107, 87, 196, 0.55);
+}
+
+.shield svg {
+  width: 52%;
+  height: 52%;
 }
 
 .badge {

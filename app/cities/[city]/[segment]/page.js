@@ -1,19 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cars, carTypes, getCarsByType } from "@/lib/cars";
-import { getActiveCities, getCityBySlug, getAreaBySlug, cityRobots } from "@/lib/cities";
+import { canonicalCity, getActiveCities, getCityBySlug, getAreaBySlug, cityRobots } from "@/lib/cities";
 
-import Hero from "@/app/components/Hero";
-import HomeContent from "@/app/components/HomeContent";
-import AdvantageSection from "@/app/components/AdvantageSection";
-import OffersSection from "@/app/components/OfferSection";
-import DriveDiscoverSection from "@/app/components/DriveDiscoverSection";
-import BookingSteps from "@/app/components/BookingSteps";
-import GuidePage from "@/app/components/guide";
-import ReviewSlider from "@/app/components/ReviewSlider";
-import ReviewSection from "@/app/components/ReviewSection";
-import BecomeHost from "@/app/components/BecomeHost";
-import FAQSection from "@/app/components/FAQSection";
+import LandingPage from "@/app/components/landing/LandingPage";
+import { getFleetSummary, getHomeFaqs, tripsPhrase } from "@/lib/landing";
+import { TYPE_PLURAL, TYPE_SINGULAR } from "@/lib/carMatch";
+
+// The landing page's design with this area's or car type's words; prices refresh hourly
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const params = [];
@@ -72,6 +67,28 @@ export default async function SegmentPage({ params }) {
   const otherTypes = carTypes.filter((t) => t.slug !== p.segment);
   const nearbyAreas = city.areas.filter((a) => a.slug !== p.segment).slice(0, 10);
 
+  // Live fleet ("from" prices) and the FAQs shown on the page (also the FAQ schema)
+  const fleetCity = canonicalCity(city.name);
+  const summary = await getFleetSummary(fleetCity);
+  const faqs = getHomeFaqs(summary, {
+    city: city.name,
+    citySlug: city.slug,
+    ...(area ? { area } : { type: { slug: typeData.slug } }),
+  });
+
+  // The hero, in this page's words
+  const hero = area
+    ? {
+        kicker: `Doorstep delivery in ${area.name}`,
+        title: `Self-drive car rental in ${area.name},`,
+        lead: `Zero deposit, insurance included, and rentals from 6 hours to a month. Choose a car, pick your times and we'll bring it to your door in ${area.name}.`,
+      }
+    : {
+        kicker: `Doorstep delivery across ${city.name}`,
+        title: `Self-drive ${TYPE_PLURAL[typeData.slug] || "cars"} in ${city.name},`,
+        lead: `Zero deposit, insurance included, and rentals from 6 hours to a month. Choose ${TYPE_SINGULAR[typeData.slug] || "a car"}, pick your times and we'll bring it to you.`,
+      };
+
   const schemas = [
     {
       "@context": "https://schema.org", "@type": "LocalBusiness",
@@ -85,17 +102,7 @@ export default async function SegmentPage({ params }) {
       geo: { "@type": "GeoCoordinates", latitude: city.coordinates.lat, longitude: city.coordinates.lng },
       openingHours: "Mo-Su 00:00-23:59", priceRange: "₹₹",
     },
-    {
-      "@context": "https://schema.org", "@type": "FAQPage",
-      mainEntity: area ? [
-        { "@type": "Question", name: `Does MM Miles offer car rental in ${area.name}, ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `Yes. Zero deposit, unlimited km, home delivery in ${area.name}, ${city.name}.` } },
-        { "@type": "Question", name: `What is the price for car rental in ${area.name}?`, acceptedAnswer: { "@type": "Answer", text: `Starts from ₹${city.priceFrom}/day. No security deposit required.` } },
-        { "@type": "Question", name: `Can I get a car delivered to my home in ${area.name}?`, acceptedAnswer: { "@type": "Answer", text: `Yes. We deliver to your door in ${area.name} within 2 hours of booking.` } },
-      ] : [
-        { "@type": "Question", name: `What ${typeData?.name} cars are available in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `MM Miles has ${typeCars.length} ${typeData?.name} options in ${city.name} with zero deposit and unlimited km.` } },
-        { "@type": "Question", name: `Is there a security deposit for ${typeData?.name} rental in ${city.name}?`, acceptedAnswer: { "@type": "Answer", text: `No. MM Miles charges zero security deposit in ${city.name}.` } },
-      ],
-    },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
       itemListElement: [
@@ -116,7 +123,7 @@ export default async function SegmentPage({ params }) {
       <section className="seo-hidden">
         {area ? (
           <>
-            <h1>Self Drive Car Rental in {area.name}, {city.name}</h1>
+            <h2>Self Drive Car Rental in {area.name}, {city.name}</h2>
             <p>Rent self drive cars in {area.name}, {city.name} starting from ₹{city.priceFrom}/day. Home delivery to {area.name}. Zero deposit, unlimited km. Serving {area.landmarks?.join(", ")}.</p>
 
             <h2>Car Types Available in {area.name}</h2>
@@ -158,7 +165,7 @@ export default async function SegmentPage({ params }) {
           </>
         ) : (
           <>
-            <h1>{typeData.name} Rental in {city.name} | Self Drive</h1>
+            <h2>{typeData.name} Rental in {city.name} | Self Drive</h2>
             <p>Rent {typeData.name.toLowerCase()} cars in {city.name} starting from ₹{city.priceFrom}/day. Zero deposit, unlimited km, home delivery across {city.name}.</p>
 
             <h2>All {typeData.name} Cars in {city.name}</h2>
@@ -185,20 +192,17 @@ export default async function SegmentPage({ params }) {
         )}
       </section>
 
-      {/* ── YOUR HOMEPAGE COMPONENTS — exactly what users see ───────────────── */}
-      <main>
-        <Hero />
-        <HomeContent city={city.name} />
-        <AdvantageSection />
-        <OffersSection />
-        <DriveDiscoverSection />
-        <BookingSteps />
-        <GuidePage />
-        <ReviewSlider />
-        <ReviewSection />
-        <BecomeHost />
-        <FAQSection />
-      </main>
+      {/* What people see: the landing page, in this area's or car type's words */}
+      <LandingPage
+        faqs={faqs}
+        hero={hero}
+        fleetCity={fleetCity}
+        fleetFilter={typeData ? { kind: "type", slug: typeData.slug } : null}
+        area={area ? area.name : null}
+        citySlug={city.slug}
+        cityName={city.name}
+        trips={tripsPhrase(city.slug)}
+      />
     </>
   );
 }

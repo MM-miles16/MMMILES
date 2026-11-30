@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, Fuel, Info, Settings2, Users, Zap } from "lucide-react";
+import { CalendarDays, Fuel, Gauge, Info, InfinityIcon, Settings2, Users, Zap } from "lucide-react";
 import { FiTruck } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { useCity } from "../context/CityContext";
-import { formatDuration, formatINR, perPerson, tripHours, tripPrice, tripWeekendHours, WEEKEND_SURGE } from "@/lib/tripPrice";
+import { formatDuration, formatINR, tripHours, tripPrice, tripWeekendHours, WEEKEND_SURGE } from "@/lib/tripPrice";
 import { DEFAULT_CITY } from "@/lib/searchDefaults";
+import { matchFleet, TYPE_PLURAL } from "@/lib/carMatch";
+import { canonicalCity } from "@/lib/cities";
 import ui from "./landing/ui.module.css";
 import styles from "./FleetSection.module.css";
 
@@ -26,7 +28,12 @@ const specsOf = (car) =>
     car.fuel && { Icon: /electric/i.test(car.fuel) ? Zap : Fuel, label: cap(car.fuel) },
   ].filter(Boolean);
 
-export default function FleetSection() {
+// Car-type and car-model pages pass a filter ({ kind: "type", slug } or { kind: "model", slug, name })
+// and list just those cars; with none in this city, every car shows with a short note. Area pages
+// pass the area for the lead line.
+const upperFirst = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+export default function FleetSection({ filter = null, area = null, cityLabel = null }) {
   const router = useRouter();
   const { selectedCity, pickupDateTime, returnDateTime, searchPlace } = useCity();
   const city = selectedCity || DEFAULT_CITY;
@@ -58,6 +65,29 @@ export default function FleetSection() {
       cancelled = true;
     };
   }, [city, reloadKey]);
+
+  // This page's cars (its type or model), else every car with a note
+  const matched = filter ? matchFleet(vehicles, filter) : vehicles;
+  const shown = matched || vehicles;
+  const fellBack = Boolean(filter) && !matched && vehicles.length > 0;
+  const what = filter?.kind === "type" ? TYPE_PLURAL[filter.slug] : filter?.kind === "model" ? filter.name : null;
+  // The page's own spelling of its city (a Bangalore page says Bangalore, not Bengaluru), while
+  // the search is still on that city
+  const place = cityLabel && canonicalCity(cityLabel) === city ? cityLabel : city;
+  const heading = what && !fellBack ? `${upperFirst(what)} in ${place}` : "Our Fleet";
+  const lead = fellBack
+    ? filter.kind === "model"
+      ? `The ${what} isn't listed in ${place} right now. Here are the cars you can book.`
+      : `No ${what} are listed in ${place} right now. Here are the cars you can book.`
+    : what
+      ? filter.slug === "cheap"
+        ? `Every car we have in ${place}, cheapest first, with zero deposit and doorstep delivery.`
+        : filter.kind === "model"
+          ? `Every ${what} we have in ${place}, with zero deposit and doorstep delivery.`
+          : `All the ${what} we have in ${place}, with zero deposit and doorstep delivery.`
+      : area
+        ? `Well-kept cars in ${place}, delivered to ${area} with zero deposit. Pick, book and drive.`
+        : `Well-kept cars in ${place}, zero deposit and doorstep delivery. Pick, book and drive.`;
 
   // The search bar fills in dates on load (saved search or tomorrow) and keeps the saved search in sync
   const hasDates = Boolean(pickupDateTime && returnDateTime);
@@ -127,9 +157,9 @@ export default function FleetSection() {
       <div className={styles.inner}>
         <header className={ui.head}>
           <h2 id="fleet-heading" className={ui.title}>
-            Our Fleet
+            {heading}
           </h2>
-          <p className={ui.lead}>Well-kept cars in {city}, zero deposit and doorstep delivery. Pick, book and drive.</p>
+          <p className={ui.lead}>{lead}</p>
         </header>
 
         {status === "loading" && (
@@ -155,7 +185,7 @@ export default function FleetSection() {
 
         {status === "ready" && vehicles.length === 0 && (
           <div className={styles.state}>
-            <p>No cars are listed in {city} yet. Please check back soon.</p>
+            <p>No cars are listed in {place} yet. Please check back soon.</p>
           </div>
         )}
 
@@ -203,9 +233,8 @@ export default function FleetSection() {
             </div>
 
             <ul className={styles.grid}>
-              {vehicles.map((car) => {
+              {shown.map((car) => {
                 const total = tripPrice(car.pricePerDay, pickupDateTime, returnDateTime)?.total;
-                const split = total && perPerson(total, car.seats);
                 return (
                   <li key={car.id}>
                     <Link href={carHref(car)} className={styles.card} onClick={openCar(car)}>
@@ -238,17 +267,22 @@ export default function FleetSection() {
                           ))}
                         </ul>
                         <div className={styles.foot}>
-                          {total && (
-                            <div>
+                          <div>
+                            {/* a car without a daily price says so, like its car page */}
+                            {total ? (
                               <p className={styles.price}>
                                 {formatINR(total)}
                                 <span>{hours ? " total" : "/day"}</span>
                               </p>
-                              <p className={styles.split}>
-                                {formatINR(split.each)} each for {split.people}
-                              </p>
-                            </div>
-                          )}
+                            ) : (
+                              <p className={styles.priceAsk}>Price on request</p>
+                            )}
+                            {/* the km the trip includes: unlimited, or the car's limit */}
+                            <p className={`${styles.km} ${car.kmLimit ? styles.kmLimited : ""}`}>
+                              {car.kmLimit ? <Gauge size={14} strokeWidth={2.2} aria-hidden="true" /> : <InfinityIcon size={15} strokeWidth={2.2} aria-hidden="true" />}
+                              {car.kmLimit ? `Limited to ${car.kmLimit} km` : "Unlimited km"}
+                            </p>
+                          </div>
                           <span className={styles.cta}>Book</span>
                         </div>
                       </div>
@@ -258,11 +292,12 @@ export default function FleetSection() {
               })}
             </ul>
 
-            {/* data-count lets CSS hide the button when every car already fits in the row */}
-            {vehicles.length > 2 && (
-              <div className={styles.more} data-count={Math.min(vehicles.length, 5)}>
+            {/* data-count lets CSS hide the button when every car already fits in the row (a filtered
+                list always keeps it: the rest of the city's cars are one tap away) */}
+            {(vehicles.length > 2 || shown.length < vehicles.length) && (
+              <div className={styles.more} data-count={shown.length < vehicles.length ? "more" : Math.min(vehicles.length, 5)}>
                 <Link href={searchHref} className={styles.moreBtn}>
-                  Show all {vehicles.length} cars
+                  {shown.length < vehicles.length ? `See all ${vehicles.length} cars in ${place}` : `Show all ${vehicles.length} cars`}
                 </Link>
               </div>
             )}

@@ -1,375 +1,41 @@
-.chatFloatingBtn{
-  position:fixed;
+/* Support chat (ChatSupport.jsx), styled like a chat app on an iPhone.
+   Computers: a phone (frame, status bar, home bar) that drops in under the header's "Chat with us".
+   Phones and tablets: the same screen fills the display like an app. */
 
-  bottom:24px;
-  left:24px;
-
-  width:75px;
-  height:70px;
+/* ---------- Floating button (only on pages without the site header) ---------- */
+.chatFloatingBtn {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  width: 75px;
+  height: 70px;
+  padding: 0;
+  border: none;
   border-radius: 99px;
-
-  border:none;
-  background:#FEF9F5;
-
-  cursor:pointer;
-
-  z-index:9999;
-
-  padding:0;
+  background: #fef9f5;
+  cursor: pointer;
+  z-index: 9999;
 }
 
-.chatFloatingIcon{
-  width:40px;
-  height:45px;
-
-  object-fit:contain;
-
-  transition:.3s ease;
+.chatFloatingIcon {
+  width: 40px;
+  height: 45px;
+  object-fit: contain;
+  transition: transform 0.3s ease;
 }
 
-.chatFloatingBtn:hover .chatFloatingIcon{
-  transform:scale(1.08);
+.chatFloatingBtn:hover .chatFloatingIcon {
+  transform: scale(1.08);
 }
 
-.chatWrapper{
-  position:fixed;
-
-  left:20px;
-  bottom:20px;
-
-  max-width:500px;
-  width: 100%;
-  max-height:700px;
-  height: 83%;
-
-  background:#fff;
-
-  border-radius:12px;
-
-  overflow:hidden;
-
-  z-index:9999;
-
-  box-shadow:
-    0 15px 60px rgba(0,0,0,.15);
-}
-
-.chatHeader{
-  height:84px;
-
-  background:#76b89d;
-
-  color:#2b2b2a;
-
-  display:flex;
-
-  align-items:center;
-  justify-content:space-between;
-
-  padding:0 24px;
-}
-
-.chatHeader h3{
-  margin:0;
-  font-size:20px;
-  font-family: var(--mm-font);
-}
-
-.chatHeader p{
-  margin:0;
-  font-size:12px;
-  font-family: var(--mm-font);
-}
-
-.chatHeader button{
-  background:none;
-  border:none;
-
-  color:#fff;
-
-  font-size:26px;
-
-  cursor:pointer;
-}
-
-
-
-
-
-
-
-
-
-/* =========================
-   CHAT BODY
-========================= */
-
-.chatBody{
-  height:calc(100% - 160px);
-  padding:24px;
-  overflow-y:auto;
-  background:
-  linear-gradient(
-    180deg,
-    #f8fcfa 0%,
-    #ffffff 100%
-  );
-  display: flex;
-  flex-direction: column;
-}
-
-/* BOT MESSAGE */
-
-.chatBotMessage{
-  align-self: flex-start;
-  max-width:90%;
-  background:#ffffff;
-  border:1px solid #dfeee7;
-  border-radius:18px 18px 18px 6px;
-  padding:14px;
-  margin-bottom:20px;
-  box-shadow:
-  0 8px 20px rgba(118,184,157,.12);
-  color:#2b2b2a;
-  font-family: var(--mm-font);
-  font-size:14px;
-  line-height:1.7;
-}
-
-/* USER MESSAGE */
-
-.chatUserMessage{
-  align-self: flex-end;
-  max-width:90%;
-  background:#76b89d;
-  color:#ffffff;
-  border-radius:18px 18px 6px 18px;
-  padding:14px;
-  margin-bottom:20px;
-  box-shadow:
-  0 8px 20px rgba(118,184,157,.12);
-  font-family: var(--mm-font);
-  font-size:14px;
-  line-height:1.7;
-}
-
-/* TYPING INDICATOR */
-.typingIndicator {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 12px 16px;
-  align-self: flex-start;
-  background: #ffffff;
-  border: 1px solid #dfeee7;
-  border-radius: 18px 18px 18px 6px;
-  margin-bottom: 20px;
-  box-shadow: 0 8px 20px rgba(118,184,157,.12);
-}
-
-.typingDot {
-  width: 8px;
-  height: 8px;
-  background-color: #76b89d;
-  border-radius: 50%;
-  animation: typingBounce 1.4s infinite ease-in-out both;
-}
-
-.typingDot:nth-child(1) {
-  animation-delay: -0.32s;
-}
-
-.typingDot:nth-child(2) {
-  animation-delay: -0.16s;
-}
-
-@keyframes typingBounce {
-  0%, 80%, 100% { 
-    transform: scale(0);
-  } 40% { 
-    transform: scale(1.0);
+@media (max-width: 768px) {
+  .chatFloatingBtn {
+    left: 16px;
+    bottom: 16px;
   }
 }
 
-/* WELCOME TITLE */
-
-.chatBotMessage strong{
-  display:block;
-
-  font-size:18px;
-
-  font-weight:700;
-  
-
-  margin-bottom:8px;
-
-  color:#111;
-}
-
-/* =========================
-   QUICK ACTIONS
-========================= */
-
-.chatQuickActions{
-  display:flex;
-  max-width:60%;
-
-  flex-direction:column;
-
-  gap:12px;
-}
-
-/* BUTTON CARD */
-
-.chatQuickActions button{
-  border:none;
-
-  background:#fff;
-
-  border:1px solid #e3ece8;
-
-  border-radius:14px;
-
-  padding:12px 12px;
-
-  text-align:left;
-
-  cursor:pointer;
-
-  font-family: var(--mm-font);
-
-  font-size:13px;
-
-  font-weight:600;
-
-  color:#2b2b2a;
-
-  transition:.25s ease;
-
-  box-shadow:
-  0 4px 12px rgba(0,0,0,.04);
-}
-
-.chatQuickActions button:hover{
-  transform:translateY(-2px);
-
-  border-color:#76b89d;
-
-  background:#f7fcfa;
-
-  box-shadow:
-  0 10px 24px rgba(118,184,157,.18);
-}
-
-/* ICON STYLE */
-
-.chatQuickActions button::before{
-  margin-right:10px;
-
-  font-size:16px;
-}
-
-.chatQuickActions button:nth-child(1)::before{
-  content:"🚗";
-}
-
-.chatQuickActions button:nth-child(2)::before{
-  content:"📅";
-}
-
-.chatQuickActions button:nth-child(3)::before{
-  content:"📞";
-}
-
-
-
-
-
-
-
-
-
-
-
-
-.chatItem{
-  margin-top:20px;
-
-  padding:16px;
-
-  border-bottom:1px solid #ececec;
-}
-
-.chatItem span{
-  display:block;
-}
-
-.chatItem small{
-  color:#777;
-}
-
-.chatFooter{
-  position:absolute;
-
-  bottom:0;
-  left:0;
-
-  width:100%;
-
-  height:76px;
-
-  border-top:1px solid #ececec;
-
-  display:flex;
-
-  align-items:center;
-
-  padding:0 18px;
-
-  gap:10px;
-}
-
-.chatFooter input{
-  flex:1;
-
-  height:48px;
-
-  border:none;
-
-  outline:none;
-
-  font-size:16px;
-}
-
-.chatFooter button{
-  border:none;
-
-  background:none;
-
-  font-size:22px;
-
-  cursor:pointer;
-}
-
-@media(max-width:768px){
-
-  .chatWrapper{
-    width:95%;
-    height:75vh;
-
-    left:50%;
-    transform:translateX(-50%);
-
-    bottom:12px;
-  }
-
-  .chatFloatingBtn{
-    left:16px;
-    bottom:16px;
-  }
-
-}
-/* Phones: sit above the floating tab bar when it's on the page, and take less of the screen */
+/* Phones: sit above the floating tab bar when it's on the page */
 @media (max-width: 760px) {
   :global(body.has-tabbar) .chatFloatingBtn {
     bottom: calc(96px + env(safe-area-inset-bottom));
@@ -385,8 +51,778 @@
   }
 }
 
-/* The header menu drawer is open: keep the floating bubble out of its way */
+/* No floating bubble wherever the site header is shown (chat opens from the header), nor while
+   the header menu or a sheet is open */
+:global(body.header-chat) .chatFloatingBtn,
 :global(body.menu-open) .chatFloatingBtn,
 :global(body.sheet-open) .chatFloatingBtn {
   display: none;
+}
+
+/* …and the same before the page's scripts have run: the header is already in the page, so a
+   first load (with the full-screen loader up) never shows the bubble; never over a full-screen
+   loader either (user, 2026-11-26) */
+:global(body:not(.hide-nav-footer):has(#global-header)) .chatFloatingBtn,
+:global(body:has([data-fullscreen-loader])) .chatFloatingBtn {
+  display: none;
+}
+
+/* Short computer screens, where the phone covers the header: a light dim over the page */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(22, 22, 29, 0.24);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: scrimIn 0.25s ease-out both;
+}
+
+@media (max-width: 1023px) {
+  .scrim {
+    display: none;
+  }
+}
+
+@keyframes scrimIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- The chat window ---------- */
+.chatWrapper {
+  /* type inside the computer phone, at its own fixed size (the whole phone is scaled to fit the
+     screen, so these stay in proportion); phones and tablets set the site scale below */
+  --c-msg: 15px;
+  --c-title: 16px;
+  --c-hello: 20px;
+  --c-small: 12.5px;
+  --c-chip: 13.5px;
+  --c-input: 15px;
+  --c-screen: #f2f2f7; /* the iOS grey behind the bubbles */
+  position: fixed;
+  z-index: 9999;
+  font-family: var(--mm-font);
+  color: var(--mm-ink, #16161d);
+  -webkit-font-smoothing: antialiased;
+}
+
+.device {
+  position: relative;
+  height: 100%;
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-screen);
+  isolation: isolate;
+}
+
+/* iPhone status bar: time, the Dynamic Island, signal / wi-fi / battery (computers only) */
+/* laid out like iOS: the time centred in the left "ear", the icons centred in the right one */
+.statusBar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 118px 1fr;
+  align-items: center;
+  height: 54px;
+  padding: 0 10px;
+  color: #000;
+}
+
+.clock {
+  justify-self: center;
+  padding-left: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.island {
+  width: 118px;
+  height: 34px;
+  border-radius: 20px;
+  background: #000;
+}
+
+.sysIcons {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 6px;
+}
+
+.sideBtns {
+  display: none;
+}
+
+.sysIcons svg {
+  display: block;
+  fill: currentColor;
+}
+
+/* Nav bar: back (closes), centred title, start over */
+.chatHeader {
+  flex: none;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 10px;
+}
+
+.roundBtn,
+.roundSpacer {
+  width: 40px;
+  height: 40px;
+}
+
+.roundBtn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--mm-ink, #16161d);
+  box-shadow: 0 1px 2px rgba(22, 22, 29, 0.06), 0 0 0 1px rgba(22, 22, 29, 0.04);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.roundBtn:hover {
+  background: var(--mm-lavender-soft, #eee8fc);
+}
+
+.roundBtn:active {
+  transform: scale(0.94);
+}
+
+.roundBtn:focus-visible,
+.chips button:focus-visible,
+.send:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep, #6b57c4);
+  outline-offset: 2px;
+}
+
+.headTitle {
+  min-width: 0;
+  text-align: center;
+}
+
+.headTitle h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--c-title);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--mm-ink, #16161d);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.headTitle p {
+  margin: 1px 0 0;
+  font-size: var(--c-small);
+  line-height: 1.3;
+  color: var(--mm-muted, #71717a);
+}
+
+/* ---------- Conversation ---------- */
+.chatBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 16px 14px;
+  container: chatbody / size; /* the greeting adapts to the room it gets (see below) */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(22, 22, 29, 0.18) transparent;
+  /* older messages fade out softly under the title bar */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px);
+}
+
+/* Greeting before the first question: big avatar, one line of welcome. "safe center": if it ever
+   doesn't fit, it runs off the bottom (scrollable), never off the top. */
+.chatBody:has(.hello) {
+  padding-block: 0;
+}
+
+.hello {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 10px;
+  min-height: 100%;
+  padding: 16px 10px;
+  text-align: center;
+  animation: fadeUp 0.35s ease-out both;
+}
+
+.helloAvatar {
+  --avatar: 118px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--avatar);
+  height: var(--avatar);
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0%, var(--mm-lavender-soft, #eee8fc) 48%, var(--mm-lavender, #c5b5ee) 100%);
+  box-shadow: 0 22px 44px -22px rgba(107, 87, 196, 0.6), inset 0 0 0 6px rgba(255, 255, 255, 0.55);
+  animation: float 4.6s ease-in-out infinite;
+}
+
+.helloAvatar svg {
+  width: 54%;
+  height: 54%;
+}
+
+/* Less room (short screens, the chips taking more lines): a smaller avatar, then no sub-line */
+@container chatbody (max-height: 300px) {
+  .hello {
+    gap: 8px;
+  }
+
+  .hello .helloAvatar {
+    --avatar: 84px;
+    margin-bottom: 4px;
+  }
+}
+
+@container chatbody (max-height: 220px) {
+  .hello .helloAvatar {
+    --avatar: 60px;
+    margin-bottom: 0;
+  }
+
+  .hello p {
+    display: none;
+  }
+}
+
+@container chatbody (max-height: 150px) {
+  .hello .helloAvatar {
+    display: none;
+  }
+}
+
+.hello h4 {
+  max-width: 290px;
+  margin: 0;
+  font-size: var(--c-hello);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--mm-ink, #16161d);
+}
+
+.hello p {
+  max-width: 270px;
+  margin: 0;
+  font-size: var(--c-small);
+  line-height: 1.5;
+  color: var(--mm-muted, #71717a);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.day {
+  align-self: center;
+  margin: 2px 0 2px;
+  font-size: var(--c-small);
+  font-weight: 500;
+  color: var(--mm-muted, #71717a);
+}
+
+.userRow {
+  display: flex;
+  justify-content: flex-end;
+  padding-left: 18%;
+}
+
+.userBubble {
+  max-width: 100%;
+  padding: 10px 15px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--mm-midnight, #22222e);
+  color: #fff;
+  font-size: var(--c-msg);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: bubbleIn 0.24s ease-out both;
+  transform-origin: bottom right;
+}
+
+.botRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding-right: 6%;
+  animation: bubbleIn 0.24s ease-out both;
+  transform-origin: bottom left;
+}
+
+.botAvatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0%, var(--mm-lavender-soft, #eee8fc) 70%);
+  box-shadow: 0 0 0 1px rgba(22, 22, 29, 0.05);
+}
+
+.botCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.botName {
+  padding-left: 4px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--mm-muted, #71717a);
+}
+
+.botBubble {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 10px 15px;
+  border-radius: 20px 20px 20px 6px;
+  background: #fff;
+  color: var(--mm-ink-2, #4f4f5a);
+  font-size: var(--c-msg);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+  box-shadow: 0 1px 2px rgba(22, 22, 29, 0.05);
+}
+
+.botBubble p {
+  margin: 0 0 6px;
+}
+
+.botBubble ul {
+  margin: 2px 0 8px;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.botBubble li {
+  margin: 3px 0;
+}
+
+.botBubble > :last-child {
+  margin-bottom: 0;
+}
+
+.botBubble strong,
+.botBubble .msgHead {
+  font-weight: 600;
+  color: var(--mm-ink, #16161d);
+}
+
+.botBubble a {
+  color: var(--mm-lavender-deep, #6b57c4);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* "Typing": the site loader, small, inside the bubble */
+.botBubble .typing {
+  width: auto;
+  min-height: 0;
+  padding: 3px 4px;
+}
+
+/* ---------- Quick questions ---------- */
+.chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 10px;
+  animation: fadeUp 0.3s ease-out both;
+}
+
+.chips button {
+  flex: none;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mm-ink, #16161d);
+  font-family: inherit;
+  font-size: var(--c-chip);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(22, 22, 29, 0.05), 0 0 0 1px rgba(22, 22, 29, 0.05);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.chips button:hover {
+  background: var(--mm-lavender-soft, #eee8fc);
+}
+
+.chips button:active {
+  transform: scale(0.96);
+}
+
+/* While chatting: the questions not asked yet, one swipeable row */
+.chipsRow {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-top: 2px;
+  scrollbar-width: none;
+  scroll-padding-inline: 16px;
+  scroll-snap-type: x proximity;
+}
+
+.chipsRow::-webkit-scrollbar {
+  display: none;
+}
+
+.chipsRow button {
+  scroll-snap-align: start;
+}
+
+/* ---------- Message box ---------- */
+.composer {
+  flex: none;
+  margin: 0;
+  padding: 4px 14px 32px; /* room for the home bar under it */
+}
+
+.inputPill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 5px 5px 18px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(22, 22, 29, 0.05), 0 0 0 1px rgba(22, 22, 29, 0.06);
+  transition: box-shadow 0.18s ease;
+}
+
+.inputPill:focus-within {
+  box-shadow: 0 0 0 2px var(--mm-lavender, #c5b5ee);
+}
+
+.inputPill input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--mm-ink, #16161d);
+  font-family: inherit;
+  font-size: var(--c-input);
+}
+
+.inputPill input::placeholder {
+  color: #a1a1aa;
+}
+
+.send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mm-midnight, #22222e);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.send:hover:not(:disabled) {
+  background: var(--mm-midnight-hover, #34344a);
+}
+
+.send:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.send:disabled {
+  background: #e6e6ec;
+  color: #a1a1aa;
+  cursor: default;
+}
+
+/* iPhone home bar */
+.homeBar {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  width: 36%;
+  height: 5px;
+  border-radius: 3px;
+  background: #16161d;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ---------- Computers: an iPhone ----------
+   The phone is always drawn at 380 x 780 (real iPhone proportions) and scaled as a whole by
+   --phone-s, set by ChatSupport.jsx from the window height, along with --chat-top (under
+   "Chat with us", or near the top of the window when it wouldn't fit there). */
+@media (min-width: 1024px) {
+  .chatWrapper {
+    --chat-z: 1; /* the page's laptop zoom; undone below so the phone is the same size on every page */
+    top: var(--chat-top, 90px);
+    left: 28px; /* pages without the site header */
+    transform-origin: top left;
+    animation: phoneIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* Pages with the site header: on the header's right edge, under "Chat with us" */
+  :global(body.header-chat) .chatWrapper {
+    right: calc(var(--mm-gutter, 50px) * var(--chat-z));
+    left: auto;
+    transform-origin: top right;
+  }
+
+  .device {
+    zoom: var(--phone-s, 1);
+    width: 380px;
+    height: 780px;
+    padding: 11px;
+    border-radius: 64px;
+    background: #050507; /* the black glass border round the screen */
+    box-shadow:
+      inset 0 0 0 1.5px #2a2a31,
+      0 0 0 2px #4b4b54, /* the titanium band */
+      0 0 0 3px #1c1c22,
+      0 60px 110px -40px rgba(22, 22, 29, 0.6),
+      0 24px 48px -24px rgba(22, 22, 29, 0.42);
+  }
+
+  /* side buttons sit on the band: action, volume up, volume down on the left; power on the right */
+  .sideBtns {
+    display: block;
+  }
+
+  .sideBtns i {
+    position: absolute;
+    width: 4px;
+    background: linear-gradient(90deg, #2b2b33, #5a5a64 55%, #34343c);
+  }
+
+  .sideBtns i:nth-child(-n + 3) {
+    left: -6px;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .sideBtns i:nth-child(1) {
+    top: 118px;
+    height: 30px;
+  }
+
+  .sideBtns i:nth-child(2) {
+    top: 172px;
+    height: 58px;
+  }
+
+  .sideBtns i:nth-child(3) {
+    top: 244px;
+    height: 58px;
+  }
+
+  .sideBtns i:nth-child(4) {
+    right: -6px;
+    top: 196px;
+    height: 92px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .screen {
+    border-radius: 53px;
+  }
+
+  /* iOS scrollbars only show while scrolling */
+  .chatBody {
+    scrollbar-width: none;
+  }
+
+  .chatBody::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Laptops under 1440px wide: a smaller phone (ChatSupport.jsx caps it at 80%) with smaller type */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .chatWrapper {
+    --c-msg: 14px;
+    --c-title: 15px;
+    --c-hello: 18px;
+    --c-small: 11.5px;
+    --c-chip: 12.5px;
+    --c-input: 14px;
+  }
+
+  .helloAvatar {
+    --avatar: 100px;
+  }
+
+  .chips {
+    gap: 6px;
+  }
+
+  .chips button {
+    padding: 8px 12px;
+  }
+}
+
+/* Homepage and dashboard on laptops render the page at 80% / 90% (landing/ui.module.css); scale the
+   phone back up so it's the same size as on every other page */
+@media (min-width: 1000px) and (max-width: 1439px) and (hover: hover) and (pointer: fine) {
+  :global(html):has([class*="homeType"]) .chatWrapper {
+    --chat-z: 0.8;
+    zoom: 1.25;
+  }
+}
+
+@media (min-width: 1440px) and (max-width: 1599px) and (hover: hover) and (pointer: fine) {
+  :global(html):has([class*="homeType"]) .chatWrapper {
+    --chat-z: 0.9;
+    zoom: 1.1111;
+  }
+}
+
+/* ---------- Phones and tablets: a full-screen app screen ---------- */
+@media (max-width: 1023px) {
+  .chatWrapper {
+    --c-msg: var(--mm-fs-title, 14px);
+    --c-title: var(--mm-fs-title, 14px);
+    --c-hello: 18px;
+    --c-small: var(--mm-fs-label, 11px);
+    --c-chip: var(--mm-fs-item, 12px);
+    --c-input: 16px; /* 16px keeps iPhones from zooming in on the box */
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    animation: sheetIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .statusBar,
+  .homeBar {
+    display: none;
+  }
+
+  .chatHeader {
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+    border-bottom: 1px solid rgba(22, 22, 29, 0.05);
+  }
+
+  .composer {
+    padding: 4px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+
+  .inputPill {
+    padding-left: 16px;
+  }
+
+  /* tablets: keep the conversation a comfortable width */
+  .thread,
+  .hello {
+    max-width: 680px;
+    margin-inline: auto;
+  }
+
+  .chips,
+  .composer {
+    width: 100%;
+    max-width: 712px;
+    margin-inline: auto;
+  }
+  /* the page behind doesn't scroll: html.mm-chat-open in app/globals.css */
+}
+
+@media (max-width: 380px) {
+  .chatBody {
+    padding-inline: 12px;
+  }
+
+  .chips {
+    padding-inline: 12px;
+  }
+
+  .composer {
+    padding-inline: 10px;
+  }
+
+  .helloAvatar {
+    --avatar: 104px;
+  }
+}
+
+@keyframes phoneIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatWrapper,
+  .hello,
+  .helloAvatar,
+  .chips,
+  .userBubble,
+  .botRow {
+    animation: none;
+  }
 }

@@ -70,8 +70,19 @@ export async function GET(request: Request) {
     const host = requestUrl.host;
     // Renters (dashboard Documents) or hosts (registration form): set by /api/auth/digilocker
     const forRenter = /(?:^|;\s*)digilocker_purpose=renter/.test(request.headers.get("cookie") || "");
+    // Renters go back to where they started (set by /api/auth/digilocker; a path on this site only)
+    const backCookie = (request.headers.get("cookie") || "").match(/(?:^|;\s*)digilocker_back=([^;]+)/)?.[1];
+    let renterBack = "/dashboard?tab=documents";
+    try {
+      // the value may arrive encoded once or twice (the framework encodes cookie values too)
+      let decoded = backCookie || "";
+      for (let i = 0; i < 3 && decoded && !decoded.startsWith("/"); i++) decoded = decodeURIComponent(decoded);
+      if (/^\/(?![\/\\])/.test(decoded)) renterBack = decoded.includes("?") ? decoded : `${decoded}?from=digilocker`;
+    } catch {
+      // keep the dashboard
+    }
     frontendVerifyUrl = forRenter
-      ? `${protocol}//${host}/dashboard?tab=documents`
+      ? `${protocol}//${host}${renterBack}`
       : `${protocol}//${host}/host-registration-form/verify-profile`;
 
     // 1. Check for authorization errors from DigiLocker

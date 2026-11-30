@@ -1,6 +1,7 @@
-import Link from "next/link";
-import { allPosts } from "@/lib/posts/index";
-import styles from "./blog.module.css";
+import { allCards, BLOG_CATEGORIES } from "@/lib/blogCards";
+import ui from "../components/landing/ui.module.css";
+import BlogExplorer from "./BlogExplorer";
+import styles from "./blogList.module.css";
 
 export const metadata = {
   title: "Self Drive Car Rental Blog | Road Trip Guides",
@@ -14,62 +15,25 @@ export const metadata = {
   },
 };
 
+// Blog, in the landing page's design: heading, the newest post as a featured card, then category
+// filters, search and a grid of cards (12 at a time).
 export default function BlogPage() {
-  const sorted = [...allPosts].sort(
-    (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)
-  );
+  const cards = allCards();
+  const counts = Object.fromEntries(BLOG_CATEGORIES.map((c) => [c, cards.filter((p) => p.category === c).length]));
+  const categories = BLOG_CATEGORIES.filter((c) => counts[c] > 0).map((c) => ({ label: c, count: counts[c] }));
 
   return (
-    <div className={styles.blogListContainer}>
-      <div className={styles.blogListInner}>
-
-        {/* Breadcrumb */}
-        <nav className={styles.blogListBreadcrumb}>
-          <Link href="/">Home</Link> &rsaquo; <span>Blog</span>
-        </nav>
-
-        <h1 className={styles.blogListTitle}>Self Drive Car Rental Blog</h1>
-        <p className={styles.blogListSubtitle}>
-          Know the What other's facing
-        </p>
-
-        <div className={styles.blogGrid}>
-          {sorted.map((post) => (
-            <article key={post.slug} className={styles.blogCard}>
-
-              {/* Tags */}
-              <div className={styles.blogCardTags}>
-                {post.tags?.map((tag) => (
-                  <span key={tag} className={styles.blogCardTag}>{tag}</span>
-                ))}
-              </div>
-
-              {/* Title */}
-              <Link href={`/blog/${post.slug}`} className={styles.blogCardTitle}>
-                {post.title.replace(" | MM Miles", "")}
-              </Link>
-
-              {/* Excerpt */}
-              <p className={styles.blogCardExcerpt}>{post.excerpt}</p>
-
-              {/* Meta */}
-              <div className={styles.blogCardMeta}>
-                <span className={styles.blogCardDate}>
-                  {new Date(post.publishedAt).toLocaleDateString("en-IN", {
-                    day: "numeric", month: "long", year: "numeric",
-                  })}
-                </span>
-                <span className={styles.blogCardReadTime}>{post.readTime}</span>
-                <Link href={`/blog/${post.slug}`} className={styles.blogCardReadMore}>
-                  Read More 
-                </Link>
-              </div>
-
-            </article>
-          ))}
+    <main className={`${ui.homeType} ${styles.page}`} data-mm>
+      <section className={styles.hero} aria-labelledby="blog-heading">
+        <div className={ui.container}>
+          <h1 id="blog-heading" className={styles.title}>
+            The MM Miles blog
+          </h1>
+          <p className={styles.lead}>Road trip guides, self-drive tips and honest answers about renting a car in Chennai and Bengaluru.</p>
         </div>
+      </section>
 
-      </div>
-    </div>
+      <BlogExplorer posts={cards} categories={categories} />
+    </main>
   );
 }

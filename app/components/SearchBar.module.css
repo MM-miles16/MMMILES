@@ -1,5 +1,9 @@
-/* Search bar — redesign (tokens in styles/tokens.css).
-   One white card: City | Location | Pick-up & return | Search. */
+/* Search card (tokens in styles/tokens.css). The user's reference: a trip-type tab strip on top of a
+   centred search card, drawn in MM Miles' own style: white cards, midnight for the active tab and
+   the main button, lavender line icons, soft grey hovers, Poppins.
+   Desktop: the tab strip grows out of the card's top edge (curved corners) and the fields sit
+   centred in one row (the "Trip starts" chips were removed, 2026-11-26). Tablets: two columns of
+   input boxes. Phones: the tabs become a segmented control at the top of the card, fields stack. */
 
 .container {
   width: 100%;
@@ -9,275 +13,380 @@
   font-family: var(--mm-font);
 }
 
-.box {
+.widget {
   display: flex;
-  flex-wrap: wrap; /* quick-date chips take their own row */
-  align-items: stretch;
-  gap: 6px;
-  padding: 10px;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Trip length tabs ── */
+.tabs {
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 72px);
+  margin-bottom: -1px; /* sits on the card's top edge */
+  padding: 6px 10px 0;
   background: var(--mm-bg);
-  border-radius: 26px;
+  border-radius: 24px 24px 0 0;
+}
+
+/* the curved corners where the strip meets the card */
+.tabs::before,
+.tabs::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+}
+
+.tabs::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent 21.5px, var(--mm-bg) 22px);
+}
+
+.tabs::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent 21.5px, var(--mm-bg) 22px);
+}
+
+/* quiet text tabs, no capsules (user, 2026-11-26: "dont want any capsules"): the four names evenly
+   spaced, the picked one in ink and bold with a short purple line under it that slides along */
+.tabTrack {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* one segment wide, invisible; it only carries the line and slides to the picked tab */
+.tabGlider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  translate: calc(var(--i, 1) * 100%) 0;
+  transition: translate 0.45s cubic-bezier(0.3, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.tabGlider::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--mm-lavender), var(--mm-lavender-deep));
+  translate: -50% 0;
+}
+
+.tab {
+  min-width: 0;
+  padding: 10px 26px 14px;
+  border: 0;
+  background: none;
+  color: var(--mm-muted);
+  font-family: inherit;
+  font-size: calc(15px - var(--mm-text-trim));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.tab:hover {
+  color: var(--mm-ink);
+}
+
+.tabOn,
+.tabOn:hover {
+  color: var(--mm-ink);
+  font-weight: 600;
+}
+
+/* ── The card ── */
+.box {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-areas: "city loc start end go";
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--mm-bg);
+  border-radius: 28px;
   box-shadow: var(--mm-shadow-lg), 0 0 0 1px rgba(34, 34, 46, 0.04);
 }
 
-/* ── Fields ── */
-.field {
-  position: relative; /* anchors the suggestions dropdown */
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-  padding: 10px 18px;
-  border-radius: 18px;
-  cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
+.cityField {
+  grid-area: city;
 }
 
-/* The location field gets a little more room */
-.field:has(.textInput) {
-  flex-grow: 1.35;
+.locField {
+  grid-area: loc;
+  cursor: text;
+}
+
+.startField {
+  grid-area: start;
+}
+
+.endField {
+  grid-area: end;
+}
+
+/* ── Fields: icon + label over a bold value, centred ── */
+.field {
+  position: relative; /* anchors the dropdown and the hairline */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--mm-ink);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+/* a hairline between fields; it hides beside the field you point at or type in */
+.divided::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 0;
+  width: 1px;
+  background: var(--mm-border);
+  transition: opacity 0.2s;
 }
 
 .field:hover {
   background: var(--mm-mist);
 }
 
-.field:focus-within {
+.locField:focus-within,
+button.field:focus-visible {
+  outline: none;
   background: var(--mm-mist);
   box-shadow: inset 0 0 0 2px var(--mm-lavender);
 }
 
+.field:hover::before,
+.field:hover + .divided::before,
+.locField:focus-within::before,
+.locField:focus-within + .divided::before,
+button.field:focus-visible::before,
+button.field:focus-visible + .divided::before {
+  opacity: 0;
+}
+
 .label {
-  display: block;
-  margin: 0 0 4px;
-  font-size: max(calc(11px + var(--mm-text-plus)), calc(12.5px - var(--mm-text-trim)));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
   font-weight: 500;
+  line-height: 1.25;
   color: var(--mm-muted);
   cursor: inherit;
 }
 
-.inputWrapper {
+.label svg {
+  flex: none;
+  color: var(--mm-lavender-deep);
+}
+
+.valueRow {
+  position: relative; /* the ✕ / spinner sit at its right edge */
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 30px;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
 }
 
-.inputWrapper:focus-visible {
-  outline: none;
-}
-
-.placeholderText,
-.selectedText {
-  flex: 1;
+.value,
+.placeholder {
   min-width: 0;
   overflow: hidden;
-  font-size: calc(15px - var(--mm-text-trim));
+  font-size: calc(17px - var(--mm-text-trim));
+  line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.placeholderText {
+.value {
+  font-weight: 600;
+  color: var(--mm-ink);
+}
+
+.placeholder {
   font-weight: 500;
   color: #9a9aa4;
 }
 
-.selectedText {
-  font-weight: 600;
-  color: var(--mm-ink);
+/* the time after the date: lighter, so the day is read first */
+.time {
+  font-weight: 500;
+  color: var(--mm-ink-2);
 }
 
-.icon {
-  order: -1; /* show the marker/calendar icon first */
+.chevron {
   flex: none;
-  font-size: calc(15px - var(--mm-text-trim));
-  color: var(--mm-lavender-deep);
-}
-
-.dropdownArrow {
-  flex: none;
-  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
   color: var(--mm-muted);
 }
 
-.separator {
-  flex: none;
-  width: 1px;
-  margin: 14px 0;
-  background: var(--mm-border);
-}
-
-.textInput,
-.readOnlyInput {
-  flex: 1;
+.textInput {
+  width: 100%;
   min-width: 0;
-  padding: 0;
+  padding: 0 36px; /* room for the detect icon, on both sides so the text stays centred */
   border: 0;
   background: transparent;
-  font-family: inherit;
-  font-size: calc(15px - var(--mm-text-trim));
-  font-weight: 600;
   color: var(--mm-ink);
+  font-family: inherit;
+  font-size: calc(17px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
   text-overflow: ellipsis;
   outline: none;
 }
 
-.textInput::placeholder,
-.readOnlyInput::placeholder {
+.textInput::placeholder {
   font-weight: 500;
   color: #9a9aa4;
   opacity: 1;
 }
 
-.readOnlyInput {
-  cursor: pointer;
+.trailIcon,
+.locateBtn {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  translate: 0 -50%;
 }
 
-/* Small square buttons inside the location field (search / clear / GPS) */
-.smallButton {
+/* spinner while places load or GPS works */
+.trailIcon {
   display: grid;
-  flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
+  color: var(--mm-lavender-deep);
+}
+
+/* detect my location: the one icon inside the Location field */
+.locateBtn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
-  background: var(--mm-mist);
-  color: var(--mm-ink-2);
-  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  border-radius: 50%;
+  background: var(--mm-lavender-soft);
+  color: var(--mm-lavender-deep);
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    scale 0.15s;
 }
 
-.field:hover .smallButton,
-.field:focus-within .smallButton {
-  background: var(--mm-bg);
+.locateBtn:hover {
+  background: var(--mm-lavender-deep);
+  color: var(--mm-on-dark);
 }
 
-.smallButton:hover {
-  color: var(--mm-ink);
+.locateBtn:active {
+  scale: 0.92;
 }
 
-.smallButton:disabled {
-  opacity: 0.6;
-  cursor: progress;
+.spin {
+  animation: spin 0.8s linear infinite;
 }
 
-.loadingText {
-  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
-  font-weight: 600;
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.progressText {
-  margin-top: 6px;
-  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
-  color: var(--mm-muted);
-}
-
-/* ── Search button ── */
+/* ── Search ── */
 .searchButton {
+  grid-area: go;
   display: inline-flex;
-  flex: none;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-width: 150px;
-  padding: 0 28px;
+  height: 58px;
+  margin-left: 12px;
+  padding: 0 30px;
   border: 0;
-  border-radius: 18px;
+  border-radius: var(--mm-radius-pill);
   background: var(--mm-midnight);
   color: var(--mm-on-dark);
   font-family: inherit;
   font-size: calc(16px - var(--mm-text-trim));
   font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 14px 28px -14px rgba(34, 34, 46, 0.6);
   cursor: pointer;
-  transition: background 0.2s, box-shadow 0.2s;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s;
 }
 
 .searchButton:hover {
   background: var(--mm-midnight-hover);
-  box-shadow: var(--mm-shadow-md);
+  box-shadow: 0 18px 32px -14px rgba(34, 34, 46, 0.6);
 }
 
-.field:focus-visible,
-.smallButton:focus-visible,
-.searchButton:focus-visible {
-  outline: 2px solid var(--mm-lavender-deep);
-  outline-offset: 2px;
+.searchButton:active {
+  transform: scale(0.98);
 }
 
-/* ── Quick date chips (Today · Tomorrow · This weekend · Pick dates) ── */
-.quickDates {
-  order: 1; /* desktop/tablet: a row under the fields; phone: stays above the Search button */
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px 2px;
-}
-
-.quickChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  padding: 0 15px;
-  border: none;
-  border-radius: var(--mm-radius-pill);
-  background: var(--mm-mist);
-  color: var(--mm-ink-2);
-  font-family: inherit;
-  font-size: max(calc(11px + var(--mm-text-plus)), calc(13.5px - var(--mm-text-trim)));
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, transform 0.15s;
-}
-
-.quickChip svg {
-  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
-}
-
-.quickChip:hover {
-  background: var(--mm-mist-strong);
-  color: var(--mm-ink);
-}
-
-.quickChip:active {
-  transform: scale(0.96);
-}
-
-.quickChipActive,
-.quickChipActive:hover {
-  background: var(--mm-midnight);
-  color: var(--mm-on-dark);
-}
-
-.quickChip:focus-visible {
-  outline: 2px solid var(--mm-lavender-deep);
-  outline-offset: 2px;
-}
-
-/* ── Location suggestions ── */
-.suggestionsList {
+/* ── Location dropdown: places as you type ── */
+.panel {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 8px);
   left: 0;
   z-index: 60;
-  width: max(100%, 380px);
+  width: max(100%, 360px);
   max-width: calc(100vw - 32px);
-  max-height: 320px;
-  margin: 0;
   padding: 6px;
-  overflow-y: auto;
-  list-style: none;
   background: var(--mm-bg);
   border: 1px solid var(--mm-border);
   border-radius: 18px;
   box-shadow: var(--mm-shadow-lg);
+  text-align: left;
   cursor: default;
+}
+
+.suggestionsList {
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
 }
 
 .suggestionItem {
@@ -302,89 +411,146 @@
   margin-top: 2px;
   font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
   color: var(--mm-muted);
-  text-transform: capitalize;
 }
 
-.suggestionItemDisabled {
+.panelNote {
+  margin: 0;
   padding: 10px 12px;
-  font-size: calc(14px - var(--mm-text-trim));
+  font-size: calc(13px - var(--mm-text-trim));
   color: var(--mm-muted);
 }
 
-/* ── Tablet: City | Location, then Dates | Search ── */
+.tab:focus-visible,
+.searchButton:focus-visible,
+.locateBtn:focus-visible {
+  outline: 2px solid var(--mm-lavender-deep);
+  outline-offset: 2px;
+}
+
+/* ── Tablets: two columns of input boxes, read left to right ── */
 @media (max-width: 1024px) {
-  .box {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .tabs {
+    max-width: calc(100% - 48px);
   }
 
-  .separator {
+  .tab {
+    padding: 10px 20px 14px;
+  }
+
+  .box {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "city  loc"
+      "start end"
+      "go    go";
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .field {
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 16px;
+    border-radius: 16px;
+    background: var(--mm-mist);
+    text-align: left;
+  }
+
+  .field:hover {
+    background: var(--mm-mist-strong);
+  }
+
+  .divided::before {
     display: none;
   }
 
-  .searchButton {
-    min-height: 60px;
+  .valueRow {
+    justify-content: flex-start;
   }
 
-  .quickDates {
-    grid-column: 1 / -1;
+  .cityField .value {
+    flex: 1;
+    text-align: left;
+  }
+
+  .textInput {
+    padding: 0 38px 0 0;
+    text-align: left;
+  }
+
+  .searchButton {
+    width: 100%;
+    height: 56px;
+    margin: 2px 0 0;
   }
 }
 
-/* ── Phone: stacked fields that look like inputs ── */
+/* ── Phones: the tabs become a segmented control at the top of the card; fields stack ── */
 @media (max-width: 760px) {
+  .tabs {
+    width: 100%;
+    max-width: none;
+    padding: 10px 10px 0;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .tabs::before,
+  .tabs::after {
+    display: none;
+  }
+
+  .tab {
+    padding: 8px 4px 13px;
+    font-size: var(--mm-fs-item);
+  }
+
   .box {
-    grid-template-columns: 1fr;
-    gap: 8px;
+    grid-template-areas:
+      "city  city"
+      "loc   loc"
+      "start end"
+      "go    go";
     padding: 10px;
-    border-radius: 22px;
+    border-radius: 0 0 22px 22px;
   }
 
   .field {
     padding: 10px 14px;
-    background: var(--mm-mist);
-    border-radius: 16px;
+  }
+
+  /* the two date boxes are half width: their text sizes itself to the box (12–14px), so
+     "Thu 26 Nov, 9 AM" always fits, from 320px phones up */
+  .startField,
+  .endField {
+    container-type: inline-size;
+    padding: 10px 12px;
+  }
+
+  .startField .value,
+  .endField .value {
+    font-size: clamp(12px, 11cqw, 14px);
   }
 
   .searchButton {
+    height: 54px;
+  }
+
+  .panel {
     width: 100%;
-    min-height: 54px;
-    border-radius: 16px;
-  }
-
-  .suggestionsList {
-    width: 100%;
-  }
-
-  .quickDates {
-    order: 0; /* natural order: right under the date field */
-    padding: 2px 0;
-  }
-
-  .quickChip {
-    height: 38px;
-    background: var(--mm-bg);
-    box-shadow: inset 0 0 0 1px var(--mm-border);
-  }
-
-  /* keep the selected style ahead of the white phone chips above */
-  .quickChipActive,
-  .quickChipActive:hover {
-    background: var(--mm-midnight);
-    box-shadow: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .quickChip {
-    transition: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tabGlider,
   .field,
-  .smallButton,
+  .divided::before,
+  .locateBtn,
   .searchButton {
     transition: none;
+  }
+
+  .spin {
+    animation-duration: 2.4s;
   }
 }

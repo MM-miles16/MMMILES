@@ -7,10 +7,11 @@ import styles from "./RoadTrips.module.css";
 
 // "Roads worth taking" — six portrait photos in a staggered row (laptops and up); a swipeable
 // app-style row on phones and tablets. Distance and drive time slide up on hover (always shown
-// on phones). Cards with a travel guide link to it.
-export default function RoadTrips() {
-  const trips = getRoadTrips("chennai");
-  if (trips.length === 0) return null;
+// on phones). Cards with a travel guide link to it. Each city has its own drives and lead
+// (Bengaluru: Karnataka), from lib/landing.
+export default function RoadTrips({ citySlug = "chennai", cityName = "Chennai" }) {
+  const { lead, trips } = getRoadTrips(citySlug);
+  if (trips.length < 4) return null;
 
   return (
     <section className={`${ui.section} ${styles.section}`} aria-labelledby="trips-title">
@@ -19,7 +20,7 @@ export default function RoadTrips() {
           <h2 id="trips-title" className={ui.title}>
             Roads worth taking
           </h2>
-          <p className={ui.lead}>From the coast road to the hill stations, a self-drive car turns a free weekend into a trip to remember.</p>
+          <p className={ui.lead}>{lead}</p>
         </div>
       </div>
 
@@ -28,7 +29,7 @@ export default function RoadTrips() {
           const name = t.label ?? t.name;
           const card = (
             <>
-              <Image src={t.image} alt={`${t.name}, a road trip from Chennai`} fill sizes="(max-width: 899px) 44vw, 220px" className={styles.photo} />
+              <Image src={t.image} alt={`${t.name}, a road trip from ${cityName}`} fill sizes="(max-width: 899px) 44vw, 220px" className={styles.photo} />
               <span className={styles.overlay}>
                 <span className={styles.name}>{name}</span>
                 <span className={styles.meta}>
