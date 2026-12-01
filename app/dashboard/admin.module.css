@@ -103,13 +103,14 @@
   overflow-x: auto;
 }
 
-.table th,
-.table td {
+.table th {
   white-space: nowrap;
 }
 
-.table td.wide {
+/* cells wrap: a long name or address never runs into the next column */
+.table td {
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .right {
@@ -157,20 +158,18 @@
 .personText strong,
 .carText strong,
 .two strong {
-  overflow: hidden;
   color: var(--mm-ink);
   font-size: calc(14px - var(--mm-text-trim));
   font-weight: 600;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .personText span,
 .carText > span,
 .two span {
-  overflow: hidden;
   color: var(--mm-muted);
   font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .two .mutedValue {
@@ -273,6 +272,105 @@
   display: grid;
   gap: 16px;
   min-width: 0;
+}
+
+/* Cars: two cards a row (one on phones), the host panel's car-card look */
+.carGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ccTop {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 18px 18px 16px;
+}
+
+/* the photo fills its own column only (never under the name) */
+.ccPhoto {
+  width: 100%;
+  height: 100px;
+}
+
+.ccInfo {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ccHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.ccName {
+  margin: 0;
+  color: var(--mm-ink);
+  font-family: var(--mm-font);
+  font-size: calc(16px - var(--mm-text-trim));
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.ccHead > span {
+  flex: none;
+}
+
+.ccFacts {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ccFacts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  color: var(--mm-ink-2);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(13px - var(--mm-text-trim)));
+  line-height: 1.45;
+}
+
+.ccFacts svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--mm-muted);
+}
+
+.ccFacts span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ccFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-top: auto;
+  padding: 12px 18px;
+  border-top: 1px solid #f0f0f4;
+}
+
+.ccLast {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mm-muted);
+  font-size: max(calc(11px + var(--mm-text-plus)), calc(12px - var(--mm-text-trim)));
 }
 
 .panel {
@@ -916,6 +1014,10 @@ button.photo {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .ccTop {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+
   .thumb {
     display: none;
   }
@@ -942,6 +1044,12 @@ button.photo {
 
   .bar .segment {
     width: 100%;
+  }
+
+  /* filters wrap onto a second line instead of running off the screen */
+  .segment {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 
   .search {
@@ -1070,6 +1178,38 @@ button.photo {
 
   .customerActions > :only-child {
     grid-column: 1 / -1;
+  }
+
+  .carGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .ccTop {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .ccPhoto {
+    height: 72px;
+  }
+
+  .ccName {
+    font-size: var(--mm-fs-title);
+  }
+
+  .ccFacts li,
+  .ccLast {
+    font-size: var(--mm-fs-label);
+  }
+
+  .ccFoot {
+    padding: 12px 14px;
+  }
+
+  .ccFoot > button {
+    width: 100%;
   }
 
   .docLine {

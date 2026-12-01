@@ -6,9 +6,11 @@
 //   AdminUsers      customers by city (their address, else the city they booked in)
 //   AdminReferrals  referrals by customers and by hosts
 import { useMemo, useState } from "react";
-import { CarFront, Gift, Store, Users } from "lucide-react";
+import Image from "next/image";
+import { CalendarCheck, CarFront, Cog, Fuel, Gift, MapPin, Store, UserRound, Users } from "lucide-react";
 import { Empty, Head, Sheet, copyText, day } from "../../shared";
-import { AdminLoad, Bar, CITY_OPTIONS, CarCell, DataTable, Person, SearchBox, Segment, Tiles, Two, adminSend, count, matches, money, phoneText, useAdminApi } from "./adminShared";
+import { AdminLoad, Bar, CITY_OPTIONS, DataTable, Person, SearchBox, Segment, Tiles, Two, adminSend, count, matches, money, phoneText, useAdminApi } from "./adminShared";
+import { NumberPlate } from "../host/hostShared";
 import hs from "../../host.module.css";
 import styles from "../../dashboard.module.css";
 import ad from "../../admin.module.css";
@@ -52,31 +54,67 @@ export function AdminCars({ staff, onBack }) {
           {rows.length === 0 ? (
             <Empty Icon={CarFront} title="No cars found" text="Try another city or search." />
           ) : (
-            <DataTable
-              caption="Cars"
-              rows={rows}
-              rowKey={(c) => c.id}
-              limit={50}
-              columns={[
-                { key: "car", label: "Car", cell: (c) => <CarCell car={c} /> },
-                { key: "where", label: "Where", cell: (c) => <Two main={c.city || "Not set"} note={c.area} /> },
-                { key: "host", label: "Host", cell: (c) => (c.host ? <Two main={c.host.name} note={c.host.phone ? phoneText(c.host.phone) : null} /> : "No host") },
-                { key: "price", label: "Price", right: true, cell: (c) => (c.dailyRate ? `${money(c.dailyRate)}/day` : "Not set") },
-                { key: "bookings", label: "Bookings", right: true, cell: (c) => <Two main={count(c.bookings.total)} note={[c.bookings.upcoming ? `${c.bookings.upcoming} upcoming` : null, c.bookings.cancelled ? `${c.bookings.cancelled} cancelled` : null].filter(Boolean).join(", ") || (c.lastBookedAt ? `Last ${day(c.lastBookedAt)}` : "None yet")} /> },
-                { key: "collected", label: "Collected", right: true, cell: (c) => money(c.collected) },
-                { key: "status", label: "Status", cell: (c) => <span className={`${styles.chip} ${c.live ? styles.chipPaid : styles.chipMuted}`}>{c.live ? "Live" : "Not live"}</span> },
-                {
-                  key: "act",
-                  label: "Price",
-                  act: true,
-                  cell: (c) => (
+            // two car cards a row (one on phones), in the host panel's car-card look
+            <div className={ad.carGrid}>
+              {rows.map((c) => (
+                <article key={c.id} className={hs.carCard} aria-label={c.name}>
+                  <div className={ad.ccTop}>
+                    <span className={`${hs.ccPhoto} ${ad.ccPhoto}`}>{c.image ? <Image src={c.image} alt="" fill sizes="(max-width: 760px) 110px, 150px" className={hs.ccImg} /> : <CarFront size={28} strokeWidth={1.6} aria-hidden="true" />}</span>
+                    <div className={ad.ccInfo}>
+                      <div className={ad.ccHead}>
+                        <h3 className={ad.ccName}>{c.name}</h3>
+                        <span className={`${styles.chip} ${c.live ? styles.chipPaid : styles.chipMuted}`}>{c.live ? "Live" : "Not live"}</span>
+                      </div>
+                      {c.plate && <NumberPlate plate={c.plate} className={hs.realPlateSm} />}
+                      <ul className={ad.ccFacts}>
+                        <li>
+                          <MapPin size={14} strokeWidth={1.9} aria-hidden="true" />
+                          <span>{[c.area, c.city].filter(Boolean).join(", ") || "Not set"}</span>
+                        </li>
+                        <li>
+                          <UserRound size={14} strokeWidth={1.9} aria-hidden="true" />
+                          <span>{c.host ? [c.host.name, c.host.phone ? phoneText(c.host.phone) : null].filter(Boolean).join(" | ") : "No host"}</span>
+                        </li>
+                        {(c.fuel || c.transmission || c.year) && (
+                          <li>
+                            {c.fuel ? <Fuel size={14} strokeWidth={1.9} aria-hidden="true" /> : <Cog size={14} strokeWidth={1.9} aria-hidden="true" />}
+                            <span>{[c.year ? `${c.year} model` : null, c.fuel, c.transmission].filter(Boolean).join(" | ")}</span>
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                  <dl className={hs.ccStats}>
+                    <div>
+                      <dt>Price</dt>
+                      <dd>{c.dailyRate ? `${money(c.dailyRate)}/day` : "Not set"}</dd>
+                    </div>
+                    <div>
+                      <dt>Bookings</dt>
+                      <dd>{count(c.bookings.total)}</dd>
+                    </div>
+                    <div>
+                      <dt>Upcoming</dt>
+                      <dd>{count(c.bookings.upcoming)}</dd>
+                    </div>
+                    <div>
+                      <dt>Collected</dt>
+                      <dd>{money(c.collected)}</dd>
+                    </div>
+                  </dl>
+                  <div className={ad.ccFoot}>
+                    <span className={ad.ccLast}>
+                      <CalendarCheck size={14} strokeWidth={1.9} aria-hidden="true" />
+                      {c.lastBookedAt ? `Last booked ${day(c.lastBookedAt)}` : "Not booked yet"}
+                      {c.bookings.cancelled ? ` | ${c.bookings.cancelled} cancelled` : ""}
+                    </span>
                     <button type="button" className={`${styles.btnSm} ${styles.btnLine}`} onClick={() => setPricing(c)}>
                       {c.dailyRate ? "Change price" : "Set price"}
                     </button>
-                  ),
-                },
-              ]}
-            />
+                  </div>
+                </article>
+              ))}
+            </div>
           )}
         </>
       )}
